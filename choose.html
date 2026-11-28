@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vern's Financials</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#111214;color:#f4f4f6;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:24px max(20px,env(safe-area-inset-left)) 32px}
+h1{font-size:30px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+p.lead{color:#9a9aa3;margin:0 0 24px}
+button{display:grid;gap:4px;width:100%;text-align:left;border:0;border-radius:22px;padding:18px 20px;margin:0 0 12px;font:inherit;color:inherit;background:#1d1e20;cursor:pointer}
+button b{font-size:18px}
+button span{color:#9a9aa3;font-size:14.5px}
+button.main{background:#1B447A}
+button.main span{color:#c9d6ee}
+button:focus-visible{outline:3px solid #8fb4ff;outline-offset:2px}
+small{display:block;color:#7c7c85;font-size:13px;margin-top:8px}
+</style></head>
+<body>
+  <h1>Vern's Financials</h1>
+  <p class="lead">How would you like to use the app? You can change this later by long-pressing the app icon and choosing Switch mode.</p>
+  <button class="main" onclick="pick('claude')"><b>Sign in with Claude</b><span>Syncs across your devices and includes the money assistant. Needs a Claude account with access to this app.</span></button>
+  <button onclick="pick('local')"><b>Use without Claude</b><span>No account needed and works offline. Your data stays on this phone, or turn on sync with any email address in Settings to use it on more than one device.</span></button>
+  <small>The two modes keep separate data. To move data across, export a CSV in one and import it in the other.</small>
+<script>
+function pick(m){ if (window.VFAndroid) VFAndroid.choose(m); }
+</script>
+</body></html>
