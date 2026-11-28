@@ -43,7 +43,7 @@ nav.bar svg{width:24px;height:24px}
 .greet[hidden]{display:none}
 .homegrid{padding-top:14px}
 .smh+.greet+.homegrid{padding-top:0}
-[data-ssd].on{background:var(--acc);border-color:var(--acc);color:#fff}
+[data-ssd].on{background:var(--acc);border-color:var(--acc);color:var(--onacc,#fff)}
 .sws{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:18px;min-height:36px;padding:0 14px 0 10px;background:var(--card);color:var(--mute);font-weight:700;font-size:14px}
 .sws svg{width:18px;height:18px}
 .sws.on{background:var(--card2);color:var(--ink)}
@@ -108,7 +108,7 @@ nav.bar svg{width:24px;height:24px}
 .months{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
 .months::-webkit-scrollbar{display:none}
 .months button{flex:none;border:0;border-radius:18px;min-height:38px;padding:0 16px;background:var(--card);font-weight:600;white-space:nowrap}
-.months button.on{background:var(--acc);color:#fff}
+.months button.on{background:var(--acc);color:var(--onacc,#fff)}
 .tots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:6px}
 .tots div{background:var(--card);border-radius:16px;padding:10px 12px}
 .tots small{display:block;font-size:13px;color:var(--mute);font-weight:600}
@@ -129,7 +129,7 @@ textarea{resize:vertical}
 .fab[hidden],.selbar[hidden],.lfab[hidden]{display:none}
 .lfab{position:fixed;left:16px;bottom:calc(var(--navh,76px) + 16px);z-index:21;width:50px;height:50px;border-radius:16px;border:0;background:var(--fab);color:#111;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .lfab svg{width:22px;height:22px}
-.lfab.on{background:var(--acc);color:#fff}
+.lfab.on{background:var(--acc);color:var(--onacc,#fff)}
 .fab svg{width:24px!important;height:24px!important}
 .fab svg{width:28px;height:28px}
 @media(min-width:900px){.fab{bottom:28px;right:32px}.lfab{bottom:28px;left:128px}.aifab{bottom:90px;right:35px}.selbar{bottom:28px}}
@@ -312,6 +312,14 @@ body.simple .main{padding-bottom:var(--navh,76px)}
 .sma .smsplit{border-top:1px solid var(--line)}
 .smsplit .smi{padding:1px 0 1px 20px;font-size:14px}
 .smadd{min-height:56px!important;font-size:17px!important;border-radius:20px!important;flex:0 0 auto;margin-top:auto}
+.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.thb{display:grid;gap:2px;text-align:left;padding:10px;border:2px solid transparent;border-radius:16px;min-height:112px;align-content:end}
+.thb.on{border-color:var(--acct)}
+.thb i{display:grid;gap:5px;padding:9px;margin-bottom:6px;height:44px}
+.thb u{display:block;width:42%;height:9px;border-radius:5px}
+.thb s{display:block;width:70%;height:6px;border-radius:3px;opacity:.5}
+.thb b{font-size:15px}
+.thb small{font-size:12px;line-height:1.3}
 .smq{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .smq .btn{padding:0 8px;min-height:52px;font-size:16px;border-radius:18px}
 .smq .btn.t{display:grid;place-items:center;gap:0;line-height:1.15}
@@ -354,7 +362,7 @@ body.simple .main{padding-bottom:var(--navh,76px)}
 .pal input:focus-visible+i{outline:3px solid var(--acct)}
 .acts{display:flex;gap:10px;align-items:center;margin-top:6px}
 .acts .sp{flex:1}
-.btn{min-height:48px;border-radius:24px;border:0;padding:0 22px;font-weight:700;background:var(--acc);color:#fff}
+.btn{min-height:48px;border-radius:24px;border:0;padding:0 22px;font-weight:700;background:var(--acc);color:var(--onacc,#fff)}
 .btn.t{background:var(--card);color:var(--ink)}
 .btn.d{background:none;color:var(--exp)}
 .btn.w{width:100%}
@@ -364,7 +372,7 @@ body.simple .main{padding-bottom:var(--navh,76px)}
 @media(min-width:860px){.addin{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.addin .hdr{grid-column:1/-1}}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:24px;padding:4px}
 .seg button{border:0;background:none;border-radius:20px;min-height:42px;font-weight:700;color:var(--mute)}
-.seg button.on{background:var(--acc);color:#fff}
+.seg button.on{background:var(--acc);color:var(--onacc,#fff)}
 .amount{background:var(--card);border-radius:22px;padding:14px 18px;text-align:right}
 .amount b{display:block;font-size:clamp(34px,8vw,46px);font-weight:800;overflow-wrap:anywhere;line-height:1.1}
 .amount small{color:var(--mute);font-size:15px;min-height:1.4em;display:block}
@@ -377,7 +385,7 @@ body.simple .main{padding-bottom:var(--navh,76px)}
 .catb.on .ci{box-shadow:0 0 0 3px var(--acct)}
 .chat{display:flex;flex-direction:column;gap:12px;padding:8px 0 16px;min-height:45vh}
 .msg{max-width:min(640px,88%);padding:11px 15px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:6px}
+.msg.u{align-self:flex-end;background:var(--acc);color:var(--onacc,#fff);border-bottom-right-radius:6px}
 .msg.a{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px}
 .msg.wait{color:var(--mute)}
 .act{display:flex;gap:10px;align-items:center;font-size:14px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);white-space:normal}
@@ -678,8 +686,20 @@ function freeNow() {
   const inSpend = t => spendIds.has(t.acct || defAcct().id), left = S.accounts.filter(isSpendAcct).reduce((s2, a) => s2 + balance(a.id), 0);
   const bills = unpaid().filter(t => t.type === 'expense' && t.date <= cy.e && inSpend(t)), billTot = sumAmt(bills);
   const budLeft = S.budgets.filter(b => !b.archived && (b.cats || []).length && period(b).s <= t0 && period(b).e >= t0).reduce((s2, b) => { const cs = new Set(b.cats); return s2 + Math.max(0, b.amt - spentIn(b, period(b)).tot - sumAmt(bills.filter(t => cs.has(t.cat)))); }, 0);
-  const owed = all().filter(t => t.kind === 'borrowed' && !t.settled).reduce((s2, t) => s2 + t.amt, 0), free = left - billTot - budLeft - owed;
-  return {free, perDay:Math.max(0, Math.floor(free / dl)), until:S.cycleDay === 1 ? `for ${dl} more day${dl === 1 ? '' : 's'}` : `until ${shortD(cy.e)}`};
+  const owed = all().filter(t => t.kind === 'borrowed' && !t.settled).reduce((s2, t) => s2 + t.amt, 0), fuel = fuelAhead(), free = left - billTot - budLeft - owed - fuel;
+  return {left, billTot, budLeft, owed, fuel, free, dl, perDay:Math.max(0, Math.floor(free / dl)), until:S.cycleDay === 1 ? `for ${dl} more day${dl === 1 ? '' : 's'}` : `until ${shortD(cy.e)}`};
+}
+// Fuel still to come this money month: your average fuel spend over the last 3 months, minus what you've spent on fuel so far.
+// Fuel is anything titled or categorised fuel, petrol or diesel. Skipped if a category budget already covers it.
+const isFuel = t => /\b(fuel|petrol|diesel)\b/i.test((t.title || '') + ' ' + cat(t.cat).name);
+function fuelAhead() {
+  const t0 = today(), cur = cycle(), fuelTx = all().filter(t => spendable(t) && t.type === 'expense' && isFuel(t)); if (!fuelTx.length) return 0;
+  const fuelCats = new Set(fuelTx.map(t => t.cat));
+  if (S.budgets.some(b => !b.archived && (b.cats || []).length && period(b).s <= t0 && period(b).e >= t0 && [...fuelCats].every(c => b.cats.includes(c)))) return 0;
+  const per = [-1, -2, -3].map(o => cycle(o)).filter(c => c.e >= fuelTx.reduce((m, t) => t.date < m ? t.date : m, t0)).map(c => sumAmt(fuelTx.filter(t => t.date >= c.s && t.date <= c.e)));
+  if (!per.length) return 0;
+  const avg = per.reduce((a, b) => a + b, 0) / per.length, sofar = sumAmt(fuelTx.filter(t => t.date >= cur.s && t.date <= t0));
+  return Math.max(0, Math.round(avg - sofar));
 }
 function insightText(days) {
   const t0 = today(), a = addDays(t0, -days + 1), pa = addDays(a, -days), pe = addDays(a, -1);
@@ -972,21 +992,14 @@ function fitSimple() {
 }
 function renderSimple() {
   const t0 = today(), cy = cycle(), dl = Math.max(1, dBetween(t0, cy.e) + 1);
-  const spendA = S.accounts.filter(isSpendAcct), asideA = S.accounts.filter(a => !isSpendAcct(a)), spendIds = new Set(spendA.map(a => a.id));
-  const left = spendA.reduce((s, a) => s + balance(a.id), 0), aside = asideA.reduce((s, a) => s + balance(a.id), 0);
-  const inSpend = t => spendIds.has(t.acct || defAcct().id);
-  // what is already spoken for before payday
-  const bills = unpaid().filter(t => t.type === 'expense' && t.date <= cy.e && inSpend(t)), billTot = sumAmt(bills);
-  const catBudgets = S.budgets.filter(b => !b.archived && (b.cats || []).length && period(b).s <= t0 && period(b).e >= t0);
-  const budLeft = catBudgets.reduce((s, b) => { const cs = new Set(b.cats), due = sumAmt(bills.filter(t => cs.has(t.cat))); return s + Math.max(0, b.amt - spentIn(b, period(b)).tot - due); }, 0);
-  const owed = all().filter(t => t.kind === 'borrowed' && !t.settled).reduce((s, t) => s + t.amt, 0);
-  const free = left - billTot - budLeft - owed, perDay = Math.max(0, Math.floor(free / dl));
+  const spendA = S.accounts.filter(isSpendAcct), asideA = S.accounts.filter(a => !isSpendAcct(a));
+  const aside = asideA.reduce((s, a) => s + balance(a.id), 0), F = freeNow(), {left, billTot, budLeft, owed, fuel, free, perDay} = F;
   const frac = left <= 0 ? 0 : Math.max(0, Math.min(1, free / left));
   const gc = frac > .35 ? 'var(--inc)' : frac > .15 ? '#E0A030' : 'var(--exp)';
   const untilL = S.cycleDay === 1 ? `for ${dl} more day${dl === 1 ? '' : 's'}` : `until ${shortD(cy.e)}`;
   const up = sortTx(unpaid().filter(t => t.type === 'expense' && t.date >= addDays(t0, -60) && t.date <= cy.e), 1), upShow = up.slice(0, 3), upTot = sumAmt(up);
   const m = n => esc(money(Math.round(n)));
-  const brk = [['In your spending accounts', left, ''], billTot ? ['Upcoming payments', billTot, '−'] : null, budLeft ? ['Left in your budgets', budLeft, '−'] : null, owed ? ['Owed back to people', owed, '−'] : null].filter(Boolean);
+  const brk = [['In your spending accounts', left, ''], billTot ? ['Upcoming payments', billTot, '−'] : null, budLeft ? ['Left in your budgets', budLeft, '−'] : null, fuel ? ['Fuel (your usual)', fuel, '−'] : null, owed ? ['Owed back to people', owed, '−'] : null].filter(Boolean);
   return `<div class="smw">
   <div class="card smg">
     <div class="gw"><svg viewBox="0 6 200 104" role="img" aria-label="${Math.round(frac * 100)}% of your spending money is free to spend"><path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="var(--card2)" stroke-width="16" stroke-linecap="round" pathLength="100"/>${frac > 0 ? `<path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="${gc}" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/>` : ''}</svg>
@@ -1163,8 +1176,10 @@ function renderMore() {
 }
 function renderPrefs() {
   return hdr('Settings', true) + `<div class="col" style="max-width:640px">
-  <div><div class="sec" style="margin-left:0">Accent colour</div><div class="pal" id="p-acc">${PALETTE.map(c => `<label><input type="radio" name="acc" value="${c}"${c.toLowerCase() === S.accent.toLowerCase() ? ' checked' : ''}><i style="background:${c}"></i></label>`).join('')}</div></div>
-  <div><div class="sec" style="margin-left:0">Theme</div><div class="seg" style="grid-template-columns:repeat(3,1fr)" id="p-theme">${['system','light','dark'].map(t => `<button class="${S.theme === t ? 'on' : ''}" data-theme-set="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
+  <div><div class="sec" style="margin-left:0">Theme</div><div class="thg">${Object.entries(THEMES).map(([k, t]) => { const v = t.vars || {bg:'var(--bg)', card:'var(--card)', acc:okColor(S.accent), ink:'var(--ink)', mute:'var(--mute)'};
+    return `<button type="button" class="thb${themeKey() === k ? ' on' : ''}" data-look="${k}" style="${esc(`background-color:${v.bg};${t.tex ? `background-image:${t.tex};` : ''}color:${v.ink}`)}"><i style="background:${v.card};border-radius:${t.rad || '12px'}"><u style="background:${v.acc}"></u><s style="background:${v.mute}"></s></i><b>${esc(t.name)}</b><small style="color:${v.mute}">${esc(t.desc)}</small></button>`; }).join('')}</div></div>
+  ${themeKey() === 'classic' ? `<div><div class="sec" style="margin-left:0">Light or dark</div><div class="seg" style="grid-template-columns:repeat(3,1fr)" id="p-theme">${['system','light','dark'].map(t => `<button class="${S.theme === t ? 'on' : ''}" data-theme-set="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
+  <div><div class="sec" style="margin-left:0">Accent colour</div><div class="pal" id="p-acc">${PALETTE.map(c => `<label><input type="radio" name="acc" value="${c}"${c.toLowerCase() === S.accent.toLowerCase() ? ' checked' : ''}><i style="background:${c}"></i></label>`).join('')}</div></div>` : ''}
   <label class="note">Month starts on day<select id="p-cycle">${Array.from({length:28}, (_, i) => `<option value="${i + 1}"${S.cycleDay === i + 1 ? ' selected' : ''}>${i + 1}${i === 0 ? ' (calendar month)' : ''}</option>`).join('')}</select></label>
   <label class="note">Currency<select id="p-cur">${CURRENCIES.concat(CURRENCIES.includes(S.currency) ? [] : [S.currency]).map(c => `<option${c === S.currency ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
   <div class="card" style="display:grid;gap:10px"><div><b>Simple mode</b><div class="note">A calm home page with just the essentials. Hides charts, comparisons and the Stats tab.</div></div>
@@ -1235,8 +1250,22 @@ function back() { const p = route.p; if (p === 'budget') go('budgets'); else if 
 
 /* ---------- theme ---------- */
 const cleanCss = c => String(c).replace(/@import\s+url\(\s*(?!['"]?https:\/\/fonts\.googleapis\.com\/)[^)]*\)\s*;?/gi, '').replace(/@import\s+['"](?!https:\/\/fonts\.googleapis\.com\/)[^'"]*['"]\s*;?/gi, '').slice(0, 20000);
+const THEMES = {"classic": {"name": "Classic", "desc": "The original navy, light or dark"}, "springbok": {"name": "Springbok", "desc": "Deep green and gold", "scheme": "dark", "vars": {"acc": "#F2B632", "acct": "#F2B632", "bg": "#0E2618", "ink": "#F5F0E1", "mute": "#A8B9A5", "card": "#15351F", "card2": "#1F4A2E", "line": "#25543A", "navbg": "#0A1E12", "pill": "#23563A", "fab": "#F2B632", "inc": "#8BD99A", "exp": "#FF8F80", "up": "#9AD0EA", "od": "#C3B2FF", "onacc": "#13301D"}, "tex": "repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 34px,transparent 34px 68px)", "rad": "14px", "brad": "12px"}, "jacaranda": {"name": "Jacaranda", "desc": "Soft purple blossom", "scheme": "light", "vars": {"acc": "#7B4FC9", "acct": "#6A3FB8", "bg": "#F5F0FB", "ink": "#2A1B3D", "mute": "#7A6A8E", "card": "#FFFFFF", "card2": "#ECE3F7", "line": "#E2D6F1", "navbg": "#EFE6FA", "pill": "#DCCBF3", "fab": "#D9C8F2", "inc": "#3E9B5B", "exp": "#C8506B", "up": "#4E8FBF", "od": "#6C5BD8", "onacc": "#FFFFFF"}, "tex": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='260'%3E%3Cg fill='%238B5CD6' fill-opacity='0.07'%3E%3Ccircle cx='35.0' cy='40.0' r='2.8'/%3E%3Ccircle cx='31.5' cy='44.8' r='2.8'/%3E%3Ccircle cx='26.0' cy='42.9' r='2.8'/%3E%3Ccircle cx='26.0' cy='37.1' r='2.8'/%3E%3Ccircle cx='31.5' cy='35.2' r='2.8'/%3E%3Ccircle cx='124.0' cy='20.0' r='2.2'/%3E%3Ccircle cx='121.2' cy='23.8' r='2.2'/%3E%3Ccircle cx='116.8' cy='22.4' r='2.2'/%3E%3Ccircle cx='116.8' cy='17.6' r='2.2'/%3E%3Ccircle cx='121.2' cy='16.2' r='2.2'/%3E%3Ccircle cx='196.0' cy='80.0' r='3.3'/%3E%3Ccircle cx='191.9' cy='85.7' r='3.3'/%3E%3Ccircle cx='185.1' cy='83.5' r='3.3'/%3E%3Ccircle cx='185.1' cy='76.5' r='3.3'/%3E%3Ccircle cx='191.9' cy='74.3' r='3.3'/%3E%3Ccircle cx='74.0' cy='130.0' r='2.2'/%3E%3Ccircle cx='71.2' cy='133.8' r='2.2'/%3E%3Ccircle cx='66.8' cy='132.4' r='2.2'/%3E%3Ccircle cx='66.8' cy='127.6' r='2.2'/%3E%3Ccircle cx='71.2' cy='126.2' r='2.2'/%3E%3Ccircle cx='165.0' cy='170.0' r='2.8'/%3E%3Ccircle cx='161.5' cy='174.8' r='2.8'/%3E%3Ccircle cx='156.0' cy='172.9' r='2.8'/%3E%3Ccircle cx='156.0' cy='167.1' r='2.8'/%3E%3Ccircle cx='161.5' cy='165.2' r='2.8'/%3E%3Ccircle cx='26.0' cy='200.0' r='3.3'/%3E%3Ccircle cx='21.9' cy='205.7' r='3.3'/%3E%3Ccircle cx='15.1' cy='203.5' r='3.3'/%3E%3Ccircle cx='15.1' cy='196.5' r='3.3'/%3E%3Ccircle cx='21.9' cy='194.3' r='3.3'/%3E%3Ccircle cx='114.0' cy='230.0' r='2.2'/%3E%3Ccircle cx='111.2' cy='233.8' r='2.2'/%3E%3Ccircle cx='106.8' cy='232.4' r='2.2'/%3E%3Ccircle cx='106.8' cy='227.6' r='2.2'/%3E%3Ccircle cx='111.2' cy='226.2' r='2.2'/%3E%3Ccircle cx='225.0' cy='220.0' r='2.8'/%3E%3Ccircle cx='221.5' cy='224.8' r='2.8'/%3E%3Ccircle cx='216.0' cy='222.9' r='2.8'/%3E%3Ccircle cx='216.0' cy='217.1' r='2.8'/%3E%3Ccircle cx='221.5' cy='215.2' r='2.8'/%3E%3C/g%3E%3C/svg%3E\")", "rad": "28px", "brad": "999px"}, "karoo": {"name": "Karoo Sunset", "desc": "Warm terracotta and amber", "scheme": "dark", "vars": {"acc": "#F08A3C", "acct": "#F7A564", "bg": "#24130E", "ink": "#FBEBDD", "mute": "#C7A894", "card": "#341C14", "card2": "#46271C", "line": "#4F2D21", "navbg": "#1B0E0A", "pill": "#5A3324", "fab": "#F08A3C", "inc": "#A8D47E", "exp": "#FF7A6B", "up": "#E8C27A", "od": "#E79BD0", "onacc": "#2B140B"}, "tex": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .82  0 0 0 0 .62  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", "rad": "10px", "brad": "8px"}, "tablemountain": {"name": "Table Mountain", "desc": "Cool blue and slate, flat-topped", "scheme": "light", "vars": {"acc": "#2F6E9E", "acct": "#24618F", "bg": "#EDF2F6", "ink": "#1B2A36", "mute": "#6B7C8A", "card": "#FFFFFF", "card2": "#E1E9F0", "line": "#D5DFE8", "navbg": "#E6EDF3", "pill": "#CFDDE9", "fab": "#CFDDE9", "inc": "#3A9468", "exp": "#C9544E", "up": "#3E8DB8", "od": "#5F67D6", "onacc": "#FFFFFF"}, "tex": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='120'%3E%3Cg stroke='%232F6E9E' stroke-opacity='0.045' fill='none'%3E%3Cpath d='M0 12 H300' stroke-width='1'/%3E%3Cpath d='M0 19 H300' stroke-width='0.6'/%3E%3Cpath d='M0 41 H300' stroke-width='1.2'/%3E%3Cpath d='M0 47 H300' stroke-width='0.6'/%3E%3Cpath d='M0 73 H300' stroke-width='1'/%3E%3Cpath d='M0 98 H300' stroke-width='0.7'/%3E%3Cpath d='M0 104 H300' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E\")", "rad": "5px 5px 22px 22px", "brad": "8px"}, "drakensberg": {"name": "Drakensberg", "desc": "Misty basalt, golden grass", "scheme": "dark", "vars": {"acc": "#C9A85C", "acct": "#D8BC78", "bg": "#1A2321", "ink": "#EEF2EC", "mute": "#9DAAA3", "card": "#232E2B", "card2": "#2F3C38", "line": "#34433E", "navbg": "#151D1B", "pill": "#3A4A45", "fab": "#C9A85C", "inc": "#9CCB7A", "exp": "#E88D7A", "up": "#8FC0D2", "od": "#B3A6E8", "onacc": "#1E2421"}, "tex": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='270' viewBox='0 0 240 270'%3E%3Cg fill='none' stroke='%23D9E4D4' stroke-opacity='0.06' stroke-width='1.3'%3E%3Cpath d='M-20 8 C30 -2 70 18 120 8 S200 -2 260 13.0'/%3E%3Cpath d='M-20 38 C30 22 70 54 120 38 S200 22 260 46.0'/%3E%3Cpath d='M-20 68 C30 46 70 90 120 68 S200 46 260 79.0'/%3E%3Cpath d='M-20 98 C30 88 70 108 120 98 S200 88 260 103.0'/%3E%3Cpath d='M-20 128 C30 112 70 144 120 128 S200 112 260 136.0'/%3E%3Cpath d='M-20 158 C30 136 70 180 120 158 S200 136 260 169.0'/%3E%3Cpath d='M-20 188 C30 178 70 198 120 188 S200 178 260 193.0'/%3E%3Cpath d='M-20 218 C30 202 70 234 120 218 S200 202 260 226.0'/%3E%3Cpath d='M-20 248 C30 226 70 270 120 248 S200 226 260 259.0'/%3E%3C/g%3E%3C/svg%3E\")", "rad": "22px 6px 22px 6px", "brad": "14px 4px 14px 4px"}, "midnight": {"name": "Midnight", "desc": "True black, easy on the eyes at night", "scheme": "dark", "vars": {"acc": "#6EA8FF", "acct": "#8DBBFF", "bg": "#000000", "ink": "#F2F2F2", "mute": "#8A8A8A", "card": "#0D0D0F", "card2": "#1A1A1D", "line": "#232327", "navbg": "#000000", "pill": "#1E2430", "fab": "#6EA8FF", "inc": "#5FD08A", "exp": "#FF6B6B", "up": "#6EC1E4", "od": "#9D8CFF", "onacc": "#04122A"}, "tex": "", "rad": "20px", "brad": "999px", "extra": ":root[data-th=midnight] :is(.card,.bud2,.tile,.row,.sbox,.tcard){box-shadow:inset 0 0 0 1px #222227}"}};
+
+// one stylesheet for all themes: colours, a subtle background texture, and the shape of card and button corners
+{ const SURF = '.card,.acc,.bud,.bud2,.addcard,.box,.sbox,.pcard,.bkcard,.st,.mini,.tile,.row,.amount,.msg:not(.u),.tcard,.smadd';
+  const BTNS = '.btn,.chip,.seg,.seg button,.months button,.pad button,.catb,.fab,.lfab,input:not([type=checkbox]):not([type=radio]),select,textarea';
+  let css = '';
+  for (const [k, t] of Object.entries(THEMES)) { if (!t.vars) continue;
+    css += `:root[data-th=${k}]{color-scheme:${t.scheme};${Object.entries(t.vars).map(([v, c]) => `--${v}:${c}`).join(';')}}`;
+    if (t.tex) css += `:root[data-th=${k}] body{background-image:${t.tex};background-attachment:fixed}`;
+    css += `:root[data-th=${k}] :is(${SURF}){border-radius:${t.rad}}:root[data-th=${k}] :is(${BTNS}){border-radius:${t.brad}}${t.extra || ''}`; }
+  const st = document.createElement('style'); st.id = 'themecss'; st.textContent = css; document.head.appendChild(st); }
+const themeKey = () => THEMES[S.look] ? S.look : 'classic';
 const viewerTheme = document.documentElement.getAttribute('data-theme');
-function applyTheme() { const u = $('#ucss'); if (u) u.textContent = location.hash === '#nostyle' ? '' : cleanCss(S.css || ''); const r = document.documentElement; r.style.setProperty('--acc', okColor(S.accent)); if (S.theme === 'light' || S.theme === 'dark') r.setAttribute('data-theme', S.theme); else if (viewerTheme) r.setAttribute('data-theme', viewerTheme); else r.removeAttribute('data-theme'); }
+function applyTheme() { const u = $('#ucss'); if (u) u.textContent = location.hash === '#nostyle' ? '' : cleanCss(S.css || ''); const r = document.documentElement, k = themeKey(), t = THEMES[k]; r.setAttribute('data-th', k);
+  if (t.vars) { r.style.removeProperty('--acc'); r.setAttribute('data-theme', t.scheme); return; } // a themed look brings its own colours
+  r.style.setProperty('--acc', okColor(S.accent)); if (S.theme === 'light' || S.theme === 'dark') r.setAttribute('data-theme', S.theme); else if (viewerTheme) r.setAttribute('data-theme', viewerTheme); else r.removeAttribute('data-theme'); }
 
 /* ---------- toast ---------- */
 let tT;
@@ -1458,6 +1487,7 @@ $('#page').addEventListener('click', async e => {
   if (d.ssm) { S.simpleSched.mode = d.ssm; simpleOv = null; try { localStorage.removeItem('vf-simple-ov'); } catch {} touchS(); return; }
   if (d.ssd != null) { const n = +d.ssd, ds = S.simpleSched.days; S.simpleSched.days = ds.includes(n) ? ds.filter(x => x !== n) : ds.concat(n); touchS(); return; }
   if (d.themeSet) { S.theme = d.themeSet; touchS(); return; }
+  if (d.look) { S.look = d.look; touchS(); return; }
   if (d.aup || d.adn) { const i = +(d.aup || d.adn), j = d.aup ? i - 1 : i + 1; if (S.accounts[j]) { [S.accounts[i], S.accounts[j]] = [S.accounts[j], S.accounts[i]]; touchS(); } return; }
   if (d.hup || d.hdn) { const i = +(d.hup || d.hdn), j = d.hup ? i - 1 : i + 1; [S.home[i], S.home[j]] = [S.home[j], S.home[i]]; touchS(); return; }
   const act = d.act;
@@ -1648,11 +1678,12 @@ function tools(log) {
     {name:'add_category', description:'Create a category. Returns its id.', inputSchema:{type:'object', properties:{name:{type:'string'}, income:{type:'boolean'}, emoji:{type:'string'}}, required:['name']},
       execute(i) { const n = String(i.name || '').trim().slice(0, 40); if (!n) throw new Error('name required'); const ex = S.cats.find(c => c.name.toLowerCase() === n.toLowerCase()); if (ex) return {id:ex.id, note:'already exists'};
         const c = {id:newId('c'), name:n, emoji:String(i.emoji || iconEmoji('', n)).slice(0, 4), color:PALETTE[(S.cats.length * 5) % PALETTE.length], income:!!i.income}; S.cats.push(c); touchS(); log(`Created category ${c.emoji} ${n}`, () => { S.cats = S.cats.filter(x => x.id !== c.id); touchS(); }); return {id:c.id}; }},
-    {name:'update_settings', description:'Change app settings. accent is a hex colour like #2E7D32; theme system|light|dark; currency an ISO code.', inputSchema:{type:'object', properties:{currency:{type:'string'}, accent:{type:'string'}, theme:{type:'string', enum:['system','light','dark']}, autopay:{type:'boolean'}, cycle_start_day:{type:'integer', description:'1-28: day the money month starts (e.g. payday)'}, assistant_bubble:{type:'boolean'}, simple_mode:{type:'string', enum:['off','always','schedule']}, simple_days:{type:'array', items:{type:'integer'}, description:'0=Sun..6=Sat, for schedule'}, simple_from:{type:'string', description:'HH:MM, omit for all day'}, simple_to:{type:'string'}, bottom_tabs:{type:'array', items:{type:'string', enum:DEF_NAV}, description:'ordered tabs for the bottom bar, max 5 (simple = a simple-mode switch)'}}},
+    {name:'update_settings', description:'Change app settings. accent is a hex colour like #2E7D32; theme system|light|dark; currency an ISO code.', inputSchema:{type:'object', properties:{currency:{type:'string'}, accent:{type:'string'}, theme:{type:'string', enum:['system','light','dark']}, look:{type:'string', enum:Object.keys(THEMES), description:'whole-app theme: classic (navy, follows light/dark), springbok, jacaranda, karoo, tablemountain, drakensberg, midnight'}, autopay:{type:'boolean'}, cycle_start_day:{type:'integer', description:'1-28: day the money month starts (e.g. payday)'}, assistant_bubble:{type:'boolean'}, simple_mode:{type:'string', enum:['off','always','schedule']}, simple_days:{type:'array', items:{type:'integer'}, description:'0=Sun..6=Sat, for schedule'}, simple_from:{type:'string', description:'HH:MM, omit for all day'}, simple_to:{type:'string'}, bottom_tabs:{type:'array', items:{type:'string', enum:DEF_NAV}, description:'ordered tabs for the bottom bar, max 5 (simple = a simple-mode switch)'}}},
       execute(i) { const prev = snapS(), ch = [];
         if (i.currency) { const c = String(i.currency).toUpperCase(); try { new Intl.NumberFormat('en', {style:'currency', currency:c}); } catch { throw new Error('unknown currency code'); } S.currency = c; ch.push('currency to ' + c); }
         if (i.accent) { if (!/^#[0-9a-f]{6}$/i.test(String(i.accent))) throw new Error('accent must be a hex colour like #2E7D32'); S.accent = String(i.accent); ch.push('accent colour'); }
         if (i.theme) { if (!['system','light','dark'].includes(i.theme)) throw new Error('theme must be system, light or dark'); S.theme = i.theme; ch.push('theme to ' + i.theme); }
+        if (i.look) { if (!THEMES[i.look]) throw new Error('unknown theme ' + i.look); S.look = i.look; ch.push('look to ' + THEMES[i.look].name); }
         if (typeof i.autopay === 'boolean') { S.autopay = i.autopay; ch.push('auto-pay ' + (i.autopay ? 'on' : 'off')); }
         if (i.simple_mode) { if (!['off','always','schedule'].includes(i.simple_mode)) throw new Error('simple_mode must be off, always or schedule'); S.simpleSched = {...S.simpleSched, mode:i.simple_mode}; if (Array.isArray(i.simple_days)) S.simpleSched.days = [...new Set(i.simple_days.map(Number).filter(d => d >= 0 && d <= 6))];
           if (/^\d\d:\d\d$/.test(i.simple_from || '') && /^\d\d:\d\d$/.test(i.simple_to || '')) Object.assign(S.simpleSched, {allDay:false, from:i.simple_from, to:i.simple_to}); else if (i.simple_mode === 'schedule') S.simpleSched.allDay = true; ch.push('simple mode ' + i.simple_mode); }
