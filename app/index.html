@@ -524,6 +524,7 @@ function touch(m) { dirty.add(m); queue(); }
 function touchS() { sDirty = true; fmtr = null; applyTheme(); queue(); render(); }
 function flush() {
   flushQ = false;
+  if (DEMO) { dirty.clear(); sDirty = false; return; }
   queueNotif();
   if (mode !== 'db') { saveLocal(); if (canSync()) markLocal([...[...dirty].map(m => 'm-' + m), ...(sDirty ? ['settings'] : [])]); dirty.clear(); sDirty = false; return; }
   if (sDirty) { sDirty = false; sPend++; S.rev = sRev = stamp(); const b = JSON.parse(JSON.stringify(S)); write(() => col.doc('settings').set(b).finally(() => sPend--)); }
@@ -590,7 +591,7 @@ const monthTx = m => { const o = {}; for (const t of TX.values()) if (mk(t.date)
 function applyMonth(m, txs) { for (const t of [...TX.values()]) if (mk(t.date) === m) TX.delete(t.id); for (const [id, t] of Object.entries(txs || {})) { const x = {...t, id}; if (valid(x) && mk(x.date) === m) TX.set(id, x); } }
 function localIds() { const ids = new Set(['settings']); for (const t of TX.values()) ids.add('m-' + mk(t.date)); return ids; }
 async function syncNow() {
-  if (!syOn()) return; if (syBusy) { syAgain = true; return; }
+  if (!syOn() || DEMO) return; if (syBusy) { syAgain = true; return; }
   if (!navigator.onLine) { syState = "Offline. Your changes will sync when you're back online."; render(); return; }
   syBusy = true; syErr = ''; const first = !SY.since; let changed = false;
   try {
@@ -695,7 +696,7 @@ function insightText(days) {
 function remindText() { const last = sortTx(all().filter(t => t.date <= today() && !SCHED.has(t.kind)))[0], ago = last ? dBetween(last.created ? ymd(new Date(last.created)) : last.date, today()) : null;
   return {title:'Anything to add?', body:'Log your recent spending to keep Randsome up to date.' + (ago != null && ago > 1 ? ` Last entry ${ago} days ago.` : '')}; }
 function pushNotif() {
-  if (!canNotify() || !loaded) return;
+  if (!canNotify() || !loaded || DEMO) return;
   const items = sortTx(unpaid().filter(t => t.type === 'expense' && t.date >= today() && t.date <= addDays(today(), 45)), 1).slice(0, 40).map(t => ({id:t.id, date:t.date, title:t.title || cat(t.cat).name, amt:money(t.amt)}));
   const payload = {remind:{...NF.remind, ...remindText()}, insight:{...NF.insight, ...insightText(NF.insight.every), asOf:Date.now()}, bills:{...NF.bills, items}};
   try { VFAndroid.setNotifications(JSON.stringify(payload)); } catch {}
@@ -806,7 +807,8 @@ async function init() {
   col = db.collection('data/users/' + uid);
   let seeded = false;
   const timer = setTimeout(() => { status = "Can't reach your saved data yet. What you see may be out of date."; render(); }, 10000);
-  col.onSnapshot(snap => {
+  onSnap = snap => {
+    if (DEMO) { DEMO.snap = snap; return; } // the tour is showing demo data: apply this once it ends
     let s = null; const months = {};
     for (const d of snap.docs) { const v = d.data(); if (!v) continue; if (d.id === 'settings') s = v; else if (v.kind === 'month' && v.tx && typeof v.tx === 'object') months[d.id.slice(2)] = {tx:v.tx, rev:+v.rev || 0}; }
     const stale = m => pend[m] > 0 || dirty.has(m) || (mRev[m] && !(months[m] && months[m].rev >= mRev[m]));
@@ -817,7 +819,8 @@ async function init() {
     if (s && !sPend && !sDirty && (+s.rev || 0) >= sRev) { sRev = +s.rev || 0; S = norm(s); fmtr = null; applyTheme(); if (!(s.v >= 3) && !snap.metadata.fromCache) touchS(); }
     if (!snap.metadata.fromCache) { clearTimeout(timer); status = ''; if (!s && !seeded) { seeded = true; touchS(); } if (!loaded) { loaded = true; autopay(); setTimeout(pushNotif, 1500); } }
     render();
-  }, e => { clearTimeout(timer); status = 'Your saved data is unavailable right now (' + e.code + ').'; render(); });
+  };
+  col.onSnapshot(snap => onSnap(snap), e => { clearTimeout(timer); status = 'Your saved data is unavailable right now (' + e.code + ').'; render(); });
 }
 
 /* ---------- scheduled transactions ---------- */
@@ -1799,37 +1802,86 @@ async function addFiles(fs) {
 const FICON = {image:'🖼️', pdf:'📄', sheet:'📊', text:'📝'};
 function drawAtt() { const el = $('#att'); el.hidden = !att.length; el.innerHTML = att.map((a, i) => `<span class="attc">${FICON[a.kind]}<span>${esc(a.name)}</span><button type="button" data-rm="${i}" aria-label="Remove ${esc(a.name)}">✕</button></span>`).join(''); }
 /* ---------- introduction tour ---------- */
-const TOUR = [
-  {t:"Welcome to Randsome", b:"Here's a quick tour of the main parts. It takes about a minute, and you can replay it from More › App tour."},
-  {t:'Your accounts', b:'Your banks and accounts with their balances. Tap one to filter the home page to it. Add, group and reorder them in More › Accounts.', sel:'.acl'},
-  {t:'This month at a glance', b:"Money in vs money out for your current money month, next to the payments coming up. Tap either one for the detail.", sel:'.duo:has(.s2)'},
-  {t:'Smart insights', b:'A few highlights about your spending. Tap through for the full Stats.', sel:'.ins'},
-  {t:'Add a transaction', b:"Tap + to log spending or income. The keypad can do sums, and titles you've used before fill in their category.", sel:'#fab'},
-  {t:'Simple mode', b:"Tap the moon for a calm view with just what's available to spend and what's due. You can also put it on a schedule in Settings.", sel:'#lfab'},
-  {t:'Your assistant', b:'Tap ✨ to talk to Claude. Say "spent R85 on coffee", attach a receipt or bank statement, set up a budget, or ask how your month is going.', sel:'#aifab'},
-  {t:'Getting around', b:'Transactions, Budgets, Stats and More live in the bottom bar. Pick your own tabs in Settings › Edit bottom bar.', sel:'#nav'},
-  {t:'Budgets and goals', b:'Set limits for a month, a week or a trip, for everything or for a few categories. Save towards goals from More › Goals.', sel:'#nav a[data-p="budgets"]'},
-  {t:'Make it yours', b:'In More › Settings: the day your month starts (payday), currency, theme and colours. Coming from Cashew? Use More › Import from Cashew.', sel:'#nav a[data-p="more"]'},
-  {t:"You're all set", b:'Replay this tour any time from More › App tour.'}
-];
-let tourI = -1, tourSteps = [], tourShown = false;
-const visibleEl = sel => { const el = sel && $(sel); if (!el) return null; const r = el.getBoundingClientRect(); return r.width && r.height && getComputedStyle(el).visibility !== 'hidden' ? el : null; };
-function startTour() { if (route.p !== 'home') go('home'); setTimeout(() => { tourSteps = TOUR.filter(st => !st.sel || visibleEl(st.sel)); tourI = 0; $('#tour').hidden = false; showTour(); }, 350); }
-function endTour() { $('#tour').hidden = true; tourI = -1; if (!S.toured) { S.toured = true; touchS(); } }
-function showTour() {
-  const st = tourSteps[tourI]; if (!st) return endTour();
-  $('#tours').textContent = `${tourI + 1} of ${tourSteps.length}`; $('#tourt').textContent = st.t; $('#tourb').textContent = st.b;
-  $('[data-tour="back"]').hidden = tourI === 0; $('[data-tour="next"]').textContent = tourI === tourSteps.length - 1 ? 'Done' : 'Next';
-  const hole = $('.thole'), card = $('.tcard'), el = visibleEl(st.sel);
-  if (!el) { hole.className = 'thole none'; hole.removeAttribute('style'); card.style.top = '50%'; card.style.transform = 'translateY(-50%)'; card.style.bottom = ''; }
-  else { const fixed = getComputedStyle(el).position === 'fixed' || el.closest('nav'); if (!fixed) el.scrollIntoView({block:'center', behavior:'instant'});
-    const r = el.getBoundingClientRect(), pad = 6; hole.className = 'thole'; Object.assign(hole.style, {left:r.left - pad + 'px', top:r.top - pad + 'px', width:r.width + pad * 2 + 'px', height:r.height + pad * 2 + 'px'});
-    card.style.transform = ''; const below = innerHeight - r.bottom, above = r.top;
-    if (below > 230 || below > above) { card.style.top = Math.min(r.bottom + 16, innerHeight - 220) + 'px'; card.style.bottom = ''; } else { card.style.top = ''; card.style.bottom = Math.max(innerHeight - r.top + 16, 16) + 'px'; } }
-  setTimeout(() => $('[data-tour="next"]').focus({preventScroll:true}), 30);
+/* ---------- app tour, shown with made-up demo money so it looks lived-in ---------- */
+// While the tour runs, the app swaps in a demo set of accounts, budgets and transactions. Nothing is saved
+// or synced in that time, and your own data comes straight back when the tour ends.
+let DEMO = null, onSnap = () => {};
+function demoData() {
+  const t0 = today(), cy = cycle(), d = n => addDays(t0, n), id = () => newId('demo'), base = defaults();
+  const S2 = norm({...base, currency:S.currency, accent:S.accent, theme:S.theme, home:S.home, nav:S.nav, aiBubble:S.aiBubble, simpleSwitch:S.simpleSwitch, cycleDay:S.cycleDay, toured:true,
+    simpleSched:{...base.simpleSched, mode:'off'}, defaultAcct:'dm_card',
+    accounts:[{id:'dm_card', name:'Debit Card', bank:'GoTyme', type:'main', start:0}, {id:'dm_hol', name:'Holiday', bank:'GoTyme', type:'savings', spend:false, start:0}, {id:'dm_emg', name:'Emergency', bank:'GoTyme', type:'savings', spend:false, start:0}, {id:'dm_cap', name:'Card', bank:'Capitec', type:'main', start:0}],
+    banks:{GoTyme:{color:'#00A3AD'}, Capitec:{color:'#E53935'}},
+    cats:[...base.cats, {id:'dm_xfer', name:'Transfer', emoji:'🔄', color:'#78909C', income:false, noSpend:true}],
+    budgets:[{id:'dm_b1', name:'Food', amt:4500, unit:'month', n:1, start:cy.s, cats:['groceries', 'dining'], color:'#4CAF50', limits:{groceries:3200, dining:1000}}, {id:'dm_b2', name:'Fun money', amt:1500, unit:'month', n:1, start:cy.s, cats:['entertainment', 'shopping'], color:'#2196F3'}],
+    goals:[{id:'dm_g1', name:'Cape Town trip', emoji:'🏖️', target:8000, color:'#FF9800', end:addDays(t0, 120)}]});
+  const tx = [], add = (o) => tx.push({id:id(), created:Date.now() - tx.length * 1000, paid:true, kind:'default', acct:'dm_card', type:'expense', ...o});
+  add({amt:1500, type:'income', cat:'income', title:'Opening balance', date:addDays(cy.s, -40)}); add({amt:3000, type:'income', cat:'income', title:'Opening balance', date:addDays(cy.s, -40), acct:'dm_hol'});
+  add({amt:4000, type:'income', cat:'income', title:'Opening balance', date:addDays(cy.s, -40), acct:'dm_emg'}); add({amt:2500, type:'income', cat:'income', title:'Opening balance', date:addDays(cy.s, -40), acct:'dm_cap'});
+  for (const off of [-1, 0]) { const ps = cycle(off).s; if (ps > t0) continue;
+    add({amt:16500, type:'income', cat:'income', title:'Salary', date:ps}); add({amt:6500, cat:'bills', title:'Rent', date:addDays(ps, 1)});
+    add({amt:1000, cat:'dm_xfer', title:'Transfer to Holiday', date:addDays(ps, 1), xfer:'dmx' + off}); add({amt:1000, type:'income', cat:'dm_xfer', title:'Transfer from Debit Card', date:addDays(ps, 1), acct:'dm_hol', xfer:'dmx' + off}); }
+  const items = [['groceries', 'Checkers', 640], ['groceries', 'Woolworths Food', 385], ['dining', 'Coffee', 42], ['transit', 'Uber', 96], ['dining', 'Nando’s', 210], ['groceries', 'Pick n Pay', 512], ['entertainment', 'Movies', 180], ['dining', 'Coffee', 42], ['transit', 'Petrol', 750], ['shopping', 'Takealot', 449], ['dining', 'Coffee', 42], ['groceries', 'Checkers', 590]];
+  for (let i = 0; i < 26; i++) { const [c, ti, a] = items[i % items.length], dd = -i * 2 + (i % 3 ? 0 : -1); if (d(dd) < addDays(cycle(-1).s, 1)) break; add({amt:a, cat:c, title:ti, date:d(dd), acct:i % 5 === 4 ? 'dm_cap' : 'dm_card'}); }
+  add({amt:600, cat:'gifts', title:'Borrowed from Thabo', date:d(-9), kind:'borrowed', type:'income', settled:false});
+  for (const [ti, a, dd, c] of [['Netflix', 199, 1, 'entertainment'], ['Phone contract', 429, 2, 'bills'], ['Gym', 350, 9, 'bills']]) add({amt:a, cat:c, title:ti, date:dd < 9 && d(dd) > cy.e ? cy.e : d(dd), kind:'subscription', paid:false, rep:{n:1, unit:'month'}});
+  tx.forEach(t => { if (t.kind === 'subscription') t.series = t.id; });
+  return {S:S2, tx:tx.filter(valid)};
 }
-$('#tour').addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; const a = b.dataset.tour; if (a === 'skip') endTour(); else if (a === 'back') { tourI = Math.max(0, tourI - 1); showTour(); } else { tourI++; tourI >= tourSteps.length ? endTour() : showTour(); } });
-document.addEventListener('keydown', e => { if (tourI < 0) return; if (e.key === 'Escape') endTour(); else if (e.key === 'ArrowRight') { tourI++; tourI >= tourSteps.length ? endTour() : showTour(); } else if (e.key === 'ArrowLeft' && tourI > 0) { tourI--; showTour(); } });
+function demoOn() { if (DEMO) return; DEMO = {S, TX, ov:simpleOv, route}; const dd = demoData(); S = dd.S; TX = new Map(dd.tx.map(t => [t.id, t])); simpleOv = null; fmtr = null; }
+function demoOff() { if (!DEMO) return; const was = DEMO; DEMO = null; S = was.S; TX = was.TX; simpleOv = was.ov; fmtr = null; applyTheme(); if (was.snap) onSnap(was.snap); }
+const TOUR = [
+  {t:'Welcome to Randsome', b:"Here's a quick tour. It uses made-up example money, so none of these numbers are yours. Your own data comes back when it ends, and you can replay it from More › App tour."},
+  {go:'home', t:'Your accounts', b:'Your banks with their accounts and balances. Tap one to see the home page for just that account. Set them up in More › Accounts.', sel:'.acl'},
+  {go:'home', t:'This month at a glance', b:'Money in vs money out for your money month, next to the payments coming up. Tap either one for the detail.', sel:'.duo:has(.s2)'},
+  {go:'home', t:'Smart insights', b:'Highlights about your spending compared with last month. Tap through for the full Stats.', sel:'.ins'},
+  {go:'home', t:'Add a transaction', b:'Tap + to log spending or income; the keypad can do sums. Choose Transfer to move money between your own accounts. Long-press + to quickly add one of your regulars again.', sel:'#fab'},
+  {go:'home', when:() => aiReady && S.aiBubble && !IS_PHONE, t:'Your assistant', b:'Tap ✨ to ask Claude. Say "spent R85 on coffee", attach a receipt or statement, set up a budget, or ask how your month is going.', sel:'#aifab'},
+  {go:'home', t:'Simple mode', b:'Tap the moon for a calm one-screen view, handy on busy days or weekends. You can also put it on a schedule in Settings.', sel:'#lfab'},
+  {go:'home', simple:true, t:'Free to spend', b:"What's in your spending accounts, minus upcoming payments and what's left in your budgets. The gauge shows how much is still free, and the daily amount keeps you on track until payday.", sel:'.smg'},
+  {go:'home', simple:true, t:'Available vs set aside', b:"Money in savings pockets isn't counted as available. Mark an account as a pocket in More › Accounts.", sel:'.sma'},
+  {go:'home', simple:true, t:'A calmer bottom bar', b:'In Simple mode the bar keeps just the essentials. Tap the moon on the left to show everything again.', sel:'#nav'},
+  {go:'transactions', t:'Transactions', b:'Every transaction by month. Search, filter by category, or select several to change or delete them together.', sel:'#months'},
+  {go:'budgets', t:'Budgets', b:'Budgets for a month, a week or a trip. Inside a budget you can give categories their own limits, like Groceries R3 200 and Dining R1 000.', sel:'.bud2'},
+  {go:'stats', t:'Stats', b:'Spending habits, comparisons with last month and last year, and averages over time.', sel:'.months'},
+  {go:'more', t:'Everything else', b:'Goals, subscriptions, upcoming payments, money lent and borrowed, accounts, categories and settings live here.', sel:'.tiles'},
+  {go:'more', when:() => canSync(), t:'Tell Vern what you think', b:'Send ideas or report a problem. It goes straight to Vern.', sel:'[data-act="feedback"]'},
+  {go:'prefs', when:() => canNotify(), t:'Reminders and insights', b:'Optional notifications: a nudge to log spending, a weekly insight message and payment reminders, each on your own schedule.', sel:'label.tog:has([data-nf="insight.on"])'},
+  {go:'prefs', when:() => canSync() && !syOn(), t:'Sync across devices', b:'Optional: sign in with any email to back up your data and use it on more than one phone.', sel:'#syEmail'},
+  {go:'prefs', t:'Backups', b:'Save everything to one file, and restore it in either version of the app.', sel:'[data-act="backup"]'},
+  {go:'prefs', t:'Make it yours', b:'Set the day your money month starts (payday), your currency, theme and colours. Coming from Cashew? Use Import from Cashew.', sel:'#p-cycle'},
+  {go:'home', t:"You're all set", b:'Your own data is back. Replay this tour any time from More › App tour.'}
+];
+let tourI = -1, tourShown = false, tourDir = 1;
+const visibleEl = sel => { const el = sel && $(sel); if (!el) return null; const r = el.getBoundingClientRect(); return r.width && r.height && getComputedStyle(el).visibility !== 'hidden' ? el : null; };
+function tourView(st) { const want = st.go || route.p, sim = !!st.simple;
+  simpleOv = sim ? {date:today(), on:true} : {date:today(), on:false};
+  if (route.p !== want || isSimple() !== sim || st.go) { route = {p:want, a:null, off:0}; render(); window.scrollTo(0, 0); } }
+function startTour() { tourI = 0; tourDir = 1; demoOn(); route = {p:'home', a:null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 120); }
+function endTour() { $('#tour').hidden = true; tourI = -1; demoOff(); route = {p:'home', a:null, off:0}; if (location.hash.slice(1) !== 'home') history.replaceState(null, '', '#home'); render(); if (!S.toured) { S.toured = true; touchS(); } }
+function showTour() {
+  const st = TOUR[tourI]; if (!st) return endTour();
+  if (st.when && !st.when()) { tourI += tourDir; if (tourI < 0) { tourI = 0; tourDir = 1; } return tourI >= TOUR.length ? endTour() : showTour(); }
+  tourView(st);
+  setTimeout(() => {
+    const el = visibleEl(st.sel);
+    if (st.sel && !el) { tourI += tourDir; if (tourI < 0) { tourI = 0; tourDir = 1; } return tourI >= TOUR.length ? endTour() : showTour(); } // not on this phone / mode: skip it
+    const avail = TOUR.filter(x => !x.when || x.when()), pos = avail.indexOf(st) + 1;
+    $('#tours').textContent = `${pos || tourI + 1} of ${avail.length}`; $('#tourt').textContent = st.t; $('#tourb').textContent = st.b;
+    $('[data-tour="back"]').hidden = tourI === 0; $('[data-tour="next"]').textContent = tourI === TOUR.length - 1 ? 'Done' : 'Next';
+    const hole = $('.thole'), card = $('.tcard');
+    if (!el) { hole.className = 'thole none'; hole.removeAttribute('style'); card.style.top = '50%'; card.style.transform = 'translateY(-50%)'; card.style.bottom = ''; }
+    else { const fixed = getComputedStyle(el).position === 'fixed' || el.closest('nav'); if (!fixed) el.scrollIntoView({block:'center', behavior:'instant'});
+      const r = el.getBoundingClientRect(), pad = 6; hole.className = 'thole'; Object.assign(hole.style, {left:r.left - pad + 'px', top:Math.max(0, r.top - pad) + 'px', width:r.width + pad * 2 + 'px', height:Math.min(r.height + pad * 2, innerHeight) + 'px'});
+      card.style.transform = ''; const below = innerHeight - r.bottom, above = r.top, ch = card.offsetHeight || 200;
+      if (below >= ch + 24) { card.style.top = r.bottom + 16 + 'px'; card.style.bottom = ''; }
+      else if (above >= ch + 24) { card.style.top = ''; card.style.bottom = innerHeight - r.top + 16 + 'px'; }
+      else { card.style.top = ''; card.style.bottom = '16px'; } } // a tall item: keep the card on screen over it
+    setTimeout(() => $('[data-tour="next"]').focus({preventScroll:true}), 30);
+  }, 90);
+}
+$('#tour').addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; const a = b.dataset.tour; if (a === 'skip') endTour(); else if (a === 'back') { tourDir = -1; tourI = Math.max(0, tourI - 1); showTour(); } else { tourDir = 1; tourI++; tourI >= TOUR.length ? endTour() : showTour(); } });
+document.addEventListener('keydown', e => { if (tourI < 0) return; if (e.key === 'Escape') endTour(); else if (e.key === 'ArrowRight') { tourDir = 1; tourI++; tourI >= TOUR.length ? endTour() : showTour(); } else if (e.key === 'ArrowLeft' && tourI > 0) { tourDir = -1; tourI--; showTour(); } });
 addEventListener('resize', () => { if (tourI >= 0) showTour(); });
 
 /* ---------- drag to reorder ---------- */
