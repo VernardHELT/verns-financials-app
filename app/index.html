@@ -1510,7 +1510,7 @@ $('#page').addEventListener('change', e => {
 $('#nav').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (a.dataset.p === 'simple') { setSimpleToday(!isSimple()); if (route.p !== 'home') go('home'); return; } go(a.dataset.p); });
 { const setNavH = () => { document.documentElement.style.setProperty('--navh', (innerWidth >= 900 ? 0 : $('#nav').offsetHeight) + 'px'); document.documentElement.style.setProperty('--vh', innerHeight + 'px'); if (route.p === 'home' && isSimple()) requestAnimationFrame(fitSimple); }; setNavH(); try { new ResizeObserver(setNavH).observe($('#nav')); } catch {} addEventListener('resize', setNavH); }
 $('#aifab').onclick = () => go('assistant');
-$('#lfab').onclick = () => { setSimpleToday(!isSimple()); toast(isSimple() ? 'Simple mode on' : 'Showing everything'); };
+$('#lfab').onclick = () => setSimpleToday(!isSimple());
 $('#fab').onclick = () => openAdd(null, route.p === 'goal' ? {goal:route.a} : {});
 longPress($('#fab'), quickSheet);
 document.addEventListener('pointerdown', e => { const b = e.target.closest('.smadd'); if (b && !b.__lp) { b.__lp = 1; longPress(b, quickSheet); } }, true);
