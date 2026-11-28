@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vern's Financials</title>
+<title>Randsome</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -673,8 +673,8 @@ async function doBackup() {
   catch { openSheet(`<h2>Your backup</h2><p class="note">Select all of this text and copy it somewhere safe. To restore it, use <b>Restore a backup</b> and paste it in.</p><textarea rows="8" readonly style="font-family:ui-monospace,monospace;font-size:12px">${esc(txt)}</textarea><button class="btn w" data-cancel>Done</button>`, () => true); setTimeout(() => $('#sheetf textarea')?.select(), 80); }
 }
 function readBackup(text) {
-  let j; try { j = JSON.parse(String(text || '').trim()); } catch { throw new Error("That isn't a Vern's Financials backup."); }
-  if (!j || j.app !== 'verns-financials' || !j.S || !Array.isArray(j.tx)) throw new Error("That isn't a Vern's Financials backup.");
+  let j; try { j = JSON.parse(String(text || '').trim()); } catch { throw new Error("That isn't a Randsome backup."); }
+  if (!j || j.app !== 'verns-financials' || !j.S || !Array.isArray(j.tx)) throw new Error("That isn't a Randsome backup.");
   const tx = j.tx.filter(valid); return {S:j.S, tx, when:j.exported || ''};
 }
 function restoreForm(err) {
@@ -1097,7 +1097,7 @@ function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) 
 function renderMore() {
   const T = [['tour','🧭','App tour','How everything works']].concat(IS_PHONE ? [] : [['assistant','✨','Assistant','Ask Claude anything']]).concat([['goals','🎯','Goals',S.goals.length + ' goals'],['subscriptions','🔁','Subscriptions','Recurring costs'],['scheduled','🗓️','Scheduled','Upcoming & overdue'],['loans','🤝','Lent & borrowed','Money owed'],['accounts','🏦','Accounts',S.accounts.length + ' accounts'],['categories','🏷️','Categories',S.cats.length + ' categories'],['allspending','📊','All spending','Month by month'],['import','📥','Import from Cashew','Bring your data over'],['edithome','🧩','Edit home','Choose sections'],['editnav','🧩','Bottom bar','Choose tabs'],['prefs','⚙️','Settings','Name, colour, currency']]);
   if (canSync()) T.push(['!feedback','💬','Send feedback','Ideas & problems']); if (canInbox() && !IS_PHONE) T.push(['!inbox','📥','Feedback inbox',"What friends sent"]);
-  return hdr('More') + `<div class="tiles">${T.map(([p, e, n, s]) => `<button class="tile" ${p[0] === '!' ? `data-act="${p.slice(1)}"` : `data-go="${p}"`}><span>${e}</span><b>${esc(n)}</b><small>${esc(s)}</small></button>`).join('')}</div><p class="note" style="margin-top:20px">Vern's Financials is a personal web version of the open-source Cashew app (GPL-3.0), with Claude built in.</p>`;
+  return hdr('More') + `<div class="tiles">${T.map(([p, e, n, s]) => `<button class="tile" ${p[0] === '!' ? `data-act="${p.slice(1)}"` : `data-go="${p}"`}><span>${e}</span><b>${esc(n)}</b><small>${esc(s)}</small></button>`).join('')}</div><p class="note" style="margin-top:20px">Randsome is a personal web version of the open-source Cashew app (GPL-3.0), with Claude built in.</p>`;
 }
 function renderPrefs() {
   return hdr('Settings', true) + `<div class="col" style="max-width:640px">
@@ -1125,7 +1125,7 @@ function renderEditHome() { return hdr('Edit home', true) + `<div class="list" d
 let imp = null;
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 function renderImport() {
-  return hdr('Import from Cashew', true) + `<div class="col" style="max-width:680px"><div class="card"><b>1. Export from Cashew</b><p class="note" style="font-size:15px">In Cashew, open More, then Settings, and use <b>Export CSV</b> in the backup and export section. Choose all dates, then save or share the file to your phone or computer.</p><b>2. Choose the file here</b><p class="note" style="font-size:15px">Vern's Financials reads your transactions, accounts, categories (with colours and icons), subscriptions, lent and borrowed entries, and goal names. Importing the same file again won't create duplicates.</p><button class="btn" data-act="pickcsv">Choose Cashew CSV file</button></div>
+  return hdr('Import from Cashew', true) + `<div class="col" style="max-width:680px"><div class="card"><b>1. Export from Cashew</b><p class="note" style="font-size:15px">In Cashew, open More, then Settings, and use <b>Export CSV</b> in the backup and export section. Choose all dates, then save or share the file to your phone or computer.</p><b>2. Choose the file here</b><p class="note" style="font-size:15px">Randsome reads your transactions, accounts, categories (with colours and icons), subscriptions, lent and borrowed entries, and goal names. Importing the same file again won't create duplicates.</p><button class="btn" data-act="pickcsv">Choose Cashew CSV file</button></div>
   ${imp ? imp.err ? `<div class="card c-exp">${esc(imp.err)}</div>` : `<div class="card"><div class="sec" style="margin-top:0">Ready to import</div><p style="margin:0 0 8px"><b>${imp.tx.length}</b> transactions from ${esc(shortD(imp.first))} ${imp.first.slice(0, 4)} to ${esc(shortD(imp.last))} ${imp.last.slice(0, 4)}<br>${pl(imp.newCats.length, 'new category', 'new categories')} · ${pl(imp.newAccts.length, 'new account', 'new accounts')} · ${pl(imp.newGoals.length, 'goal', 'goals')}${imp.dupes ? `<br>${imp.dupes} already imported (will be updated, not duplicated)` : ''}${imp.skipped ? `<br>${imp.skipped} rows skipped (no amount or date)` : ''}</p>${imp.currency && imp.currency !== S.currency ? `<label class="tog row" style="margin:8px 0"><span class="grow"><b>Use ${esc(imp.currency)} as the app currency</b><small>Your Cashew data is in ${esc(imp.currency)}.</small></span><input type="checkbox" id="impcur" checked></label>` : ''}${imp.budgets ? `<p class="note">Your CSV mentions ${imp.budgets} budget${imp.budgets === 1 ? '' : 's'}. Cashew's CSV doesn't include budget amounts, so re-create them in Budgets (or ask the assistant).</p>` : ''}<button class="btn w" data-act="doimport">Import ${imp.tx.length} transactions</button></div>` : ''}</div>`;
 }
 
@@ -1477,7 +1477,7 @@ function aiOff(msg) { sample = null; $('#ainote').hidden = false; $('#ainote').t
 function context() {
   const t0 = today(), wd = new Date().toLocaleDateString('en-ZA', {weekday:'long'});
   const L = [];
-  L.push(`You are the money assistant built into "Vern's Financials", ${S.name || 'the user'}'s personal budgeting app (modelled on Cashew). Today is ${wd} ${t0}. Currency ${S.currency}; write amounts like ${money(1234.5)}.`);
+  L.push(`You are the money assistant built into "Randsome", ${S.name || 'the user'}'s personal budgeting app (modelled on Cashew). Today is ${wd} ${t0}. Currency ${S.currency}; write amounts like ${money(1234.5)}.`);
   L.push(`Rules: reply in short plain text (no markdown headings, bold or tables; simple "- " lists are fine). ${canTools ? `Use the tools whenever the person describes spending or income or asks to change data. "Spent 85 on coffee" = add an expense dated today unless they give a date. Pick the closest existing category and the default account (${defAcct().name}) unless told otherwise; create categories only when asked. Recurring bills: kind "subscription" (or "repetitive") with repeat settings, dated on the next or first due date. Money lent to someone: kind "lent"; borrowed: kind "borrowed". For a receipt photo, add one transaction for the total with the store as title unless asked for line items. After acting, confirm in one short line.` : `You cannot change data in this view; tell them to use the + button.`} Answer questions from the data below; use the precomputed totals rather than re-adding. Practical budgeting suggestions are fine; no investment advice.`);
   L.push(`Attached files: the person can attach bank statements, receipts, invoices, payslips, spreadsheets and other files. Their text appears in their message; images and scanned pages are attached as images. To import transactions from a file, check the transaction list below for ones already recorded (same date and amount) and skip those. If a file has more than about 15 transactions and they didn't explicitly ask you to add them, first summarise what you found (count, date range, totals, suggested categories) and ask before adding. Use the file's own dates. Payments into the account are income, payments out are expenses; transfers between their own accounts go in a Balance Correction-style category if one exists.`);
   L.push(`You can only do what the person could do by hand in the app, just faster: add, edit or delete transactions (including marking them paid); create, edit or delete budgets, goals, categories, accounts and banks; change settings (currency, accent colour, theme, month start, auto-pay, assistant button, bottom bar, simple mode); rearrange the home page; change the category of many transactions at once; and open pages. You cannot change how the app looks beyond those settings, add features, or write code. If asked for something outside this, say it needs a change to the app itself and they can ask Claude in the chat where the app was built. Deleting needs the person to have clearly asked for it.`);
@@ -1629,7 +1629,7 @@ $('#ci').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey
 $('#chat').addEventListener('click', e => { const b = e.target.closest('#sugg button'); if (b) send(b.textContent); });
 $('#aiclear').onclick = () => { if (busy) busy.abort(); turns = []; aiIntro(); };
 $('#photo').onclick = () => $('#pfile').click();
-{ let lastPick = 0; const onPick = () => { const fs = [...($('#pfile').files || [])]; if (!fs.length) { if (Date.now() - lastPick > 1500) toast("No file came back from the file picker. Try again, or open Vern's Financials in Chrome instead of the Claude app."); return; } lastPick = Date.now(); addFiles(fs); try { $('#pfile').value = ''; } catch {} };
+{ let lastPick = 0; const onPick = () => { const fs = [...($('#pfile').files || [])]; if (!fs.length) { if (Date.now() - lastPick > 1500) toast("No file came back from the file picker. Try again, or open Randsome in Chrome instead of the Claude app."); return; } lastPick = Date.now(); addFiles(fs); try { $('#pfile').value = ''; } catch {} };
   $('#pfile').addEventListener('change', onPick); $('#pfile').addEventListener('input', () => { if (($('#pfile').files || []).length) onPick(); }); }
 $('#att').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { att.splice(+b.dataset.rm, 1); drawAtt(); } };
 $('#ci').addEventListener('paste', e => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); addFiles(fs); } });
@@ -1691,7 +1691,7 @@ const FICON = {image:'🖼️', pdf:'📄', sheet:'📊', text:'📝'};
 function drawAtt() { const el = $('#att'); el.hidden = !att.length; el.innerHTML = att.map((a, i) => `<span class="attc">${FICON[a.kind]}<span>${esc(a.name)}</span><button type="button" data-rm="${i}" aria-label="Remove ${esc(a.name)}">✕</button></span>`).join(''); }
 /* ---------- introduction tour ---------- */
 const TOUR = [
-  {t:"Welcome to Vern's Financials", b:"Here's a quick tour of the main parts. It takes about a minute, and you can replay it from More › App tour."},
+  {t:"Welcome to Randsome", b:"Here's a quick tour of the main parts. It takes about a minute, and you can replay it from More › App tour."},
   {t:'Your accounts', b:'Your banks and accounts with their balances. Tap one to filter the home page to it. Add, group and reorder them in More › Accounts.', sel:'.acl'},
   {t:'This month at a glance', b:"Money in vs money out for your current money month, next to the payments coming up. Tap either one for the detail.", sel:'.duo:has(.s2)'},
   {t:'Smart insights', b:'A few highlights about your spending. Tap through for the full Stats.', sel:'.ins'},
