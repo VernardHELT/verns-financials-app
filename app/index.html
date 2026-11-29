@@ -393,7 +393,7 @@ body.simple .main{padding-bottom:var(--navh,76px)}
 .act button{background:none;border:0;color:var(--acct);font-weight:700;min-height:32px}
 .composer{position:sticky;bottom:88px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:end;background:var(--bg);padding:10px 0}
 @media(min-width:900px){.composer{bottom:0}}
-.composer textarea{height:50px;resize:none}
+.composer textarea{height:50px;resize:none}.composer{position:sticky;bottom:calc(var(--navh,76px) + 8px);z-index:5;align-items:center;margin:0 -4px;padding:6px;border-radius:24px;background:color-mix(in srgb,var(--card) 92%,transparent);box-shadow:0 0 0 1px var(--line),0 6px 20px -8px rgba(0,0,0,.35)}@media(min-width:900px){.composer{bottom:12px}}.composer textarea{height:44px;min-height:44px;max-height:44px;padding:11px 14px;border-radius:18px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--card2)}.composer textarea:focus{white-space:pre-wrap;overflow:auto}.composer #csend{min-height:44px;border-radius:18px;padding:0 18px}.composer #photo{width:44px;height:44px}#ainote{justify-self:start;display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:10px;background:color-mix(in srgb,var(--card) 85%,transparent)}#ainote[hidden]{display:none}
 .note{font-size:13px;color:var(--mute)}
 .attl{display:flex;flex-wrap:wrap;gap:8px;padding-top:6px}
 .attl[hidden]{display:none}
@@ -480,6 +480,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
+  [37, ['Tidier assistant message bar that stays above the bottom bar']],
   [36, ['Gemini assistant fixed: it now uses fast Gemini Flash-Lite for everyday messages and switches automatically when Google is busy']],
   [35, ['ZARly now opens on the Dashboard. Change it in Settings › Open the app on']],
   [34, ['New About text on the More page', "What's new: you'll see a short list like this after each update"]],
@@ -506,7 +507,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   if (seen == null) { try { localStorage.setItem('vf-seen-v', String(WEB_V - 1)); } catch {} }
   whatsNew(false); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
-const WEB_V = 36; // set by publish-web.sh
+const WEB_V = 37; // set by publish-web.sh
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
