@@ -1275,11 +1275,12 @@ const THEMES = {"classic": {"name": "Classic", "desc": "The original navy, light
   for (const [k, t] of Object.entries(THEMES)) { if (!t.vars) continue;
     css += `:root[data-th=${k}]{color-scheme:${t.scheme};${Object.entries(t.vars).map(([v, c]) => `--${v}:${c}`).join(';')}}`;
     if (t.tex) css += `:root[data-th=${k}] body{background-image:${t.tex};background-attachment:fixed${t.texSize ? `;background-size:${t.texSize}` : ''}${t.texPos ? `;background-position:${t.texPos}` : ''}${t.texRepeat ? `;background-repeat:${t.texRepeat}` : ''}}`;
-    if (t.glow) { const g = t.glow, top = ':is(.card,.bud2,.tile,.row,.sbox,.acc,.mini,.pcard,.bkcard,.st,.box,.tots>div)';
+    if (t.glow) { const g = t.glow, top = ':is(.card,.bud2,.tile,.row,.sbox,.acc,.mini,.pcard,.bkcard,.st,.box,.tots>div,.tx)';
       css += `:root[data-th=${k}] ${top}{background-color:${g.fill}!important;${g.fillImg ? `background-image:${g.fillImg};background-attachment:fixed;` : ''}box-shadow:${g.drop || 'none'};position:relative;-webkit-backdrop-filter:${g.bf || 'blur(1.5px)'};backdrop-filter:${g.bf || 'blur(1.5px)'}}`
         + `:root[data-th=${k}] ${top}::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px ${g.border},inset 0 0 ${g.blur || '26px 2px'} ${g.edge}${g.also ? ',' + g.also : ''}}`
         + `:root[data-th=${k}] :is(.card,.bud2,.tile,.sbox,.acc,.pcard,.bkcard,.st,.box) :is(.row,.mini,.tile,.st,.box){background-color:transparent!important;background-image:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}`
-        + `:root[data-th=${k}] :is(.card,.bud2,.tile,.sbox,.acc,.pcard,.bkcard,.st,.box) :is(.row,.mini,.tile,.st,.box)::after{content:none}`; }
+        + `:root[data-th=${k}] :is(.card,.bud2,.tile,.sbox,.acc,.pcard,.bkcard,.st,.box) :is(.row,.mini,.tile,.st,.box)::after{content:none}`
+        + `:root[data-th=${k}] .tx{margin:6px 0;padding:10px 12px}:root[data-th=${k}] :is(.card,.bud2,.sbox,.acc) .tx{margin:0;padding:9px 8px;background-color:transparent!important;background-image:none;box-shadow:none}:root[data-th=${k}] :is(.card,.bud2,.sbox,.acc) .tx::after{content:none}:root[data-th=${k}] .dayh span{padding:2px 8px;border-radius:8px;background:${g.fill === 'transparent' ? 'rgba(127,127,127,.18)' : g.fill};-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}:root[data-th=${k}] .dayh span:empty{background:none}:root[data-th=${k}] :is(.sec,.hdr h1){text-shadow:0 0 10px var(--bg),0 0 4px var(--bg),0 0 2px var(--bg)}`; }
     css += `:root[data-th=${k}] :is(${SURF}){border-radius:${t.rad}}:root[data-th=${k}] :is(${BTNS}){border-radius:${t.brad}}${t.extra || ''}`; }
   const st = document.createElement('style'); st.id = 'themecss'; st.textContent = css; document.head.appendChild(st); }
 const themeKey = () => THEMES[S.look] ? S.look : 'classic';
