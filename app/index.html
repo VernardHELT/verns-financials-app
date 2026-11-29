@@ -480,6 +480,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
+  [39, ['Settings › App updates shows what the updater is doing, with Check now and Install buttons (needs ZARly v2.7)']],
   [38, ['Lighter effects is now off by default. Turn it on under Settings › Theme if Drakensberg or Namaqualand stutter']],
   [37, ['Tidier assistant message bar that stays above the bottom bar']],
   [36, ['Gemini assistant fixed: it now uses fast Gemini Flash-Lite for everyday messages and switches automatically when Google is busy']],
@@ -502,13 +503,20 @@ function whatsNew(all_) {
   if (!items.length) return;
   openSheet(`<h2>What's new</h2>${items.map(([v, l]) => `<div style="margin:10px 0 0"><div class="note" style="font-weight:700">Version ${v}</div><ul style="margin:4px 0 0;padding-left:20px">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}<button type="button" class="btn w" data-cancel style="margin-top:14px">Nice</button>`, () => true);
 }
+function updInfo() { try { return window.VFAndroid && VFAndroid.updateStatus ? JSON.parse(VFAndroid.updateStatus()) : null; } catch { return null; } }
+function updCard() { const u = updInfo(); if (!u) return window.VFAndroid ? `<div class="card"><b>App updates</b><div class="note">Install the latest ZARly APK once by hand to get update checks here.</div></div>` : '';
+  const st = u.state || 'not checked yet', ready = /^ready/.test(st), when = u.at ? new Date(u.at).toLocaleTimeString('en-ZA', {hour:'2-digit', minute:'2-digit'}) : '';
+  return `<div class="card" id="updcard" style="display:grid;gap:8px"><div><b>App updates</b><div class="note">ZARly app v${esc(u.name)}${u.latest > u.code ? ' · a newer version is available' : ''}</div><div class="note" id="updst">Status: ${esc(st)}${when ? ' (' + when + ')' : ''}${!u.canInstall ? ' · installing needs "Allow from this source", ZARly will ask' : ''}</div></div>
+    <div class="two"><button type="button" class="btn t" data-act="updcheck">Check now</button>${ready ? `<button type="button" class="btn" data-act="updinstall">Install update</button>` : ''}</div></div>`; }
+let updPoll = null;
+function pollUpd() { clearInterval(updPoll); let n = 0; updPoll = setInterval(() => { if (route.p !== 'prefs' || ++n > 40) { clearInterval(updPoll); return; } const c = $('#updcard'); if (c) c.outerHTML = updCard(); const u = updInfo(); if (u && /^(ready|up to date|error)/.test(u.state || '') && n > 2) clearInterval(updPoll); }, 1000); }
 function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add').hidden) { setTimeout(maybeNews, 4000); return; }
   let seen = null; try { seen = localStorage.getItem('vf-seen-v'); } catch {}
   if (seen == null && !S.toured) { try { localStorage.setItem('vf-seen-v', String(WEB_V)); } catch {} return; } // brand new install: nothing to announce
   if (seen == null) { try { localStorage.setItem('vf-seen-v', String(WEB_V - 1)); } catch {} }
   whatsNew(false); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
-const WEB_V = 38; // set by publish-web.sh
+const WEB_V = 39; // set by publish-web.sh
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
@@ -1247,7 +1255,7 @@ function renderPrefs() {
   <label class="tog row"><span class="grow"><b>Automatically pay due transactions</b><small>Marks upcoming, repetitive and subscription transactions as paid on their date.</small></span><input type="checkbox" id="p-auto"${S.autopay ? ' checked' : ''}></label>
   ${notifCard()}
   ${syncCard()}
-  <div class="sec" style="margin:8px 0 0">Your data</div><div class="list"><button class="row" data-go="import"><span class="grow"><b>Import from Cashew</b><small>CSV export from the Cashew app</small></span>›</button><button class="row" data-act="backup"><span class="grow"><b>Back up everything</b><small>${window.VFAndroid ? 'Saves a backup file' : 'Copies a full backup'} with all accounts, budgets, goals, categories, settings and transactions</small></span>›</button><button class="row" data-act="restore"><span class="grow"><b>Restore a backup</b><small>From this app, with or without Claude</small></span>›</button><button class="row" data-act="export"><span class="grow"><b>Export as CSV</b><small>${window.VFAndroid ? "Saves a file in Cashew's CSV format" : "Copies in Cashew's CSV format"}</small></span>›</button><button class="row" data-act="wipe"><span class="grow"><b class="c-exp">Delete all data</b></span></button></div>
+  ${updCard()}<div class="sec" style="margin:8px 0 0">Your data</div><div class="list"><button class="row" data-go="import"><span class="grow"><b>Import from Cashew</b><small>CSV export from the Cashew app</small></span>›</button><button class="row" data-act="backup"><span class="grow"><b>Back up everything</b><small>${window.VFAndroid ? 'Saves a backup file' : 'Copies a full backup'} with all accounts, budgets, goals, categories, settings and transactions</small></span>›</button><button class="row" data-act="restore"><span class="grow"><b>Restore a backup</b><small>From this app, with or without Claude</small></span>›</button><button class="row" data-act="export"><span class="grow"><b>Export as CSV</b><small>${window.VFAndroid ? "Saves a file in Cashew's CSV format" : "Copies in Cashew's CSV format"}</small></span>›</button><button class="row" data-act="wipe"><span class="grow"><b class="c-exp">Delete all data</b></span></button></div>
   ${S.css ? `<div><div class="sec" style="margin-left:0">Custom style<button data-act="clearcss">Remove</button></div><textarea id="p-css" rows="7" spellcheck="false" style="font-family:ui-monospace,monospace;font-size:14px">${esc(S.css)}</textarea><p class="note">Added by the assistant. If the app ever looks broken, add <b>#nostyle</b> to the end of its link to open it without this style.</p></div>` : ''}
   <textarea id="csvout" rows="6" readonly hidden aria-label="CSV export"></textarea>
   <p class="note">${IS_PHONE ? (syOn() ? 'Saved on this phone and works offline; changes sync to your account when you are online.' : 'Saved on this phone only and works offline. Turn on sync above, or back it up now and then with Export as CSV (restore it with Import from Cashew).') + ' Long-press the app icon and choose Switch mode to use your Claude account instead.' : mode === 'db' ? 'Your data is saved privately to your Claude account and syncs across your devices. Only you can see it.' : esc(status || 'Saved in this browser only.')}</p></div>`;
@@ -1566,6 +1574,8 @@ $('#page').addEventListener('click', async e => {
   const act = d.act;
   if (act === 'freeinc') { freeForm(); return; }
   if (act === 'whatsnew') { whatsNew(true); return; }
+  if (act === 'updcheck') { try { VFAndroid.checkUpdate(); } catch {} toast('Checking for updates…'); pollUpd(); return; }
+  if (act === 'updinstall') { try { VFAndroid.installUpdate(); } catch {} return; }
   if (act === 'simpletoggle') { setSimpleToday(!isSimple()); return; }
   if (act === 'addtx') return openAdd(null, {});
   if (act === 'nfperm') { try { VFAndroid.requestNotifPermission(); } catch {} setTimeout(render, 1500); return; }
