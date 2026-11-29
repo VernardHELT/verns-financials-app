@@ -474,12 +474,13 @@ NAV_ICONS.dashboard = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 const SUBS = ['editnav','goals','subscriptions','scheduled','loans','accounts','categories','allspending','prefs','edithome','import'];
 const defaults = () => ({name:'Vern', currency:'ZAR', accent:'#1B447A', theme:'system', autopay:true, home:DEF_HOME.map(([k,on]) => ({k, on:!!on})), cats:DEF_CATS.map(c => ({...c})), accounts:[{id:'bank', name:'Bank', color:'#1B447A', start:0}], budgets:[], goals:[], css:'', cycleDay:1, startPage:'dashboard', v:4, aiBubble:true, simpleSched:{mode:'off', days:[0, 6], allDay:true, from:'18:00', to:'07:00'}, simpleSwitch:true, nav:DEF_NAV.map((k, i) => ({k, on:i < 5})), defaultAcct:'', banks:{}});
 
-const isLite = () => { try { const v = localStorage.getItem('vf-lite'); return v == null ? location.hostname === 'appassets.androidplatform.net' : v === '1'; } catch { return false; } };
+const isLite = () => { try { const v = localStorage.getItem('vf-lite'); return v === '1'; } catch { return false; } };
 const applyLite = () => document.documentElement.classList.toggle('lite', isLite());
 applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
+  [38, ['Lighter effects is now off by default. Turn it on under Settings › Theme if Drakensberg or Namaqualand stutter']],
   [37, ['Tidier assistant message bar that stays above the bottom bar']],
   [36, ['Gemini assistant fixed: it now uses fast Gemini Flash-Lite for everyday messages and switches automatically when Google is busy']],
   [35, ['ZARly now opens on the Dashboard. Change it in Settings › Open the app on']],
@@ -507,7 +508,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   if (seen == null) { try { localStorage.setItem('vf-seen-v', String(WEB_V - 1)); } catch {} }
   whatsNew(false); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
-const WEB_V = 37; // set by publish-web.sh
+const WEB_V = 38; // set by publish-web.sh
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
@@ -1559,7 +1560,7 @@ $('#page').addEventListener('click', async e => {
   if (d.ssm) { S.simpleSched.mode = d.ssm; simpleOv = null; try { localStorage.removeItem('vf-simple-ov'); } catch {} touchS(); return; }
   if (d.ssd != null) { const n = +d.ssd, ds = S.simpleSched.days; S.simpleSched.days = ds.includes(n) ? ds.filter(x => x !== n) : ds.concat(n); touchS(); return; }
   if (d.themeSet) { S.theme = d.themeSet; touchS(); return; }
-  if (d.look) { S.look = d.look; touchS(); return; }
+  if (d.look) { S.look = d.look; touchS(); if (THEMES[d.look]?.glow?.fillImg && !isLite()) toast('If scrolling stutters with this theme, turn on Lighter effects just below the themes.'); return; }
   if (d.aup || d.adn) { const i = +(d.aup || d.adn), j = d.aup ? i - 1 : i + 1; if (S.accounts[j]) { [S.accounts[i], S.accounts[j]] = [S.accounts[j], S.accounts[i]]; touchS(); } return; }
   if (d.hup || d.hdn) { const i = +(d.hup || d.hdn), j = d.hup ? i - 1 : i + 1; [S.home[i], S.home[j]] = [S.home[j], S.home[i]]; touchS(); return; }
   const act = d.act;
