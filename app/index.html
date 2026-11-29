@@ -478,7 +478,32 @@ const isLite = () => { try { const v = localStorage.getItem('vf-lite'); return v
 const applyLite = () => document.documentElement.classList.toggle('lite', isLite());
 applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
-const WEB_V = 33; // set by publish-web.sh
+// What's new: shown once after an update. Add an entry here with every publish (newest first).
+const NEWS = [
+  [34, ['New About text on the More page', "What's new: you'll see a short list like this after each update"]],
+  [33, ['Settings now opens with a Customise section: theme, home page and bottom bar', 'Import from Cashew moved to Settings › Your data']],
+  [32, ["The assistant key check can't get stuck any more, and says what went wrong"]],
+  [30, ['Lighter effects option for smoother scrolling on Drakensberg and Namaqualand', 'Drakensberg cards are a little more solid']],
+  [28, ['The version number now shows at the bottom of More']],
+  [27, ['Smoother scrolling', 'Fixed the bottom bar sitting too high in the phone app']],
+  [26, ['A new leaping springbok in the Springbok theme, with stronger gold edges']],
+  [24, ['New theme: Namaqualand', 'Add budget and other add boxes are easier to read on themed backgrounds']],
+  [23, ['Transactions are easier to read on themed backgrounds']],
+  [22, ['Randsome is now ZARly', 'Reworked themes, Dashboard tab, choose what counts in Free to spend', 'Use the assistant without Claude with your own Gemini or Claude key']]
+];
+function whatsNew(all_) {
+  let seen = 0; try { seen = +localStorage.getItem('vf-seen-v') || 0; } catch {}
+  const items = NEWS.filter(([v]) => all_ ? true : v > seen && v <= WEB_V).slice(0, all_ ? 12 : 6);
+  try { localStorage.setItem('vf-seen-v', String(WEB_V)); } catch {}
+  if (!items.length) return;
+  openSheet(`<h2>What's new</h2>${items.map(([v, l]) => `<div style="margin:10px 0 0"><div class="note" style="font-weight:700">Version ${v}</div><ul style="margin:4px 0 0;padding-left:20px">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}<button type="button" class="btn w" data-cancel style="margin-top:14px">Nice</button>`, () => true);
+}
+function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add').hidden) { setTimeout(maybeNews, 4000); return; }
+  let seen = null; try { seen = localStorage.getItem('vf-seen-v'); } catch {}
+  if (seen == null && !S.toured) { try { localStorage.setItem('vf-seen-v', String(WEB_V)); } catch {} return; } // brand new install: nothing to announce
+  if (seen == null) { try { localStorage.setItem('vf-seen-v', String(WEB_V - 1)); } catch {} }
+  whatsNew(false); }
+const WEB_V = 34; // set by publish-web.sh
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
@@ -841,7 +866,7 @@ function syncCard() {
 }
 
 async function init() {
-  loadLocal(); applyTheme(); render();
+  loadLocal(); applyTheme(); render(); setTimeout(maybeNews, 2500);
   if (!window.claude?.use) { initKeyAI(); status = IS_PHONE ? '' : 'Open this in Claude to save to your account. For now, data stays in this browser.'; loaded = true; autopay(); render(); syncStart(); setTimeout(pushNotif, 1500); return; }
   initAI();
   const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
@@ -1197,7 +1222,7 @@ function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) 
 function renderMore() {
   const T = [['tour','🧭','App tour','How everything works']].concat([['assistant','✨','Assistant', aiReady ? (aiKey() && !window.claude?.use ? 'Ask ' + (aiKey().p === 'gemini' ? 'Gemini' : 'Claude') + ' anything' : 'Ask Claude anything') : 'Add Gemini or Claude']]).concat([['dashboard','⏱️','Dashboard','Your month on one screen'],['stats','📈','Stats','Trends & comparisons']].filter(([k]) => !S.nav.some(n => n.on && n.k === k))).concat([['goals','🎯','Goals',S.goals.length + ' goals'],['subscriptions','🔁','Subscriptions','Recurring costs'],['scheduled','🗓️','Scheduled','Upcoming & overdue'],['loans','🤝','Lent & borrowed','Money owed'],['accounts','🏦','Accounts',S.accounts.length + ' accounts'],['categories','🏷️','Categories',S.cats.length + ' categories'],['allspending','📊','All spending','Month by month'],['prefs','⚙️','Settings','Name, colour, currency']]);
   if (canSync()) T.push(['!feedback','💬','Send feedback','Ideas & problems']); if (canInbox() && !IS_PHONE) T.push(['!inbox','📥','Feedback inbox',"What friends sent"]);
-  return hdr('More') + `<div class="tiles">${T.map(([p, e, n, s]) => `<button class="tile" ${p[0] === '!' ? `data-act="${p.slice(1)}"` : `data-go="${p}"`}><span>${e}</span><b>${esc(n)}</b><small>${esc(s)}</small></button>`).join('')}</div><p class="note" style="margin-top:20px"><span class="wm"><b>ZAR</b><i>ly</i></span> is a personal web version of the open-source Cashew app (GPL-3.0), with Claude built in.</p><p class="note" style="margin-top:6px;font-size:13px">Version ${WEB_V}${IS_PHONE ? ' · phone app' : window.claude?.use ? ' · in Claude' : ''}</p>`;
+  return hdr('More') + `<div class="tiles">${T.map(([p, e, n, s]) => `<button class="tile" ${p[0] === '!' ? `data-act="${p.slice(1)}"` : `data-go="${p}"`}><span>${e}</span><b>${esc(n)}</b><small>${esc(s)}</small></button>`).join('')}</div><p class="note" style="margin-top:20px"><span class="wm"><b>ZAR</b><i>ly</i></span> helps you see what you can spend, plan ahead and stay on budget. Originally inspired by the open-source Cashew app (GPL-3.0).</p><p class="note" style="margin-top:6px;font-size:13px">Version ${WEB_V}${IS_PHONE ? ' · phone app' : window.claude?.use ? ' · in Claude' : ''} · <button type="button" data-act="whatsnew" style="border:0;background:none;padding:0;font:inherit;color:var(--acct);text-decoration:underline">What's new</button></p>`;
 }
 function renderPrefs() {
   return hdr('Settings', true) + `<div class="col" style="max-width:640px">
@@ -1534,6 +1559,7 @@ $('#page').addEventListener('click', async e => {
   if (d.hup || d.hdn) { const i = +(d.hup || d.hdn), j = d.hup ? i - 1 : i + 1; [S.home[i], S.home[j]] = [S.home[j], S.home[i]]; touchS(); return; }
   const act = d.act;
   if (act === 'freeinc') { freeForm(); return; }
+  if (act === 'whatsnew') { whatsNew(true); return; }
   if (act === 'simpletoggle') { setSimpleToday(!isSimple()); return; }
   if (act === 'addtx') return openAdd(null, {});
   if (act === 'nfperm') { try { VFAndroid.requestNotifPermission(); } catch {} setTimeout(render, 1500); return; }
