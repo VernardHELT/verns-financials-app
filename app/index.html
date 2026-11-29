@@ -25,7 +25,7 @@ button{cursor:pointer}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .app{display:grid;grid-template-columns:minmax(0,1fr);min-height:calc(100vh - var(--sat,0px))}
 .main{padding:0 16px 250px;max-width:1180px;width:100%;margin:0 auto}
-nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--navbg);display:flex;justify-content:space-around;padding:10px 4px calc(12px + env(safe-area-inset-bottom,0px))}
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--navbg);display:flex;justify-content:space-around;padding:10px 4px calc(12px + var(--sab,env(safe-area-inset-bottom,0px)))}
 nav.bar a{flex:1;min-width:0;display:grid;justify-items:center;gap:6px;text-decoration:none;color:var(--ink);font-size:12px;font-weight:500;letter-spacing:-.01em;white-space:nowrap}
 nav.bar a span{display:grid;place-items:center;width:60px;height:38px;border-radius:19px}
 nav.bar a.on{color:var(--ink);font-weight:800}
@@ -1274,9 +1274,9 @@ const THEMES = {"classic": {"name": "Classic", "desc": "The original navy, light
   css += `:root :is(${SURF}){border-radius:16px}:root :is(${BTNS}){border-radius:12px}`;
   for (const [k, t] of Object.entries(THEMES)) { if (!t.vars) continue;
     css += `:root[data-th=${k}]{color-scheme:${t.scheme};${Object.entries(t.vars).map(([v, c]) => `--${v}:${c}`).join(';')}}`;
-    if (t.tex) css += `:root[data-th=${k}] body{background-image:${t.tex};background-attachment:fixed${t.texSize ? `;background-size:${t.texSize}` : ''}${t.texPos ? `;background-position:${t.texPos}` : ''}${t.texRepeat ? `;background-repeat:${t.texRepeat}` : ''}}`;
+    if (t.tex) css += `:root[data-th=${k}] body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);background-image:${t.tex}${t.texSize ? `;background-size:${t.texSize}` : ''}${t.texPos ? `;background-position:${t.texPos}` : ''}${t.texRepeat ? `;background-repeat:${t.texRepeat}` : ''}}`;
     if (t.glow) { const g = t.glow, top = ':is(.card,.bud2,.tile,.row,.sbox,.acc,.mini,.pcard,.bkcard,.st,.box,.tots>div,.tx)';
-      css += `:root[data-th=${k}] ${top}{background-color:${g.fill}!important;${g.fillImg ? `background-image:${g.fillImg};background-attachment:fixed;` : ''}box-shadow:${g.drop || 'none'};position:relative;-webkit-backdrop-filter:${g.bf || 'blur(1.5px)'};backdrop-filter:${g.bf || 'blur(1.5px)'}}`
+      css += `:root[data-th=${k}] ${top}{background-color:${g.fill}!important;${g.fillImg ? `background-image:${g.fillImg};background-attachment:fixed;` : ''}box-shadow:${g.drop || 'none'};position:relative;-webkit-backdrop-filter:${g.bf || 'none'};backdrop-filter:${g.bf || 'none'}}`
         + `:root[data-th=${k}] ${top}::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px ${g.border},inset 0 0 ${g.blur || '26px 2px'} ${g.edge}${g.also ? ',' + g.also : ''}}`
         + `:root[data-th=${k}] :is(.card,.bud2,.tile,.sbox,.acc,.pcard,.bkcard,.st,.box) :is(.row,.mini,.tile,.st,.box){background-color:transparent!important;background-image:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}`
         + `:root[data-th=${k}] :is(.card,.bud2,.tile,.sbox,.acc,.pcard,.bkcard,.st,.box) :is(.row,.mini,.tile,.st,.box)::after{content:none}`
@@ -1294,6 +1294,7 @@ function tellBars() { try { const cs = getComputedStyle(document.body), nav = ge
   const rgb = (cs.backgroundColor.match(/[\d.]+/g) || [0, 0, 0]).map(Number), light = (rgb[0] * .299 + rgb[1] * .587 + rgb[2] * .114) > 150;
   if (window.VFAndroid && VFAndroid.bars) VFAndroid.bars(light, nav); else if (window.top !== window) window.top.postMessage({vfBars:{light, nav}}, 'https://claude.ai'); } catch {} }
 window.addEventListener('message', e => { const d = e.data; if (d && typeof d.vfSat === 'number' && (e.origin === 'https://claude.ai' || e.source === window.parent) && d.vfSat >= 0 && d.vfSat < 200) { document.documentElement.style.setProperty('--sat', d.vfSat + 'px'); if (route.p === 'dashboard') fitSimple(); tellBars(); } });
+if (window.VFAndroid) document.documentElement.style.setProperty('--sab', '0px');
 window.vfSetSat = n => { document.documentElement.style.setProperty('--sat', (+n || 0) + 'px'); if (route.p === 'dashboard') fitSimple(); tellBars(); };
 
 /* ---------- toast ---------- */
