@@ -999,7 +999,7 @@ function renderSimple() {
   const untilL = S.cycleDay === 1 ? `for ${dl} more day${dl === 1 ? '' : 's'}` : `until ${shortD(cy.e)}`;
   const up = sortTx(unpaid().filter(t => t.type === 'expense' && t.date >= addDays(t0, -60) && t.date <= cy.e), 1), upShow = up.slice(0, 3), upTot = sumAmt(up);
   const m = n => esc(money(Math.round(n)));
-  const brk = [['In your spending accounts', left, ''], billTot ? ['Upcoming payments', billTot, '−'] : null, budLeft ? ['Left in your budgets', budLeft, '−'] : null, fuel ? ['Fuel (your usual)', fuel, '−'] : null, owed ? ['Owed back to people', owed, '−'] : null].filter(Boolean);
+  const brk = [['In your spending accounts', left, ''], billTot ? ['Upcoming payments', billTot, '−'] : null, budLeft ? ['Left in your budgets', budLeft, '−'] : null, fuel ? ['Fuel (projected)', fuel, '−'] : null, owed ? ['Owed back to people', owed, '−'] : null].filter(Boolean);
   return `<div class="smw">
   <div class="card smg">
     <div class="gw"><svg viewBox="0 6 200 104" role="img" aria-label="${Math.round(frac * 100)}% of your spending money is free to spend"><path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="var(--card2)" stroke-width="16" stroke-linecap="round" pathLength="100"/>${frac > 0 ? `<path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="${gc}" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/>` : ''}</svg>
