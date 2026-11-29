@@ -474,6 +474,7 @@ NAV_ICONS.dashboard = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 const SUBS = ['editnav','goals','subscriptions','scheduled','loans','accounts','categories','allspending','prefs','edithome','import'];
 const defaults = () => ({name:'Vern', currency:'ZAR', accent:'#1B447A', theme:'system', autopay:true, home:DEF_HOME.map(([k,on]) => ({k, on:!!on})), cats:DEF_CATS.map(c => ({...c})), accounts:[{id:'bank', name:'Bank', color:'#1B447A', start:0}], budgets:[], goals:[], css:'', cycleDay:1, v:4, aiBubble:true, simpleSched:{mode:'off', days:[0, 6], allDay:true, from:'18:00', to:'07:00'}, simpleSwitch:true, nav:DEF_NAV.map((k, i) => ({k, on:i < 5})), defaultAcct:'', banks:{}});
 
+const WEB_V = 28; // set by publish-web.sh
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
@@ -1192,7 +1193,7 @@ function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) 
 function renderMore() {
   const T = [['tour','🧭','App tour','How everything works']].concat([['assistant','✨','Assistant', aiReady ? (aiKey() && !window.claude?.use ? 'Ask ' + (aiKey().p === 'gemini' ? 'Gemini' : 'Claude') + ' anything' : 'Ask Claude anything') : 'Add Gemini or Claude']]).concat([['dashboard','⏱️','Dashboard','Your month on one screen'],['stats','📈','Stats','Trends & comparisons']].filter(([k]) => !S.nav.some(n => n.on && n.k === k))).concat([['goals','🎯','Goals',S.goals.length + ' goals'],['subscriptions','🔁','Subscriptions','Recurring costs'],['scheduled','🗓️','Scheduled','Upcoming & overdue'],['loans','🤝','Lent & borrowed','Money owed'],['accounts','🏦','Accounts',S.accounts.length + ' accounts'],['categories','🏷️','Categories',S.cats.length + ' categories'],['allspending','📊','All spending','Month by month'],['import','📥','Import from Cashew','Bring your data over'],['edithome','🧩','Edit home','Choose sections'],['editnav','🧩','Bottom bar','Choose tabs'],['prefs','⚙️','Settings','Name, colour, currency']]);
   if (canSync()) T.push(['!feedback','💬','Send feedback','Ideas & problems']); if (canInbox() && !IS_PHONE) T.push(['!inbox','📥','Feedback inbox',"What friends sent"]);
-  return hdr('More') + `<div class="tiles">${T.map(([p, e, n, s]) => `<button class="tile" ${p[0] === '!' ? `data-act="${p.slice(1)}"` : `data-go="${p}"`}><span>${e}</span><b>${esc(n)}</b><small>${esc(s)}</small></button>`).join('')}</div><p class="note" style="margin-top:20px"><span class="wm"><b>ZAR</b><i>ly</i></span> is a personal web version of the open-source Cashew app (GPL-3.0), with Claude built in.</p>`;
+  return hdr('More') + `<div class="tiles">${T.map(([p, e, n, s]) => `<button class="tile" ${p[0] === '!' ? `data-act="${p.slice(1)}"` : `data-go="${p}"`}><span>${e}</span><b>${esc(n)}</b><small>${esc(s)}</small></button>`).join('')}</div><p class="note" style="margin-top:20px"><span class="wm"><b>ZAR</b><i>ly</i></span> is a personal web version of the open-source Cashew app (GPL-3.0), with Claude built in.</p><p class="note" style="margin-top:6px;font-size:13px">Version ${WEB_V}${IS_PHONE ? ' · phone app' : window.claude?.use ? ' · in Claude' : ''}</p>`;
 }
 function renderPrefs() {
   return hdr('Settings', true) + `<div class="col" style="max-width:640px">
