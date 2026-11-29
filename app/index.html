@@ -480,6 +480,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
+  [36, ['Gemini assistant fixed: it now uses fast Gemini Flash-Lite for everyday messages and switches automatically when Google is busy']],
   [35, ['ZARly now opens on the Dashboard. Change it in Settings › Open the app on']],
   [34, ['New About text on the More page', "What's new: you'll see a short list like this after each update"]],
   [33, ['Settings now opens with a Customise section: theme, home page and bottom bar', 'Import from Cashew moved to Settings › Your data']],
@@ -505,7 +506,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   if (seen == null) { try { localStorage.setItem('vf-seen-v', String(WEB_V - 1)); } catch {} }
   whatsNew(false); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
-const WEB_V = 35; // set by publish-web.sh
+const WEB_V = 36; // set by publish-web.sh
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
@@ -1700,16 +1701,15 @@ async function aiFetch(url, init, signal, ms = 45000) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const m = j.error?.message || ''; throw {code:r.status === 429 ? 'rate_limited' : (r.status === 400 || r.status === 401 || r.status === 403) && /key|auth|permission|credential/i.test(m) ? 'bad_key' : 'api', text:m ? 'The assistant said: ' + m.slice(0, 300) : ''}; }
   return j; }
-async function geminiModel(key) {
-  try { const c = JSON.parse(localStorage.getItem('vf-gmodel') || 'null'); if (c && c.k === key.slice(-6) && Date.now() - c.t < 7 * 864e5) return c.m; } catch {}
-  let m = 'gemini-flash-latest';
-  try { const j = await aiFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers:{'x-goog-api-key':key}}, null, 12000);
-    const ok = (j.models || []).filter(x => (x.supportedGenerationMethods || []).includes('generateContent')).map(x => x.name.replace('models/', ''))
-      .filter(n => /^gemini-\d+(\.\d+)?-flash(-\d+)?$/.test(n) || n === 'gemini-flash-latest');
-    const ver = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
-    if (ok.length) m = ok.sort((a, b) => ver(b) - ver(a))[0];
-  } catch (e) { if (e.code === 'bad_key') throw e; }
-  try { localStorage.setItem('vf-gmodel', JSON.stringify({k:key.slice(-6), m, t:Date.now()})); } catch {}
+async function geminiModel(key) { // returns {full, lite}: newest Flash for heavy jobs, newest Flash-Lite (fast) for everyday messages
+  try { const c = JSON.parse(localStorage.getItem('vf-gmodel2') || 'null'); if (c && c.k === key.slice(-6) && Date.now() - c.t < 3 * 864e5) return c.m; } catch {}
+  let m = {full:'gemini-flash-latest', lite:'gemini-flash-lite-latest'};
+  const j = await aiFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers:{'x-goog-api-key':key}}, null, 15000);
+  const ok = (j.models || []).filter(x => (x.supportedGenerationMethods || []).includes('generateContent')).map(x => x.name.replace('models/', ''));
+  const ver = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
+  const full = ok.filter(n => /^gemini-\d+(\.\d+)?-flash$/.test(n)).sort((a, b) => ver(b) - ver(a))[0], lite = ok.filter(n => /^gemini-\d+(\.\d+)?-flash-lite$/.test(n)).sort((a, b) => ver(b) - ver(a))[0];
+  if (full) m.full = full; if (lite) m.lite = lite;
+  try { localStorage.setItem('vf-gmodel2', JSON.stringify({k:key.slice(-6), m, t:Date.now()})); } catch {}
   return m; }
 async function runTool(tl, name, input) { const t = tl.find(x => x.name === name); if (!t) return {ok:false, error:'unknown tool ' + name};
   try { const r = await t.execute(input || {}); return {ok:true, result:r === undefined ? 'done' : r}; } catch (e) { return {ok:false, error:String(e?.message || e)}; } }
@@ -1718,18 +1718,19 @@ function keySampler(k) {
     const sys = messages[0].content, hist = messages.slice(1), tl = opts.tools || [], imgs = opts.images || [], sig = opts.signal;
     const imgData = await Promise.all(imgs.map(async f => ({mime:(f.type || 'image/jpeg'), data:await b64(f)})));
     if (k.p === 'gemini') {
-      const model = await geminiModel(k.key);
+      const gm = await geminiModel(k.key); if (opts.check) return {text:'OK'};
+      let model = opts.modelTier === 'quick' || imgData.length === 0 && !tl.length ? gm.lite : gm.full;
       const contents = hist.map((m, i) => ({role:m.role === 'assistant' ? 'model' : 'user', parts:[{text:String(m.content)}].concat(i === hist.length - 1 ? imgData.map(d => ({inlineData:{mimeType:d.mime, data:d.data}})) : [])}));
       const body = {systemInstruction:{parts:[{text:sys}]}, contents, generationConfig:{maxOutputTokens:4096}};
       if (tl.length) body.tools = [{functionDeclarations:tl.map(t => ({name:t.name, description:t.description, parametersJsonSchema:t.inputSchema}))}];
       for (let round = 0; round < 10; round++) {
-        const j = await aiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {method:'POST', headers:{'content-type':'application/json', 'x-goog-api-key':k.key}, body:JSON.stringify(body)}, sig);
-        if (opts.check) return {text:'OK'};
+        const call = (mdl, ms) => aiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent`, {method:'POST', headers:{'content-type':'application/json', 'x-goog-api-key':k.key}, body:JSON.stringify(body)}, sig, ms);
+        let j; try { j = await call(model, model === gm.lite ? 45000 : 25000); } catch (e) { if (model === gm.lite || e.code === 'bad_key' || e.code === 'cancelled') throw e; model = gm.lite; j = await call(model, 45000); } // busy or slow: fall back to Flash-Lite
         const c = j.candidates?.[0]?.content; if (!c) throw {code:'refused', text:j.promptFeedback?.blockReason ? 'Gemini blocked that request.' : ''};
         const calls = (c.parts || []).filter(x => x.functionCall), text = (c.parts || []).filter(x => x.text && !x.thought).map(x => x.text).join('');
         if (!calls.length) return {text:text.trim(), truncated:j.candidates[0].finishReason === 'MAX_TOKENS'};
         body.contents.push(c);
-        const res = []; for (const cl of calls) res.push({functionResponse:{name:cl.functionCall.name, response:await runTool(tl, cl.functionCall.name, cl.functionCall.args)}});
+        const res = []; for (const cl of calls) res.push({functionResponse:{...(cl.functionCall.id ? {id:cl.functionCall.id} : {}), name:cl.functionCall.name, response:await runTool(tl, cl.functionCall.name, cl.functionCall.args)}});
         body.contents.push({role:'user', parts:res});
       }
       return {text:'I made a lot of changes in a row and stopped to be safe. Ask me to carry on if needed.'};
