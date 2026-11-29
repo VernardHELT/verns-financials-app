@@ -302,7 +302,7 @@ body.simple .main{padding-bottom:var(--navh,76px)}
 .smg .gv b{font-size:clamp(28px,8.5vw,44px);font-size:clamp(20px,15cqw,46px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .smg p{margin:0;font-size:15px;color:var(--mute)}
 .smg p b{color:var(--ink)}
-.smsplit{width:100%;text-align:left;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+.smg{position:relative}.smedit{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;z-index:2}.smedit svg{width:20px;height:20px}.smsplit{width:100%;text-align:left;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
 .smsplit .mr{font-size:15px;padding:3px 0}
 .smsplit .aside{color:var(--mute);font-size:14px}
 .smu{flex:0 0 auto;padding:12px 16px;display:flex;flex-direction:column;gap:2px;text-align:left;width:100%;border:0;color:inherit;font:inherit;justify-content:flex-start}
@@ -407,7 +407,7 @@ body.simple .main{padding-bottom:var(--navh,76px)}
 #toast[hidden]{display:none}
 #toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline}
 .tog{display:flex;align-items:center;gap:12px;justify-content:space-between}
-.tog input{width:24px;min-height:24px;height:24px;accent-color:var(--acc)}
+.tog input{width:24px;min-height:24px;height:24px;accent-color:var(--acc)}.sheet label.tog{display:flex;color:var(--ink);font-weight:400}.sheet label.tog .note{font-weight:400}.sheet label.tog input:disabled{opacity:.4}
 .hist{display:flex;align-items:flex-end;gap:8px;height:120px}
 .hist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:12px;color:var(--mute);height:100%;white-space:nowrap}
 .hist i{width:100%;border-radius:8px 8px 4px 4px;background:var(--bc,var(--acc));min-height:3px}
@@ -681,13 +681,32 @@ const NF_DEF = {remind:{on:false, every:7, time:'18:00'}, insight:{on:false, eve
 let NF = (() => { try { const j = JSON.parse(localStorage.getItem('vf-notif') || 'null') || {}; return {remind:{...NF_DEF.remind, ...j.remind}, insight:{...NF_DEF.insight, ...j.insight}, bills:{...NF_DEF.bills, ...j.bills}}; } catch { return JSON.parse(JSON.stringify(NF_DEF)); } })();
 const canNotify = () => !!(window.VFAndroid && typeof VFAndroid.setNotifications === 'function');
 const EVERY = [[1, 'Every day'], [3, 'Every 3 days'], [7, 'Every week'], [14, 'Every 2 weeks'], [30, 'Every month']];
-function freeNow() {
-  const t0 = today(), cy = cycle(), dl = Math.max(1, dBetween(t0, cy.e) + 1), spendIds = new Set(S.accounts.filter(isSpendAcct).map(a => a.id));
+// What counts in Free to spend: S.freeOff lists what's switched off ('bills', 'budgets', 'fuel', 'owed', or 'b:<budget id>' for one budget).
+const freeOff = () => new Set(S.freeOff || []);
+function freeNow(all_ = false) {
+  const off = all_ ? new Set() : freeOff(), t0 = today(), cy = cycle(), dl = Math.max(1, dBetween(t0, cy.e) + 1), spendIds = new Set(S.accounts.filter(isSpendAcct).map(a => a.id));
   const inSpend = t => spendIds.has(t.acct || defAcct().id), left = S.accounts.filter(isSpendAcct).reduce((s2, a) => s2 + balance(a.id), 0);
-  const bills = unpaid().filter(t => t.type === 'expense' && t.date <= cy.e && inSpend(t)), billTot = sumAmt(bills);
-  const budLeft = S.budgets.filter(b => !b.archived && (b.cats || []).length && period(b).s <= t0 && period(b).e >= t0).reduce((s2, b) => { const cs = new Set(b.cats); return s2 + Math.max(0, b.amt - spentIn(b, period(b)).tot - sumAmt(bills.filter(t => cs.has(t.cat)))); }, 0);
-  const owed = all().filter(t => t.kind === 'borrowed' && !t.settled).reduce((s2, t) => s2 + t.amt, 0), fuel = fuelAhead(), free = left - billTot - budLeft - owed - fuel;
-  return {left, billTot, budLeft, owed, fuel, free, dl, perDay:Math.max(0, Math.floor(free / dl)), until:S.cycleDay === 1 ? `for ${dl} more day${dl === 1 ? '' : 's'}` : `until ${shortD(cy.e)}`};
+  const bills = unpaid().filter(t => t.type === 'expense' && t.date <= cy.e && inSpend(t)), billTot = off.has('bills') ? 0 : sumAmt(bills);
+  const budLeft = off.has('budgets') ? 0 : liveBudgets().filter(b => !off.has('b:' + b.id)).reduce((s2, b) => s2 + budLeftOf(b, off.has('bills') ? [] : bills), 0);
+  const owed = off.has('owed') ? 0 : all().filter(t => t.kind === 'borrowed' && !t.settled).reduce((s2, t) => s2 + t.amt, 0), fuel = off.has('fuel') ? 0 : fuelAhead(), free = left - billTot - budLeft - owed - fuel;
+  return {left, bills, billTot, budLeft, owed, fuel, free, dl, perDay:Math.max(0, Math.floor(free / dl)), until:S.cycleDay === 1 ? `for ${dl} more day${dl === 1 ? '' : 's'}` : `until ${shortD(cy.e)}`};
+}
+const liveBudgets = () => { const t0 = today(); return S.budgets.filter(b => !b.archived && (b.cats || []).length && period(b).s <= t0 && period(b).e >= t0); };
+function budLeftOf(b, bills) { const cs = new Set(b.cats); return Math.max(0, b.amt - spentIn(b, period(b)).tot - sumAmt(bills.filter(t => cs.has(t.cat)))); }
+function freeForm() {
+  const a = freeNow(true), off = freeOff(), m = n => esc(money(Math.round(n))), bud = liveBudgets();
+  const row = (k, label, amt, note) => `<label class="tog"><span class="grow"><b style="font-size:15px">${esc(label)}</b> <span class="num note">−${m(amt)}</span>${note ? `<div class="note">${esc(note)}</div>` : ''}</span><input type="checkbox" name="${k}"${off.has(k) ? '' : ' checked'}></label>`;
+  openSheet(`<h2>What counts in Free to spend</h2><p class="note" style="margin-top:-6px">Free to spend starts with what's in your spending accounts (${m(a.left)}) and takes off whatever is switched on here.</p>
+    ${row('bills', 'Upcoming payments', a.billTot, 'Scheduled and recurring payments due before payday')}
+    ${row('budgets', 'Left in your budgets', bud.reduce((s2, b) => s2 + budLeftOf(b, a.bills), 0), bud.length ? 'Money you still plan to spend in each budget' : 'You have no budgets with categories yet')}
+    ${bud.length > 1 ? `<div id="fbuds" style="display:grid;gap:2px;padding-left:14px">${bud.map(b => `<label class="tog"><span class="grow">${esc(b.name)} <span class="num note">−${m(budLeftOf(b, a.bills))}</span></span><input type="checkbox" name="b:${esc(b.id)}"${off.has('b:' + b.id) ? '' : ' checked'}></label>`).join('')}</div>` : ''}
+    ${row('fuel', 'Fuel (projected)', fuelAhead(), 'Your average fuel spend, minus what you\'ve spent on fuel so far')}
+    ${row('owed', 'Owed back to people', a.owed, 'Money you borrowed and haven\'t paid back')}
+    <p class="note">Savings pockets are never counted. Choose which accounts are pockets in More › Accounts.</p>
+    <div class="two"><button type="button" class="btn t" data-cancel>Cancel</button><button class="btn">Save</button></div>`,
+    fd => { const offN = []; for (const k of ['bills', 'budgets', 'fuel', 'owed', ...bud.map(b => 'b:' + b.id)]) if (!fd.has(k)) offN.push(k);
+      S.freeOff = offN; touchS(); render(); toast(offN.length ? 'Free to spend updated' : 'Everything is counted again'); });
+  const fb = $('#fbuds'), mb = $('#sheetf [name=budgets]'); if (fb && mb) { const sync = () => fb.querySelectorAll('input').forEach(i => i.disabled = !mb.checked); mb.addEventListener('change', sync); sync(); }
 }
 // Fuel still to come this money month: your average fuel spend over the last 3 months, minus what you've spent on fuel so far.
 // Fuel is anything titled or categorised fuel, petrol or diesel. Skipped if a category budget already covers it.
@@ -1001,7 +1020,7 @@ function renderSimple() {
   const m = n => esc(money(Math.round(n)));
   const brk = [['In your spending accounts', left, ''], billTot ? ['Upcoming payments', billTot, '−'] : null, budLeft ? ['Left in your budgets', budLeft, '−'] : null, fuel ? ['Fuel (projected)', fuel, '−'] : null, owed ? ['Owed back to people', owed, '−'] : null].filter(Boolean);
   return `<div class="smw">
-  <div class="card smg">
+  <div class="card smg"><button class="smedit" data-act="freeinc" aria-label="Choose what counts in Free to spend" title="Choose what counts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <div class="gw"><svg viewBox="0 6 200 104" role="img" aria-label="${Math.round(frac * 100)}% of your spending money is free to spend"><path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="var(--card2)" stroke-width="16" stroke-linecap="round" pathLength="100"/>${frac > 0 ? `<path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="${gc}" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/>` : ''}</svg>
     <div class="gv"><small>Free to spend</small><b class="num ${free < 0 ? 'c-exp' : ''}">${m(free)}</b></div></div>
     <p>${free > 0 ? `About <b>${m(perDay)}</b> a day ${esc(untilL)}.` : free < 0 ? 'What’s planned is more than what’s in your spending accounts.' : 'Everything in your spending accounts is spoken for.'}</p>
@@ -1182,12 +1201,12 @@ function renderPrefs() {
   <div><div class="sec" style="margin-left:0">Accent colour</div><div class="pal" id="p-acc">${PALETTE.map(c => `<label><input type="radio" name="acc" value="${c}"${c.toLowerCase() === S.accent.toLowerCase() ? ' checked' : ''}><i style="background:${c}"></i></label>`).join('')}</div></div>` : ''}
   <label class="note">Month starts on day<select id="p-cycle">${Array.from({length:28}, (_, i) => `<option value="${i + 1}"${S.cycleDay === i + 1 ? ' selected' : ''}>${i + 1}${i === 0 ? ' (calendar month)' : ''}</option>`).join('')}</select></label>
   <label class="note">Currency<select id="p-cur">${CURRENCIES.concat(CURRENCIES.includes(S.currency) ? [] : [S.currency]).map(c => `<option${c === S.currency ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
-  <div class="card" style="display:grid;gap:10px"><div><b>Dashboard</b><div class="note">A one-screen view of where you stand: free to spend, upcoming payments and balances. Hides charts, comparisons and the Stats tab.</div></div>
+  <div class="card" style="display:grid;gap:10px"><div><b>Dashboard</b><div class="note">A one-screen view of where you stand: free to spend, upcoming payments and balances. Hides charts, comparisons and the Stats tab.</div></div><button type="button" class="btn t" data-act="freeinc">What counts in Free to spend</button>
     <div class="seg" style="grid-template-columns:repeat(3,1fr)">${[['off','Off'],['always','Always'],['schedule','Schedule']].map(([k, n]) => `<button class="${S.simpleSched.mode === k ? 'on' : ''}" data-ssm="${k}">${n}</button>`).join('')}</div>
     ${S.simpleSched.mode === 'schedule' ? `<div class="chips">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="chip${S.simpleSched.days.includes(d) ? ' on' : ''}" data-ssd="${d}">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]}</button>`).join('')}</div>
     <label class="tog"><span>All day</span><input type="checkbox" id="p-ssall"${S.simpleSched.allDay !== false ? ' checked' : ''}></label>
     ${S.simpleSched.allDay === false ? `<div class="two"><label class="note">From<input type="time" id="p-ssfrom" value="${esc(S.simpleSched.from)}"></label><label class="note">Until<input type="time" id="p-ssto" value="${esc(S.simpleSched.to)}"></label></div><p class="note" style="margin:0">Times past midnight carry into the next morning, e.g. 18:00 until 07:00.</p>` : ''}` : ''}
-    <label class="tog"><span class="grow"><b style="font-size:15px">Dashboard button on the home page</b><div class="note">The round 🌙 button at the bottom left of Home. You can also add one to the bottom bar.</div></span><input type="checkbox" id="p-ssw"${S.simpleSwitch ? ' checked' : ''}></label></div>
+    <label class="tog"><span class="grow"><b style="font-size:15px">Dashboard button on the home page</b><div class="note">The round gauge button at the bottom left of Home. You can also add one to the bottom bar.</div></span><input type="checkbox" id="p-ssw"${S.simpleSwitch ? ' checked' : ''}></label></div>
   ${aiReady ? '' : '<!--'}  <label class="tog row"><span class="grow"><b>Floating assistant button</b><small>The ✨ bubble above the + button. The assistant is always in More too.</small></span><input type="checkbox" id="p-bubble"${S.aiBubble ? ' checked' : ''}></label>${aiReady ? '' : '-->'}
   <label class="tog row"><span class="grow"><b>Automatically pay due transactions</b><small>Marks upcoming, repetitive and subscription transactions as paid on their date.</small></span><input type="checkbox" id="p-auto"${S.autopay ? ' checked' : ''}></label>
   ${notifCard()}
@@ -1496,6 +1515,7 @@ $('#page').addEventListener('click', async e => {
   if (d.aup || d.adn) { const i = +(d.aup || d.adn), j = d.aup ? i - 1 : i + 1; if (S.accounts[j]) { [S.accounts[i], S.accounts[j]] = [S.accounts[j], S.accounts[i]]; touchS(); } return; }
   if (d.hup || d.hdn) { const i = +(d.hup || d.hdn), j = d.hup ? i - 1 : i + 1; [S.home[i], S.home[j]] = [S.home[j], S.home[i]]; touchS(); return; }
   const act = d.act;
+  if (act === 'freeinc') { freeForm(); return; }
   if (act === 'simpletoggle') { setSimpleToday(!isSimple()); return; }
   if (act === 'addtx') return openAdd(null, {});
   if (act === 'nfperm') { try { VFAndroid.requestNotifPermission(); } catch {} setTimeout(render, 1500); return; }
@@ -1683,19 +1703,20 @@ function tools(log) {
     {name:'add_category', description:'Create a category. Returns its id.', inputSchema:{type:'object', properties:{name:{type:'string'}, income:{type:'boolean'}, emoji:{type:'string'}}, required:['name']},
       execute(i) { const n = String(i.name || '').trim().slice(0, 40); if (!n) throw new Error('name required'); const ex = S.cats.find(c => c.name.toLowerCase() === n.toLowerCase()); if (ex) return {id:ex.id, note:'already exists'};
         const c = {id:newId('c'), name:n, emoji:String(i.emoji || iconEmoji('', n)).slice(0, 4), color:PALETTE[(S.cats.length * 5) % PALETTE.length], income:!!i.income}; S.cats.push(c); touchS(); log(`Created category ${c.emoji} ${n}`, () => { S.cats = S.cats.filter(x => x.id !== c.id); touchS(); }); return {id:c.id}; }},
-    {name:'update_settings', description:'Change app settings. accent is a hex colour like #2E7D32; theme system|light|dark; currency an ISO code.', inputSchema:{type:'object', properties:{currency:{type:'string'}, accent:{type:'string'}, theme:{type:'string', enum:['system','light','dark']}, look:{type:'string', enum:Object.keys(THEMES), description:'whole-app theme: classic (navy, follows light/dark), springbok, jacaranda, karoo, tablemountain, drakensberg, midnight'}, autopay:{type:'boolean'}, cycle_start_day:{type:'integer', description:'1-28: day the money month starts (e.g. payday)'}, assistant_bubble:{type:'boolean'}, simple_mode:{type:'string', enum:['off','always','schedule']}, simple_days:{type:'array', items:{type:'integer'}, description:'0=Sun..6=Sat, for schedule'}, simple_from:{type:'string', description:'HH:MM, omit for all day'}, simple_to:{type:'string'}, bottom_tabs:{type:'array', items:{type:'string', enum:DEF_NAV}, description:'ordered tabs for the bottom bar, max 5 (simple = the dashboard switch)'}}},
+    {name:'update_settings', description:'Change app settings. accent is a hex colour like #2E7D32; theme system|light|dark; currency an ISO code.', inputSchema:{type:'object', properties:{currency:{type:'string'}, accent:{type:'string'}, theme:{type:'string', enum:['system','light','dark']}, look:{type:'string', enum:Object.keys(THEMES), description:'whole-app theme: classic (navy, follows light/dark), springbok, jacaranda, karoo, tablemountain, drakensberg, midnight'}, autopay:{type:'boolean'}, cycle_start_day:{type:'integer', description:'1-28: day the money month starts (e.g. payday)'}, assistant_bubble:{type:'boolean'}, simple_mode:{type:'string', enum:['off','always','schedule']}, free_off:{type:'array', items:{type:'string'}, description:"What NOT to subtract from Free to spend: any of 'bills','budgets','fuel','owed', or 'b:<budget id>' for one budget. [] counts everything."}, simple_days:{type:'array', items:{type:'integer'}, description:'0=Sun..6=Sat, for schedule'}, simple_from:{type:'string', description:'HH:MM, omit for all day'}, simple_to:{type:'string'}, bottom_tabs:{type:'array', items:{type:'string', enum:DEF_NAV}, description:'ordered tabs for the bottom bar, max 5 (simple = the dashboard switch)'}}},
       execute(i) { const prev = snapS(), ch = [];
         if (i.currency) { const c = String(i.currency).toUpperCase(); try { new Intl.NumberFormat('en', {style:'currency', currency:c}); } catch { throw new Error('unknown currency code'); } S.currency = c; ch.push('currency to ' + c); }
         if (i.accent) { if (!/^#[0-9a-f]{6}$/i.test(String(i.accent))) throw new Error('accent must be a hex colour like #2E7D32'); S.accent = String(i.accent); ch.push('accent colour'); }
         if (i.theme) { if (!['system','light','dark'].includes(i.theme)) throw new Error('theme must be system, light or dark'); S.theme = i.theme; ch.push('theme to ' + i.theme); }
         if (i.look) { if (!THEMES[i.look]) throw new Error('unknown theme ' + i.look); S.look = i.look; ch.push('look to ' + THEMES[i.look].name); }
         if (typeof i.autopay === 'boolean') { S.autopay = i.autopay; ch.push('auto-pay ' + (i.autopay ? 'on' : 'off')); }
+        if (Array.isArray(i.free_off)) { const ok = ['bills','budgets','fuel','owed']; const v = i.free_off.map(String).filter(k => ok.includes(k) || (k.startsWith('b:') && S.budgets.some(b => 'b:' + b.id === k))); S.freeOff = v; ch.push(v.length ? 'free to spend leaves out ' + v.join(', ') : 'free to spend counts everything'); }
         if (i.simple_mode) { if (!['off','always','schedule'].includes(i.simple_mode)) throw new Error('simple_mode must be off, always or schedule'); S.simpleSched = {...S.simpleSched, mode:i.simple_mode}; if (Array.isArray(i.simple_days)) S.simpleSched.days = [...new Set(i.simple_days.map(Number).filter(d => d >= 0 && d <= 6))];
           if (/^\d\d:\d\d$/.test(i.simple_from || '') && /^\d\d:\d\d$/.test(i.simple_to || '')) Object.assign(S.simpleSched, {allDay:false, from:i.simple_from, to:i.simple_to}); else if (i.simple_mode === 'schedule') S.simpleSched.allDay = true; ch.push('dashboard ' + i.simple_mode); }
         if (typeof i.assistant_bubble === 'boolean') { S.aiBubble = i.assistant_bubble; ch.push('assistant button ' + (i.assistant_bubble ? 'on' : 'off')); }
         if (Array.isArray(i.bottom_tabs)) { let t = [...new Set(i.bottom_tabs.filter(k => NAV_NAMES[k]))]; if (!t.length) throw new Error('choose at least one tab'); if (t.length > 5) throw new Error('at most 5 tabs'); S.nav = t.map(k => ({k, on:true})).concat(S.nav.filter(n => !t.includes(n.k)).map(n => ({k:n.k, on:false}))); ch.push('bottom bar'); }
         if (i.cycle_start_day != null) { const d = parseInt(i.cycle_start_day); if (!(d >= 1 && d <= 28)) throw new Error('cycle_start_day must be 1-28'); S.cycleDay = d; ch.push('month start to day ' + d); }
-        if (!ch.length) throw new Error('nothing to change'); touchS(); log('Changed ' + ch.join(', '), restoreS(prev, ['name','currency','accent','theme','autopay','cycleDay','aiBubble','nav','simpleSched'])); return 'ok'; }},
+        if (!ch.length) throw new Error('nothing to change'); touchS(); log('Changed ' + ch.join(', '), restoreS(prev, ['name','currency','accent','theme','autopay','cycleDay','aiBubble','nav','simpleSched','freeOff'])); return 'ok'; }},
     {name:'set_home_layout', description:'Rearrange the home page. order: section keys top to bottom (others keep their place after them). show/hide: section keys to turn on or off.', inputSchema:{type:'object', properties:{order:{type:'array', items:{type:'string', enum:Object.keys(HOME_KEYS)}}, show:{type:'array', items:{type:'string', enum:Object.keys(HOME_KEYS)}}, hide:{type:'array', items:{type:'string', enum:Object.keys(HOME_KEYS)}}}},
       execute(i) { const prev = snapS(); const bad = [...(i.order || []), ...(i.show || []), ...(i.hide || [])].filter(k => !HOME_KEYS[k]); if (bad.length) throw new Error('unknown section ' + bad.join(', ') + '; valid: ' + Object.keys(HOME_KEYS).join(', '));
         if (i.order?.length) { const first = i.order.map(k => S.home.find(h => h.k === k)).filter(Boolean); S.home = [...new Set(first)].concat(S.home.filter(h => !i.order.includes(h.k))); }
