@@ -478,7 +478,7 @@ const isLite = () => { try { const v = localStorage.getItem('vf-lite'); return v
 const applyLite = () => document.documentElement.classList.toggle('lite', isLite());
 applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
-const WEB_V = 31; // set by publish-web.sh
+const WEB_V = 32; // set by publish-web.sh
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
@@ -1660,15 +1660,17 @@ async function initAI() {
 const AIKEY = 'vf-aikey';
 const aiKey = () => { try { const k = JSON.parse(localStorage.getItem(AIKEY) || 'null'); return k && k.key && ['gemini','claude'].includes(k.p) ? k : null; } catch { return null; } };
 const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
-async function aiFetch(url, init, signal) {
-  let r; try { r = await fetch(url, {...init, signal}); } catch (e) { if (signal?.aborted) throw {code:'cancelled'}; throw {code:'network', text:"Couldn't reach the assistant. Check your connection."}; }
+async function aiFetch(url, init, signal, ms = 45000) {
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms); if (signal) signal.addEventListener('abort', () => ac.abort(), {once:true});
+  let r; try { r = await fetch(url, {...init, signal:ac.signal}); } catch (e) { clearTimeout(tm); if (signal?.aborted) throw {code:'cancelled'}; throw {code:'network', text:ac.signal.aborted ? `No answer from ${new URL(url).host} after ${ms / 1000} seconds.` : `Couldn't reach ${new URL(url).host} (${e?.message || 'network error'}). Check your connection.`}; }
+  clearTimeout(tm);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const m = j.error?.message || ''; throw {code:r.status === 429 ? 'rate_limited' : (r.status === 400 || r.status === 401 || r.status === 403) && /key|auth|permission|credential/i.test(m) ? 'bad_key' : 'api', text:m ? 'The assistant said: ' + m.slice(0, 300) : ''}; }
   return j; }
 async function geminiModel(key) {
   try { const c = JSON.parse(localStorage.getItem('vf-gmodel') || 'null'); if (c && c.k === key.slice(-6) && Date.now() - c.t < 7 * 864e5) return c.m; } catch {}
   let m = 'gemini-flash-latest';
-  try { const j = await aiFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers:{'x-goog-api-key':key}});
+  try { const j = await aiFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers:{'x-goog-api-key':key}}, null, 12000);
     const ok = (j.models || []).filter(x => (x.supportedGenerationMethods || []).includes('generateContent')).map(x => x.name.replace('models/', ''))
       .filter(n => /^gemini-\d+(\.\d+)?-flash(-\d+)?$/.test(n) || n === 'gemini-flash-latest');
     const ver = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
@@ -1689,6 +1691,7 @@ function keySampler(k) {
       if (tl.length) body.tools = [{functionDeclarations:tl.map(t => ({name:t.name, description:t.description, parametersJsonSchema:t.inputSchema}))}];
       for (let round = 0; round < 10; round++) {
         const j = await aiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {method:'POST', headers:{'content-type':'application/json', 'x-goog-api-key':k.key}, body:JSON.stringify(body)}, sig);
+        if (opts.check) return {text:'OK'};
         const c = j.candidates?.[0]?.content; if (!c) throw {code:'refused', text:j.promptFeedback?.blockReason ? 'Gemini blocked that request.' : ''};
         const calls = (c.parts || []).filter(x => x.functionCall), text = (c.parts || []).filter(x => x.text && !x.thought).map(x => x.text).join('');
         if (!calls.length) return {text:text.trim(), truncated:j.candidates[0].finishReason === 'MAX_TOKENS'};
@@ -1735,9 +1738,9 @@ $('#chat').addEventListener('click', async e => {
   if (e.target.closest('[data-keyrm]')) { try { localStorage.removeItem(AIKEY); localStorage.removeItem('vf-gmodel'); } catch {} sample = null; aiReady = false; keySetup(); render(); toast('Assistant key removed'); return; }
   if (e.target.closest('[data-keysave]')) { const v = ($('#keyin').value || '').trim(), p = localStorage.getItem('vf-aiprov') || 'gemini'; if (v.length < 20) { toast('That key looks too short'); return; }
     const b = e.target.closest('[data-keysave]'); b.disabled = true; b.textContent = 'Checking…';
-    try { const smp = keySampler({p, key:v}); const r = await smp([{role:'user', content:'Reply with the single word OK.'}, {role:'user', content:'OK?'}], {modelTier:'quick'});
+    try { const smp = keySampler({p, key:v}); const r = await smp([{role:'user', content:'Reply with the single word OK.'}, {role:'user', content:'OK?'}], {modelTier:'quick', check:true});
       localStorage.setItem(AIKEY, JSON.stringify({p, key:v})); initKeyAI(); toast((p === 'gemini' ? 'Gemini' : 'Claude') + ' assistant is ready'); }
-    catch (err) { keySetup(err.code === 'bad_key' ? "That key didn't work. Check you copied all of it." : (err.text || "Couldn't check the key. Try again.")); } }
+    catch (err) { keySetup(err.code === 'bad_key' ? "That key didn't work. Check you copied all of it." : (err.text || "Couldn't check the key: " + (err?.message || err?.code || 'unknown error'))); } }
 });
 function initKeyAI() { const k = aiKey();
   if (!k) { sample = null; aiReady = false; keySetup(); render(); return; }
