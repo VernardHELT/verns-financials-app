@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback inbox</title>
+<style>
+/* Feedback inbox for ZARly: same look as the app, one calm column of messages */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#141416,#f4f4f6);--mute:light-dark(#707078,#8e8e96);--card:light-dark(#eef0f4,#1d1e21);--card2:light-dark(#e2e5eb,#2b2d31);--acc:#1B447A;--exp:light-dark(#CA5A5A,#DA7272);--inc:light-dark(#59A849,#62CA77)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 16px 40px;max-width:640px;margin:0 auto}
+.hdr{display:flex;align-items:center;gap:8px;padding:14px 0 6px}
+.hdr h1{font-size:28px;margin:0;flex:1;letter-spacing:-.01em}
+.ib{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:20px}
+.ib svg{width:22px;height:22px}
+.ib[hidden]{display:none}
+.note{color:var(--mute);font-size:14px}
+label{display:grid;gap:4px;margin:10px 0;color:var(--mute);font-size:14px}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:0;border-radius:14px;padding:12px 14px;width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid #8fb4ff;outline-offset:2px}
+.btn{min-height:48px;border-radius:24px;border:0;padding:0 22px;font:inherit;font-weight:700;background:var(--acc);color:#fff}
+.btn.t{background:var(--card);color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);background:var(--card);border-radius:22px;padding:4px;margin:8px 0 12px}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-weight:600;min-height:38px;border-radius:18px}
+.seg button.on{background:var(--card2);font-weight:800}
+.msg{background:var(--card);border-radius:20px;padding:14px 16px;margin:0 0 10px}
+.msg .top{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--mute);margin-bottom:6px}
+.msg .tag{font-weight:700;color:var(--ink)}
+.msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg .who{margin-top:8px;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.msg .act{display:flex;gap:8px;margin-top:10px}
+.msg .act button{border:0;background:var(--card2);color:var(--ink);font:inherit;font-size:14px;font-weight:600;border-radius:16px;padding:8px 14px}
+.msg .act .del{color:var(--exp);background:none}
+.err{color:var(--exp);font-size:14px}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+</style></head>
+<body>
+<div class="hdr"><button class="ib" id="back" aria-label="Back to the app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Feedback inbox</h1><button class="ib" id="refresh" aria-label="Refresh" hidden>↻</button></div>
+<div id="view"></div>
+<script>
+{
+const FB = {apiKey:'AIzaSyAKEF2trPRMqbiD4zIpdys8oprM2jNYGKE', project:'verns-financials'};
+const FSP = `projects/${FB.project}/databases/(default)/documents`;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let A = {}; try { A = JSON.parse(localStorage.getItem('vf-inbox') || '{}'); } catch {}
+let items = [], tab = 'open', err = '', state = 'idle', delArm = '';
+const save = () => { try { localStorage.setItem('vf-inbox', JSON.stringify(A)); } catch {} };
+const MSG = {EMAIL_EXISTS:'That email already has an account. Choose Sign in.', INVALID_LOGIN_CREDENTIALS:'Email or password is wrong.', INVALID_PASSWORD:'Email or password is wrong.', EMAIL_NOT_FOUND:'Email or password is wrong.', WEAK_PASSWORD:'Use a password of at least 6 characters.', INVALID_EMAIL:"That email address doesn't look right.", TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes.'};
+async function post(url, body, form, tok) {
+  let r; try { r = await fetch(url, {method:'POST', headers:{'Content-Type':form ? 'application/x-www-form-urlencoded' : 'application/json', ...(tok ? {Authorization:'Bearer ' + tok} : {})}, body:form ? body : JSON.stringify(body)}); } catch { throw new Error("Can't connect. Check your internet."); }
+  const j = await r.json().catch(() => ({})); if (!r.ok) { const m = (Array.isArray(j) ? j[0]?.error : j.error)?.message || 'HTTP ' + r.status; throw Object.assign(new Error(MSG[String(m).split(' ')[0]] || m), {status:r.status}); } return j;
+}
+async function token() {
+  if (A.token && Date.now() < A.exp) return A.token;
+  if (!A.refresh) throw new Error('Sign in first.');
+  const j = await post(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`, 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(A.refresh), true);
+  A.token = j.id_token; A.refresh = j.refresh_token; A.exp = Date.now() + (+j.expires_in - 120) * 1000; save(); return A.token;
+}
+const fs = async (path, body) => post(`https://firestore.googleapis.com/v1/${FSP}${path}`, body, false, await token());
+async function load() {
+  state = 'loading'; err = ''; draw();
+  try {
+    const res = await fs(':runQuery', {structuredQuery:{from:[{collectionId:'feedback'}], orderBy:[{field:{fieldPath:'t'}, direction:'DESCENDING'}], limit:300}});
+    items = res.filter(x => x.document).map(x => { const f = x.document.fields || {}, v = k => f[k]?.stringValue || ''; return {id:x.document.name.split('/').pop(), kind:v('kind'), text:v('text'), name:v('name'), contact:v('contact'), done:!!f.done?.booleanValue, t:f.t?.timestampValue || ''}; });
+    state = 'ok';
+  } catch (e) { state = e.status === 403 ? 'notowner' : 'error'; err = e.status === 403 ? '' : e.message; }
+  draw();
+}
+async function auth(kind) {
+  const email = $('#em').value.trim(), password = $('#pw').value; A.email = email; err = ''; state = 'busy'; draw();
+  try { const j = await post(`https://identitytoolkit.googleapis.com/v1/accounts:${kind}?key=${FB.apiKey}`, {email, password, returnSecureToken:true}); A = {email:j.email || email, uid:j.localId, token:j.idToken, refresh:j.refreshToken, exp:Date.now() + (+j.expiresIn - 120) * 1000}; save(); load(); }
+  catch (e) { state = 'idle'; err = e.message; draw(); }
+}
+async function claim() {
+  const code = $('#code').value.trim(); if (!code) return; err = ''; draw();
+  try { await fs(':commit', {writes:[{update:{name:`${FSP}/config/owner`, fields:{uid:{stringValue:A.uid}, code:{stringValue:code}}}, currentDocument:{exists:false}}]}); load(); }
+  catch (e) { err = e.status === 403 ? "That code didn't work, or the inbox already has an owner." : e.message; draw(); }
+}
+async function setDone(id, done) { const it = items.find(x => x.id === id); if (!it) return; it.done = done; draw(); try { await fs(':commit', {writes:[{update:{name:`${FSP}/feedback/${id}`, fields:{done:{booleanValue:done}}}, updateMask:{fieldPaths:['done']}}]}); } catch (e) { it.done = !done; err = e.message; draw(); } }
+async function del(id) { if (delArm !== id) { delArm = id; draw(); setTimeout(() => { if (delArm === id) { delArm = ''; draw(); } }, 4000); return; } delArm = ''; try { await fs(':commit', {writes:[{delete:`${FSP}/feedback/${id}`}]}); items = items.filter(x => x.id !== id); } catch (e) { err = e.message; } draw(); }
+const when = t => { if (!t) return ''; const d = new Date(t); return d.toLocaleDateString('en-ZA', {day:'numeric', month:'short'}) + ' · ' + d.toLocaleTimeString('en-ZA', {hour:'2-digit', minute:'2-digit'}); };
+const KIND = {idea:'💡 Idea', problem:'🐞 Problem', other:'💬 Other'};
+function draw() {
+  $('#refresh').hidden = state !== 'ok';
+  const e = err ? `<p class="err">${esc(err)}</p>` : '';
+  if (!A.refresh) { $('#view').innerHTML = `<p class="note">Sign in to read the feedback and suggestions your friends send from the app.</p>
+    <label>Email<input type="email" id="em" autocomplete="username" value="${esc(A.email || '')}"></label><label>Password<input type="password" id="pw" autocomplete="current-password"></label>${e}
+    <div class="two"><button class="btn" data-a="in"${state === 'busy' ? ' disabled' : ''}>Sign in</button><button class="btn t" data-a="up"${state === 'busy' ? ' disabled' : ''}>Create account</button></div>`; return; }
+  if (state === 'loading' && !items.length) { $('#view').innerHTML = '<p class="empty">Loading…</p>'; return; }
+  if (state === 'notowner') { $('#view').innerHTML = `<p class="note">Signed in as ${esc(A.email)}. This account isn't the inbox owner yet. Enter your owner code to make it yours. You only do this once.</p>
+    <label>Owner code<input id="code" autocomplete="off" autocapitalize="off" spellcheck="false"></label>${e}<div class="two"><button class="btn" data-a="claim">Set as owner</button><button class="btn t" data-a="out">Sign out</button></div>`; return; }
+  if (state === 'error') { $('#view').innerHTML = `${e}<div class="two"><button class="btn" data-a="reload">Try again</button><button class="btn t" data-a="out">Sign out</button></div>`; return; }
+  const open = items.filter(x => !x.done), done = items.filter(x => x.done), list = tab === 'open' ? open : done;
+  $('#view').innerHTML = `<div class="seg"><button class="${tab === 'open' ? 'on' : ''}" data-tab="open">New (${open.length})</button><button class="${tab === 'done' ? 'on' : ''}" data-tab="done">Done (${done.length})</button></div>${e}
+    ${list.length ? list.map(x => `<div class="msg"><div class="top"><span class="tag">${esc(KIND[x.kind] || KIND.other)}</span><span>${esc(when(x.t))}</span></div><p>${esc(x.text)}</p>${x.name || x.contact ? `<div class="who">${esc([x.name, x.contact].filter(Boolean).join(' · '))}</div>` : ''}
+      <div class="act"><button data-done="${esc(x.id)}">${x.done ? 'Move to new' : 'Mark done'}</button><button class="del" data-del="${esc(x.id)}">${delArm === x.id ? 'Tap again to delete' : 'Delete'}</button></div></div>`).join('') : `<p class="empty">${tab === 'open' ? 'No new feedback yet.' : 'Nothing marked done.'}</p>`}
+    <p class="note" style="text-align:center;margin-top:20px">Signed in as ${esc(A.email)} · <button class="btn t" style="min-height:32px;padding:0 12px;font-size:14px" data-a="out">Sign out</button></p>`;
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (b.id === 'back') { if (window.VFAndroid && VFAndroid.home) VFAndroid.home(); else history.back(); }
+  else if (b.id === 'refresh') load();
+  else if (d.a === 'in') auth('signInWithPassword'); else if (d.a === 'up') auth('signUp');
+  else if (d.a === 'claim') claim(); else if (d.a === 'reload') load();
+  else if (d.a === 'out') { A = {email:A.email}; save(); items = []; state = 'idle'; err = ''; draw(); }
+  else if (d.tab) { tab = d.tab; draw(); }
+  else if (d.done) setDone(d.done, !items.find(x => x.id === d.done)?.done);
+  else if (d.del) del(d.del);
+});
+if (A.refresh) load(); else draw();
+}
+</script>
+</body></html>
