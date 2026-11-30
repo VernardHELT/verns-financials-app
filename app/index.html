@@ -480,6 +480,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
+  [40, ['Feedback inbox now lives inside the app (owner only), with notifications for new messages (needs ZARly v3.0)', 'The app now checks for updates once an hour. Use Settings › App updates › Check now any time']],
   [39, ['Settings › App updates shows what the updater is doing, with Check now and Install buttons (needs ZARly v2.7)']],
   [38, ['Lighter effects is now off by default. Turn it on under Settings › Theme if Drakensberg or Namaqualand stutter']],
   [37, ['Tidier assistant message bar that stays above the bottom bar']],
@@ -516,7 +517,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   if (seen == null) { try { localStorage.setItem('vf-seen-v', String(WEB_V - 1)); } catch {} }
   whatsNew(false); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
-const WEB_V = 39; // set by publish-web.sh
+const WEB_V = 40; // set by publish-web.sh
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
@@ -682,7 +683,7 @@ async function syAuth(kind) {
   SY.email = email; syErr = ''; syState = kind === 'signUp' ? 'Creating your account…' : 'Signing in…'; render();
   try {
     const j = await fbPost(`https://identitytoolkit.googleapis.com/v1/accounts:${kind}?key=${FB.apiKey}`, {email, password, returnSecureToken:true});
-    Object.assign(SY, {email:j.email || email, uid:j.localId, refresh:j.refreshToken, token:j.idToken, exp:Date.now() + (+j.expiresIn - 120) * 1000, base:{}, since:'', last:0});
+    Object.assign(SY, {email:j.email || email, uid:j.localId, refresh:j.refreshToken, token:j.idToken, exp:Date.now() + (+j.expiresIn - 120) * 1000, base:{}, since:'', last:0}); setTimeout(() => ownerCheck(true), 1500);
     for (const id of localIds()) if (id !== 'settings' || SY.lrev.settings || kind === 'signUp') SY.lrev[id] = SY.lrev[id] || syStamp();
     saveSY(); syState = 'Syncing…'; render(); await syncNow();
     if (!syErr) toast(kind === 'signUp' ? 'Account created. Sync is on.' : 'Signed in. Sync is on.');
@@ -864,6 +865,55 @@ async function sendFeedback(f) {
   } catch (e) { if (btn) { btn.disabled = false; btn.textContent = 'Send'; } toast(e.message || 'Could not send.'); }
 }
 const canInbox = () => !!(window.VFAndroid && typeof VFAndroid.openInbox === 'function');
+/* ---------- owner's feedback inbox (phone app, signed in to sync with the owner account) ---------- */
+let IB = {items:null, tab:'open', err:'', loading:false, delArm:''};
+const isOwner = () => { try { return syOn() && localStorage.getItem('vf-owner') === SY.uid; } catch { return false; } };
+async function fbOwnerCall(path, body) {
+  const tok = await fbToken(); let r;
+  try { r = await fetch(`https://firestore.googleapis.com/v1/${FSP()}${path}`, {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + tok}, body:JSON.stringify(body)}); } catch { throw Object.assign(new Error("Can't connect right now."), {status:0}); }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error((Array.isArray(j) ? j[0]?.error : j.error)?.message || 'HTTP ' + r.status), {status:r.status}); return j; }
+const ibQuery = n => ({structuredQuery:{from:[{collectionId:'feedback'}], orderBy:[{field:{fieldPath:'t'}, direction:'DESCENDING'}], limit:n}});
+async function ownerCheck(force) { // quietly works out whether the sync account owns the inbox; only the owner can read it
+  if (!syOn()) return; let c = {}; try { c = JSON.parse(localStorage.getItem('vf-owner-chk') || '{}'); } catch {}
+  if (!force && c.uid === SY.uid && Date.now() - c.t < 864e5) { if (isOwner()) ownerWatch(); return; }
+  try { await fbOwnerCall(':runQuery', ibQuery(1)); localStorage.setItem('vf-owner', SY.uid); ownerWatch(); if (route.p === 'more') render(); }
+  catch (e) { if (e.status === 403) { localStorage.removeItem('vf-owner'); try { VFAndroid.feedbackWatch('', ''); } catch {} } else return; }
+  try { localStorage.setItem('vf-owner-chk', JSON.stringify({uid:SY.uid, t:Date.now()})); } catch {} }
+const ibNotifyOn = () => { try { return localStorage.getItem('vf-ib-notify') !== '0'; } catch { return true; } };
+function ownerWatch() { if (!window.VFAndroid?.feedbackWatch) return; try { VFAndroid.feedbackWatch(isOwner() && ibNotifyOn() ? SY.refresh : '', localStorage.getItem('vf-ib-last') || ''); } catch {} }
+async function ibLoad() {
+  IB.loading = true; IB.err = ''; if (route.p === 'inbox') render();
+  try { const res = await fbOwnerCall(':runQuery', ibQuery(300));
+    IB.items = res.filter(x => x.document).map(x => { const f = x.document.fields || {}, v = k => f[k]?.stringValue || ''; return {id:x.document.name.split('/').pop(), kind:v('kind'), text:v('text'), name:v('name'), contact:v('contact'), app:v('app'), done:!!f.done?.booleanValue, t:f.t?.timestampValue || ''}; });
+    const newest = IB.items[0]?.t || ''; if (newest) { try { localStorage.setItem('vf-ib-last', newest); } catch {} try { VFAndroid.feedbackSeen(newest); } catch {} }
+  } catch (e) { IB.err = e.status === 403 ? "This account can't read the inbox." : e.message; }
+  IB.loading = false; if (route.p === 'inbox') render(); }
+const ibOpen = () => (IB.items || []).filter(x => !x.done).length;
+function renderInbox() {
+  if (!isOwner()) return hdr('Feedback inbox', true) + `<p class="note">Only the app owner can see this.</p>`;
+  if (!IB.items && !IB.loading && !IB.err) setTimeout(ibLoad, 0);
+  const KIND = {idea:'💡 Idea', problem:'🐞 Problem', other:'💬 Other'}, when = t => t ? new Date(t).toLocaleString('en-ZA', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
+  const all = IB.items || [], open = all.filter(x => !x.done), done = all.filter(x => x.done), list = IB.tab === 'open' ? open : done;
+  return hdr('Feedback inbox', true, `<button class="ib" data-act="ibreload" aria-label="Refresh">↻</button>`) + `
+  <div class="seg" style="grid-template-columns:1fr 1fr;margin:4px 0 12px"><button type="button" data-ibtab="open" class="${IB.tab === 'open' ? 'on' : ''}">New (${open.length})</button><button type="button" data-ibtab="done" class="${IB.tab === 'done' ? 'on' : ''}">Done (${done.length})</button></div>
+  ${IB.err ? `<p class="note c-exp">${esc(IB.err)}</p>` : ''}${IB.loading && !IB.items ? '<p class="note">Loading…</p>' : ''}
+  ${IB.items ? (list.length ? list.map(x => `<div class="card" style="display:grid;gap:6px"><div class="note" style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--ink)">${esc(KIND[x.kind] || KIND.other)}</b><span>${esc(when(x.t))}</span></div>
+    <div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.text)}</div>${x.name || x.contact ? `<div class="note" style="overflow-wrap:anywhere">${esc([x.name, x.contact].filter(Boolean).join(' · '))}</div>` : ''}
+    <div style="display:flex;gap:8px;margin-top:4px"><button type="button" class="chip" data-ibdone="${esc(x.id)}">${x.done ? 'Move to new' : 'Mark done'}</button><button type="button" class="chip" style="color:var(--exp)" data-ibdel="${esc(x.id)}">${IB.delArm === x.id ? 'Tap again to delete' : 'Delete'}</button></div></div>`).join('')
+    : `<p class="note" style="text-align:center;padding:30px 0">${IB.tab === 'open' ? 'No new feedback.' : 'Nothing marked done.'}</p>`) : ''}
+  ${window.VFAndroid?.feedbackWatch ? `<label class="tog row" style="margin-top:10px"><span class="grow"><b>Notify me about new feedback</b><div class="note">Checks about every 30 minutes, even when ZARly is closed.</div></span><input type="checkbox" id="p-ibnotify"${ibNotifyOn() ? ' checked' : ''}></label>` : ''}`;
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-ibtab],[data-ibdone],[data-ibdel],[data-act="ibreload"]'); if (!t) return;
+  if (t.dataset.ibtab) { IB.tab = t.dataset.ibtab; render(); return; }
+  if (t.dataset.act === 'ibreload') { ibLoad(); return; }
+  if (t.dataset.ibdone) { const it = IB.items.find(x => x.id === t.dataset.ibdone); if (!it) return; it.done = !it.done; render();
+    try { await fbOwnerCall(':commit', {writes:[{update:{name:`${FSP()}/feedback/${it.id}`, fields:{done:{booleanValue:it.done}}}, updateMask:{fieldPaths:['done']}}]}); } catch (er) { it.done = !it.done; toast(er.message); render(); } return; }
+  if (t.dataset.ibdel) { const id = t.dataset.ibdel; if (IB.delArm !== id) { IB.delArm = id; render(); setTimeout(() => { if (IB.delArm === id) { IB.delArm = ''; render(); } }, 4000); return; }
+    IB.delArm = ''; try { await fbOwnerCall(':commit', {writes:[{delete:`${FSP()}/feedback/${id}`}]}); IB.items = IB.items.filter(x => x.id !== id); } catch (er) { toast(er.message); } render(); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'p-ibnotify') { try { localStorage.setItem('vf-ib-notify', e.target.checked ? '1' : '0'); } catch {} ownerWatch(); if (e.target.checked) { try { if (VFAndroid.notifPermission && VFAndroid.notifPermission() !== 'granted') VFAndroid.requestNotifPermission(); } catch {} } toast(e.target.checked ? "You'll be notified about new feedback" : 'Feedback notifications off'); } });
+
 function syncCard() {
   if (!canSync()) return '';
   const ago = SY.last ? new Date(SY.last).toLocaleTimeString('en-ZA', {hour:'2-digit', minute:'2-digit'}) : '';
@@ -879,6 +929,7 @@ function syncCard() {
 }
 
 async function init() {
+  setTimeout(() => ownerCheck(false), 4000);
   loadLocal(); if (!location.hash && START_PAGES[S.startPage] && route.p === 'home') route.p = S.startPage; applyTheme(); render(); setTimeout(maybeNews, 2500);
   if (!window.claude?.use) { initKeyAI(); status = IS_PHONE ? '' : 'Open this in Claude to save to your account. For now, data stays in this browser.'; loaded = true; autopay(); render(); syncStart(); setTimeout(pushNotif, 1500); return; }
   initAI();
@@ -1234,7 +1285,7 @@ function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) 
 } finally { statOff = keepOff; } }
 function renderMore() {
   const T = [['tour','🧭','App tour','How everything works']].concat([['assistant','✨','Assistant', aiReady ? (aiKey() && !window.claude?.use ? 'Ask ' + (aiKey().p === 'gemini' ? 'Gemini' : 'Claude') + ' anything' : 'Ask Claude anything') : 'Add Gemini or Claude']]).concat([['dashboard','⏱️','Dashboard','Your month on one screen'],['stats','📈','Stats','Trends & comparisons']].filter(([k]) => !S.nav.some(n => n.on && n.k === k))).concat([['goals','🎯','Goals',S.goals.length + ' goals'],['subscriptions','🔁','Subscriptions','Recurring costs'],['scheduled','🗓️','Scheduled','Upcoming & overdue'],['loans','🤝','Lent & borrowed','Money owed'],['accounts','🏦','Accounts',S.accounts.length + ' accounts'],['categories','🏷️','Categories',S.cats.length + ' categories'],['allspending','📊','All spending','Month by month'],['prefs','⚙️','Settings','Name, colour, currency']]);
-  if (canSync()) T.push(['!feedback','💬','Send feedback','Ideas & problems']); if (canInbox() && !IS_PHONE) T.push(['!inbox','📥','Feedback inbox',"What friends sent"]);
+  if (canSync()) T.push(['!feedback','💬','Send feedback','Ideas & problems']); if (isOwner()) T.push(['inbox','📥','Feedback inbox', IB.items ? (ibOpen() ? ibOpen() + ' new' : 'Nothing new') : 'From your friends']);
   return hdr('More') + `<div class="tiles">${T.map(([p, e, n, s]) => `<button class="tile" ${p[0] === '!' ? `data-act="${p.slice(1)}"` : `data-go="${p}"`}><span>${e}</span><b>${esc(n)}</b><small>${esc(s)}</small></button>`).join('')}</div><p class="note" style="margin-top:20px"><span class="wm"><b>ZAR</b><i>ly</i></span> helps you see what you can spend, plan ahead and stay on budget. Originally inspired by the open-source Cashew app (GPL-3.0).</p><p class="note" style="margin-top:6px;font-size:13px">Version ${WEB_V}${IS_PHONE ? ' · phone app' : window.claude?.use ? ' · in Claude' : ''} · <button type="button" data-act="whatsnew" style="border:0;background:none;padding:0;font:inherit;color:var(--acct);text-decoration:underline">What's new</button></p>`;
 }
 function renderPrefs() {
@@ -1286,7 +1337,7 @@ function doRender() {
   $('#aifab').hidden = !aiReady || !S.aiBubble || !['home','transactions','budgets','budget','goal','stats','more','goals','accounts','subscriptions','scheduled'].includes(p) || !!txSel;
   if (drag) { pendingRender = true; return; }
   const ae = document.activeElement; if (ae && $('#page').contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.type !== 'checkbox' && ae.type !== 'radio') { pendingRender = true; return; }
-  const R = {dashboard:renderSimple, home:renderHome, transactions:renderTransactions, budgets:renderBudgets, stats:renderStats, more:renderMore, budget:() => renderBudget(route.a), goals:renderGoals, goal:() => renderGoal(route.a), subscriptions:renderSubs, scheduled:renderScheduled, loans:renderLoans, accounts:renderAccounts, categories:renderCats, allspending:renderAllSpending, prefs:renderPrefs, edithome:renderEditHome, editnav:renderEditNav, import:renderImport}[p];
+  const R = {dashboard:renderSimple, home:renderHome, transactions:renderTransactions, budgets:renderBudgets, stats:renderStats, more:renderMore, budget:() => renderBudget(route.a), goals:renderGoals, goal:() => renderGoal(route.a), subscriptions:renderSubs, scheduled:renderScheduled, loans:renderLoans, accounts:renderAccounts, categories:renderCats, allspending:renderAllSpending, prefs:renderPrefs, inbox:renderInbox, edithome:renderEditHome, editnav:renderEditNav, import:renderImport}[p];
   if (R) $('#page').innerHTML = R();
   if (p === 'transactions') $('#months .on')?.scrollIntoView({inline:'center', block:'nearest'});
   mountCharts();
