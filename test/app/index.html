@@ -513,7 +513,7 @@ function whatsNew(all_) {
 function updInfo() { try { return window.VFAndroid && VFAndroid.updateStatus ? JSON.parse(VFAndroid.updateStatus()) : null; } catch { return null; } }
 function updCard() { const u = updInfo(); if (!u) return window.VFAndroid ? `<div class="card"><b>App updates</b><div class="note">Install the latest ZARly APK once by hand to get update checks here.</div></div>` : '';
   const st = u.state || 'not checked yet', ready = /^ready/.test(st), when = u.at ? new Date(u.at).toLocaleTimeString('en-ZA', {hour:'2-digit', minute:'2-digit'}) : '';
-  return `<div class="card" id="updcard" style="display:grid;gap:8px"><div><b>App updates</b><div class="note">ZARly app v${esc(u.name)}${u.latest > u.code ? ' · a newer version is available' : ''}</div><div class="note" id="updst">Status: ${esc(st)}${when ? ' (' + when + ')' : ''}${!u.canInstall ? ' · installing needs "Allow from this source", ZARly will ask' : ''}</div></div>
+  return `<div class="card" id="updcard" style="display:grid;gap:8px"><div><b>App updates</b><div class="note">ZARly app v${esc(u.name)}${isOwner() ? ` · Version ${WEB_V}${WEB_BUILD ? ' test ' + WEB_BUILD : ''}` : ''}${u.latest > u.code ? ' · a newer version is available' : ''}</div><div class="note" id="updst">Status: ${esc(st)}${when ? ' (' + when + ')' : ''}${!u.canInstall ? ' · installing needs "Allow from this source", ZARly will ask' : ''}</div></div>
     <div class="two"><button type="button" class="btn t" data-act="updcheck">Check now</button>${ready ? `<button type="button" class="btn" data-act="updinstall">Install update</button>` : ''}</div>${isOwner() && VFAndroid.setOwnerTest ? `<label class="tog row" style="padding:0"><span class="grow"><b>Get test versions first</b><div class="note">Owner only. New versions reach this phone before anyone else so you can check them. Friends get them only once they're released.</div></span><input type="checkbox" id="p-otest"${otestOn() ? ' checked' : ''}></label>` : ''}</div>`; }
 const otestOn = () => { try { return isOwner() && localStorage.getItem('vf-otest') !== '0'; } catch { return false; } };
 function otestSync() { try { if (window.VFAndroid?.setOwnerTest) VFAndroid.setOwnerTest(otestOn()); } catch {} }
@@ -527,7 +527,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 41; // set by publish-web.sh
-const WEB_BUILD = 4; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 5; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
