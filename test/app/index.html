@@ -486,7 +486,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
-  [44, ['New Christmas theme: a nativity scene with light and dark versions']],
+  [44, ['New Christmas theme: a nativity scene with light and dark versions', 'Transactions now follows your budget period, so each page matches Stats and your budgets']],
   [42, ['Stats now leaves outliers out everywhere on the page when Exclude outliers is on, including the 12-period chart', 'Lighter effects now keeps the card colours and scrolls smoothly on Drakensberg and Namaqualand', 'Karkloof scrolls smoothly, with clearer glass and a stronger mist-to-green fade down the screen']],
   [41, ['New theme: Karkloof, a misty forest waterfall with fogged-glass cards', 'Smoother scrolling: theme backgrounds are now images', 'Outliers in your spending or income can be left out of averages and insights. ZARly asks before leaving anything out, Stats lets you exclude them from previous and current periods and view them all, and Settings › Insights can switch it all off', 'Settings is now grouped into sections. The bottom bar fits 6 tabs, and More lists every page that isn\'t on it', 'Use without Claude is now the main way to use ZARly. Claude-mode users can move their data across from Settings › Backup › Move to phone mode', 'What\'s new now stays on screen until you tap Nice', 'Owner only: test versions arrive on your phone first (needs ZARly v3.1)']],
   [40, ['Feedback inbox now lives inside the app (owner only), with notifications for new messages (needs ZARly v3.0)', 'The app now checks for updates once an hour. Use Settings › App updates › Check now any time']],
@@ -537,7 +537,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 44; // set by publish-web.sh
-const WEB_BUILD = 1; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 2; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
@@ -1183,20 +1183,24 @@ function renderHome() {
 const hdr = (title, back, extra = '') => `<div class="hdr">${back ? `<button class="ib back" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>` : ''}<h1>${esc(title)}</h1>${extra}</div>`;
 const IC = {search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', select:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12l3 3 5-6"/></svg>', edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>', plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'};
 
+// Transactions pages follow the budget period setting (Settings › start day): key = the month the period starts in (Vern, 1 Dec)
+const txPk = d => +d.slice(8, 10) < (S.cycleDay || 1) ? mk(addUnits(d.slice(0, 7) + '-01', 'month', -1)) : d.slice(0, 7);
+const txPer = m => { const s = m + '-' + String(S.cycleDay || 1).padStart(2, '0'); return {s, e:addDays(addUnits(s, 'month', 1), -1)}; };
+const txPerL = (m, long) => (S.cycleDay || 1) === 1 ? mLabel(m, long) : perL(txPer(m));
 function renderTransactions() {
-  const t0 = today(); if (!txMonth) txMonth = mk(t0);
-  const ms = all().map(t => mk(t.date)).sort(); let first = ms[0] && ms[0] < mk(addUnits(t0, 'month', -11)) ? ms[0] : mk(addUnits(t0, 'month', -11)); const last = mk(addUnits(t0, 'month', 3));
-  if (mk(addUnits(t0, 'month', -36)) > first) first = mk(addUnits(t0, 'month', -36));
+  const t0 = today(); if (!txMonth) txMonth = txPk(t0);
+  const ms = all().map(t => txPk(t.date)).sort(); let first = ms[0] && ms[0] < txPk(addUnits(t0, 'month', -11)) ? ms[0] : txPk(addUnits(t0, 'month', -11)); const last = txPk(addUnits(t0, 'month', 3));
+  if (txPk(addUnits(t0, 'month', -36)) > first) first = txPk(addUnits(t0, 'month', -36));
   const months = []; for (let m = first; m <= last; m = mk(addUnits(m + '-01', 'month', 1))) months.push(m);
-  let list = txQ || txCat ? all() : all().filter(t => mk(t.date) === txMonth);
+  let list = txQ || txCat ? all() : all().filter(t => txPk(t.date) === txMonth);
   if (txQ) { const q = txQ.toLowerCase(); list = list.filter(t => (t.title + ' ' + (t.note || '') + ' ' + cat(t.cat).name + ' ' + acct(t.acct).name).toLowerCase().includes(q) || String(t.amt).includes(q)); }
   if (txCat) list = list.filter(t => t.cat === txCat);
   sortTx(list); const c = list.filter(spendable), e = sumBy(c, 'expense'), i = sumBy(c, 'income');
   return hdr('Transactions', false, `<button class="ib" data-act="search" aria-label="Search">${IC.search}</button><button class="ib" data-act="select" aria-label="Select">${IC.select}</button>`) +
   (txSearch ? `<div class="search"><input id="txq" type="search" placeholder="Search titles, notes, categories, amounts" value="${esc(txQ)}" aria-label="Search"><div class="chips">${S.cats.map(x => `<button class="chip${txCat === x.id ? ' on' : ''}" data-fcat="${esc(x.id)}">${esc(x.emoji)} ${esc(x.name)}</button>`).join('')}</div></div>` : '') +
-  (txQ || txCat ? `<p class="note">Showing matches from all months.</p>` : `<div class="months" id="months">${months.map(m => `<button class="${m === txMonth ? 'on' : ''}" data-month="${m}">${esc(m.slice(0, 4) === t0.slice(0, 4) ? mLabel(m) : mLabel(m) + ' ' + m.slice(0, 4))}</button>`).join('')}</div>`) +
+  (txQ || txCat ? `<p class="note">Showing matches from all months.</p>` : `<div class="months" id="months">${months.map(m => `<button class="${m === txMonth ? 'on' : ''}" data-month="${m}">${esc((S.cycleDay || 1) > 1 ? txPerL(m) : m.slice(0, 4) === t0.slice(0, 4) ? mLabel(m) : mLabel(m) + ' ' + m.slice(0, 4))}</button>`).join('')}</div>`) +
   `<div class="tots"><div><small>Expense</small><b class="num c-exp">${esc(money(e))}</b></div><div><small>Income</small><b class="num c-inc">${esc(money(i))}</b></div><div><small>Net</small><b class="num">${esc(money(i - e))}</b></div></div>` +
-  (list.length ? grouped(list) : `<div class="empty"><b>No transactions</b>${txQ || txCat ? 'Try a different search.' : 'Nothing in ' + esc(mLabel(txMonth, true)) + '.'}</div>`) +
+  (list.length ? grouped(list) : `<div class="empty"><b>No transactions</b>${txQ || txCat ? 'Try a different search.' : 'Nothing in ' + esc(txPerL(txMonth, true)) + '.'}</div>`) +
   (txSel ? `<div class="selbar"><span>${txSel.size} selected</span><button data-act="selcat">Category</button><button data-act="seldel">Delete</button><button data-act="seldone">Done</button></div>` : '');
 }
 function renderBudgets() {
@@ -1643,7 +1647,7 @@ function openAdd(t, preset = {}) {
     A = {id:out.id, type:'transfer', expr:String(out.amt), date:out.date, from:out.acct || defAcct().id, to:inn ? inn.acct : '', note:out.note || '', pair:pr, title:'', cat:'', kind:'default', touched:true};
     drawAdd(); $('#add').hidden = false; document.body.style.overflow = 'hidden'; return; }
   A = t ? {id:t.id, type:t.type, expr:String(t.amt), cat:t.cat, title:t.title || '', date:t.date, acct:t.acct || defAcct().id, kind:t.kind || 'default', repN:t.rep?.n || 1, repU:t.rep?.unit || 'month', goal:t.goal || '', note:t.note || '', orig:t, touched:true}
-    : {type:'expense', expr:'', cat:'', title:'', date:route.p === 'transactions' && txMonth && txMonth !== mk(t0) ? txMonth + '-01' : t0, acct:homeAcct !== 'all' && !homeAcct.startsWith('bank:') ? homeAcct : defAcct().id, kind:'default', repN:1, repU:'month', goal:'', note:'', touched:false, ...preset};
+    : {type:'expense', expr:'', cat:'', title:'', date:route.p === 'transactions' && txMonth && txMonth !== txPk(t0) ? txPer(txMonth).s : t0, acct:homeAcct !== 'all' && !homeAcct.startsWith('bank:') ? homeAcct : defAcct().id, kind:'default', repN:1, repU:'month', goal:'', note:'', touched:false, ...preset};
   A.calc = (() => { try { return !!localStorage.getItem('vf-calc'); } catch { return false; } })();
   drawAdd(); $('#add').hidden = false; document.body.style.overflow = 'hidden'; if (!t && !A.calc) setTimeout(() => $('#a-amt')?.focus(), 60);
 }
