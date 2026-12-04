@@ -91,7 +91,7 @@ nav.bar svg{width:24px;height:24px}
 .pl{display:grid;gap:8px}
 .plr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
 .plr .ci{width:28px;height:28px;font-size:15px}
-.opth{display:flex;align-items:center;gap:2px}.cardopt{width:32px;height:32px;margin:-6px -8px -6px 0;border-radius:50%;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;padding:0;min-height:0;cursor:pointer}.cardopt svg{width:19px;height:19px}.sec .cardopt{color:var(--mute)}
+.opth{display:flex;align-items:center;gap:2px}.cardopt{width:32px;height:32px;margin:-6px -8px -6px 0;border-radius:50%;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;padding:0;min-height:0;cursor:pointer}.cardopt svg{width:19px;height:19px}.sec .cardopt,.ouhd .cardopt{color:var(--mute)}.ouhd .opth{gap:8px}.smedit.sminfo{right:44px}.info p{margin:0 0 8px}.info ul{margin:0 0 8px;padding-left:20px}.info li{margin:3px 0}
 .pcb{font-size:15px;color:var(--mute)}.pcb b{font-size:22px;color:var(--ink);margin-right:2px}
 .pcbar{height:10px;border-radius:5px;background:var(--card2);overflow:hidden;margin-top:10px}.pcbar i{display:block;height:100%;border-radius:5px;background:var(--acc)}.pcbar.over i{background:var(--exp)}
 .hm4{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.hmh{font-size:11px;font-weight:600;color:var(--mute);text-align:center;padding-bottom:2px}
@@ -151,6 +151,16 @@ textarea{resize:vertical}
 .c-mu .tri.up{border-bottom-color:var(--mute)}
 .c-mu .tri.dn{border-top-color:var(--mute)}
 .acg+.acg{margin-top:6px}
+/* Bank/account filtering: the picked row gets a pill in its bank colour, everything outside the filter dims */
+.acl .acr{transition:opacity .15s}
+.acl.flt .acr{opacity:.4}
+.acl.flt .acr.on,.acl.flt .acg.selb .acr{opacity:1}
+.acl.flt .acr.on{--pt:color-mix(in srgb,var(--bk,var(--acct)) 18%,transparent);background:var(--pt);box-shadow:0 0 0 5px var(--pt);border-radius:6px}
+.acl.flt .acr.sub.on .ab{color:var(--ink)}
+.fltbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:7px 7px 7px 14px;border-radius:14px;background:color-mix(in srgb,var(--bk) 20%,var(--card));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px rgb(0 0 0/.14);font-size:15px;color:var(--ink)}
+.fltbar>i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--bk)}
+.fltbar>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fltbar .fltx{flex:none;border:0;border-radius:10px;padding:7px 12px;background:var(--bk);color:#fff;font:inherit;font-size:14px;font-weight:700}
 .acr.sub b,.acr.sub .ab{font-size:16px;font-weight:700}
 .acr.sub .ring{width:18px;height:18px;border-width:2.5px}
 .acr.sub .ab{color:var(--mute)}
@@ -476,7 +486,7 @@ const okColor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#607D8B';
 const EMOJI = ['🍴','🥦','🛍️','🚋','🍿','🧾','🎁','🌸','💼','✈️','🪙','🏠','🚗','⛽','💊','🎓','⚽','🐾','☕','🎮','📱','🎵','📚','🍼','🐷','🏦','💡','🍺','👕','💇','🏋️','🎬','🛒','💳','📦','🧸','🏥','🚌','🍕','💰'];
 const DEF_CATS = [['dining','Dining','🍴','#607D8B',0],['groceries','Groceries','🥦','#4CAF50',0],['shopping','Shopping','🛍️','#E91E63',0],['transit','Transit','🚋','#FFEB3B',0],['entertainment','Entertainment','🍿','#2196F3',0],['bills','Bills & Fees','🧾','#4CAF50',0],['gifts','Gifts','🎁','#F44336',0],['beauty','Beauty','🌸','#9C27B0',0],['work','Work','💼','#795548',0],['travel','Travel','✈️','#FF9800',0],['income','Income','🪙','#9575CD',1]].map(([id,name,emoji,color,inc]) => ({id,name,emoji,color,income:!!inc}));
 const HOME_KEYS = {accounts:'Accounts',budgets:'Budgets',goals:'Goals',summary:'Income vs spending', insights:'Smart insights',networth:'Net worth',upcoming:'Upcoming',loans:'Lent & borrowed',graph:'Spending graph',pie:'Category breakdown',pace:'Spending pace',heatmap:'Spending heat map',transactions:'Transactions'};
-const DEF_HOME = [['accounts',1],['summary',1],['pace',1],['upcoming',1],['insights',1],['pie',1],['budgets',1],['goals',1],['loans',1],['networth',0],['graph',0],['heatmap',0],['transactions',1]];
+const DEF_HOME = [['accounts',1],['summary',1],['pace',0],['upcoming',1],['insights',1],['pie',1],['budgets',1],['goals',1],['loans',1],['networth',0],['graph',0],['heatmap',0],['transactions',1]];
 const KINDS = {default:'Default', upcoming:'Upcoming', subscription:'Subscription', repetitive:'Repetitive', lent:'Lent', borrowed:'Borrowed'};
 const SCHED = new Set(['upcoming','subscription','repetitive']), REPEAT = new Set(['subscription','repetitive']);
 const UNITS = {day:'day', week:'week', month:'month', year:'year'};
@@ -495,7 +505,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
-  [45, ['Fixed an occasional screen flicker', 'The spending heat map now shows your last 4 weeks as a calendar, and the new Spending pace on Home shows your everyday spending this week against your usual week or a target you set.']],
+  [45, ['Fixed an occasional screen flicker', 'The spending heat map now shows your last 4 weeks as a calendar, and the new Spending pace on Home shows your everyday spending this week against your usual week or a target you set.', 'The spending heat map now shows your last 4 weeks as a calendar. New: Spending pace shows your everyday spending this week against your usual week or a target you set. Add it to Home in Settings › Layout › Home page. Tap (i) on a card to see what it counts, and tap a bank or account on Home to filter it. Tap Show me to see what\'s new.']],
   [44, ['Transactions now follows your budget period, so each page matches Stats and your budgets']],
   [42, ['Stats now leaves outliers out everywhere on the page when Exclude outliers is on, including the 12-period chart', 'Lighter effects now keeps the card colours and scrolls smoothly on Drakensberg and Namaqualand', 'Karkloof scrolls smoothly, with clearer glass and a stronger mist-to-green fade down the screen']],
   [41, ['New theme: Karkloof, a misty forest waterfall with fogged-glass cards', 'Smoother scrolling: theme backgrounds are now images', 'Outliers in your spending or income can be left out of averages and insights. ZARly asks before leaving anything out, Stats lets you exclude them from previous and current periods and view them all, and Settings › Insights can switch it all off', 'Settings is now grouped into sections. The bottom bar fits 6 tabs, and More lists every page that isn\'t on it', 'Use without Claude is now the main way to use ZARly. Claude-mode users can move their data across from Settings › Backup › Move to phone mode', 'What\'s new now stays on screen until you tap Nice', 'Owner only: test versions arrive on your phone first (needs ZARly v3.1)']],
@@ -521,7 +531,7 @@ function whatsNew(all_) {
   const items = NEWS.filter(([v]) => all_ ? true : v > seen && v <= WEB_V || v === WEB_V && v === seen && (newsKeySeen() || newsKey()) !== newsKey()).slice(0, all_ ? 12 : 6);
   if (all_) markNews(); // after an update, newsLock() marks it seen when Nice is tapped
   if (!items.length) return;
-  openSheet(`<h2>What's new</h2>${items.map(([v, l], i) => `<div style="margin:10px 0 0">${i ? '<div style="border-top:1px solid var(--line);margin:12px 0 2px"></div>' : ''}<ul style="margin:4px 0 0;padding-left:20px">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}<button type="button" class="btn w" data-cancel style="margin-top:14px">Nice</button>`, () => true);
+  openSheet(`<h2>What's new</h2>${items.map(([v, l], i) => `<div style="margin:10px 0 0">${i ? '<div style="border-top:1px solid var(--line);margin:12px 0 2px"></div>' : ''}<ul style="margin:4px 0 0;padding-left:20px">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${!i && tourNew().length ? `<button type="button" class="btn t w" data-newtour style="margin-top:10px">Show me</button>` : ''}</div>`).join('')}<button type="button" class="btn w" data-cancel style="margin-top:14px">Nice</button>`, () => true, e => { if (e.target.closest('[data-newtour]')) startNewTour(); });
 }
 function updInfo() { try { return window.VFAndroid && VFAndroid.updateStatus ? JSON.parse(VFAndroid.updateStatus()) : null; } catch { return null; } }
 function updCard() { const u = updInfo(); if (!u) return window.VFAndroid ? `<div class="card"><b>App updates</b><div class="note">Install the latest ZARly APK once by hand to get update checks here.</div></div>` : '';
@@ -547,7 +557,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 45; // set by publish-web.sh
-const WEB_BUILD = 3; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 4; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
@@ -596,7 +606,7 @@ const LS = 'verns-financials-v1';
 function loadLocal() { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j) { S = norm(j.S); TX = new Map((j.tx || []).filter(valid).map(t => [t.id, t])); } } catch {} }
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({S, tx:all()})); } catch { toast('This browser could not save your data.'); } }
 function valid(t) { return t && typeof t.id === 'string' && typeof t.amt === 'number' && isFinite(t.amt) && validDate(t.date); }
-function norm(s) { const d = defaults(); s = s ? JSON.parse(JSON.stringify(s)) : {}; const o = {...d, ...s}; for (const k of ['cats','accounts','budgets','goals','home']) if (!Array.isArray(o[k])) o[k] = d[k]; if (!o.cats.length) o.cats = d.cats; if (!o.accounts.length) o.accounts = d.accounts; if (!o.home.some(h => h.k === 'pace')) { const i = o.home.findIndex(h => h.k === 'summary'); o.home.splice(i < 0 ? 0 : i + 1, 0, {k:'pace', on:true}); } for (const [k] of DEF_HOME) if (!o.home.some(h => h.k === k)) o.home.push({k, on:false}); o.home = o.home.filter(h => HOME_KEYS[h.k]); if (!(o.v >= 2)) { const on = Object.fromEntries(o.home.map(h => [h.k, h.on])); o.home = DEF_HOME.map(([k, d]) => ({k, on:k === 'graph' ? false : k === 'upcoming' ? true : (on[k] ?? !!d)})); o.v = 2; }
+function norm(s) { const d = defaults(); s = s ? JSON.parse(JSON.stringify(s)) : {}; const o = {...d, ...s}; for (const k of ['cats','accounts','budgets','goals','home']) if (!Array.isArray(o[k])) o[k] = d[k]; if (!o.cats.length) o.cats = d.cats; if (!o.accounts.length) o.accounts = d.accounts; if (!o.home.some(h => h.k === 'pace')) { const i = o.home.findIndex(h => h.k === 'summary'); o.home.splice(i < 0 ? 0 : i + 1, 0, {k:'pace', on:false}); } for (const [k] of DEF_HOME) if (!o.home.some(h => h.k === k)) o.home.push({k, on:false}); o.home = o.home.filter(h => HOME_KEYS[h.k]); if (!(o.v >= 2)) { const on = Object.fromEntries(o.home.map(h => [h.k, h.on])); o.home = DEF_HOME.map(([k, d]) => ({k, on:k === 'graph' ? false : k === 'upcoming' ? true : (on[k] ?? !!d)})); o.v = 2; }
   if (!(o.v >= 3)) { o.home = o.home.filter(h => h.k !== 'insights'); const at = o.home.findIndex(h => h.k === 'upcoming'); o.home.splice(at >= 0 ? at + 1 : o.home.length, 0, {k:'insights', on:true}); o.v = 3; } if (!Array.isArray(o.nav)) o.nav = d.nav; o.nav = o.nav.map(n => n && n.k === 'simple' ? {...n, k:'dashboard'} : n).filter(n => n && NAV_NAMES[n.k]); if (!(o.v >= 4) && o.nav.filter(n => n.on).map(n => n.k).join() === 'home,transactions,budgets,stats,more') o.nav = d.nav; else if (!(o.v >= 4)) { const dI = o.nav.findIndex(n => n.k === 'dashboard'), dn = dI >= 0 ? o.nav.splice(dI, 1)[0] : {k:'dashboard'}; dn.on = true; o.nav.unshift(dn); if (o.nav.filter(n => n.on).length > 5) { const drop = o.nav.find(n => n.on && n.k === 'stats') || [...o.nav].reverse().find(n => n.on && !['dashboard','home','more'].includes(n.k)); if (drop) drop.on = false; } o.v = 4; } for (const k of DEF_NAV) if (!o.nav.some(n => n.k === k)) o.nav.push({k, on:false}); if (!o.nav.some(n => n.on)) o.nav.find(n => n.k === 'home').on = true; if (o.nav.filter(n => n.on).length > 5) { let c = 0; o.nav.forEach(n => { if (n.on && ++c > 5) n.on = false; }); } if (typeof o.aiBubble !== 'boolean') o.aiBubble = true; if (!o.simpleSched || typeof o.simpleSched !== 'object') o.simpleSched = o.simple ? {mode:'always', days:[0, 6], allDay:true, from:'18:00', to:'07:00'} : o.simpleWeekends ? {mode:'schedule', days:[0, 6], allDay:true, from:'18:00', to:'07:00'} : {...d.simpleSched}; o.simpleSched = {...d.simpleSched, ...o.simpleSched}; if (typeof o.simpleSwitch !== 'boolean') o.simpleSwitch = true;
   if (!o.banks || typeof o.banks !== 'object' || Array.isArray(o.banks)) o.banks = {}; o.cycleDay = Math.min(28, Math.max(1, parseInt(o.cycleDay) || 1)); return o; }
 let chain = Promise.resolve(); const pend = {}; const mRev = {}; let sRev = 0; const stamp = () => Math.max(Date.now(), sRev + 1, ...Object.values(mRev).map(v => v + 1)); const dirty = new Set(); let sDirty = false, sPend = 0, flushQ = false;
@@ -1093,8 +1103,8 @@ function paceCard(inA, t0) {
   const p = paceWeek(inA, t0), r = n => esc(money(Math.round(n))), over = p.line && p.spent > p.line;
   const days = p.left === 0 ? 'last day' : `${p.left} day${p.left === 1 ? '' : 's'} left`;
   setTimeout(() => paceNotify(p), 0);
-  if (!p.line) return `<div class="card"><div class="sec" style="margin-top:0">Spending pace<span class="opth"><span class="note">This week</span>${optBtn('paceopt', 'Spending pace options')}</span></div><div class="pcb"><b>${r(p.spent)}</b> so far</div><p class="note" style="margin:6px 0 0">${days}. Your usual week shows here after 2 full weeks, or set a weekly target in Settings › Insights.</p></div>`;
-  return `<div class="card"><div class="sec" style="margin-top:0">Spending pace<span class="opth"><span class="note">This week</span>${optBtn('paceopt', 'Spending pace options')}</span></div>
+  if (!p.line) return `<div class="card"><div class="sec" style="margin-top:0">Spending pace<span class="opth"><span class="note">This week</span>${infoBtn('pace', 'About Spending pace')}${optBtn('paceopt', 'Spending pace options')}</span></div><div class="pcb"><b>${r(p.spent)}</b> so far</div><p class="note" style="margin:6px 0 0">${days}. Your usual week shows here after 2 full weeks, or set a weekly target in Settings › Insights.</p></div>`;
+  return `<div class="card"><div class="sec" style="margin-top:0">Spending pace<span class="opth"><span class="note">This week</span>${infoBtn('pace', 'About Spending pace')}${optBtn('paceopt', 'Spending pace options')}</span></div>
     <div class="pcb"><b>${r(p.spent)}</b> of ${p.o.target > 0 ? `your ${r(p.line)} target` : `your usual ${r(p.line)}`}</div>
     <div class="pcbar${over ? ' over' : ''}"><i style="width:${Math.min(100, p.spent / p.line * 100).toFixed(1)}%"></i></div>
     <p class="note" style="margin:6px 0 0">${over ? `<span class="c-exp">${r(p.spent - p.line)} over</span>` : `${r(p.line - p.spent)} to go`} · ${days}${p.o.target > 0 && p.usual ? ` · usual week ${r(p.usual)}` : ''}</p></div>`;
@@ -1115,7 +1125,7 @@ function heatCard(inA, t0) {
   let g = ''; for (let c = 0; c < 7; c++) g += `<span class="hmh">${esc(wdS(addDays(m0, c)))}</span>`;
   for (let i = 0; i < 28; i++) { const d = addDays(m0, i), v = amt(d);
     g += `<button type="button" class="hmc${v ? ' on' : ''}${f(v) > .62 ? ' dk' : ''}${d === t0 ? ' today' : ''}" data-hd="${d}" ${shade(v)} aria-label="${esc(shortD(d))}: ${esc(money(Math.round(v)))}">${+d.slice(8)}${d.slice(8) === '01' || i === 0 ? ' ' + esc(parse(d).toLocaleDateString('en-ZA', {month:'short'})) : ''}</button>`; }
-  return `<div class="card hmw"><div class="sec" style="margin-top:0">Spending heat map<span class="note">Last 4 weeks</span></div>
+  return `<div class="card hmw"><div class="sec" style="margin-top:0">Spending heat map<span class="opth"><span class="note">Last 4 weeks</span>${infoBtn('heatmap', 'About the heat map')}</span></div>
     <div class="hm4">${g}</div></div>`;
 }
 function homeSection(k) {
@@ -1123,9 +1133,9 @@ function homeSection(k) {
   const cyTx = all().filter(t => t.date >= cy.s && t.date <= cy.e && t.date <= t0 && spendable(t) && inA(t));
   if (k === 'accounts') { const amt = (v, cls) => `<span class="ab ${cls || (v < 0 ? 'c-exp' : 'c-inc')}"><i class="tri ${v < 0 ? 'dn' : 'up'}"></i>${esc(money(Math.abs(v)))}</span>`;
     const row = a => `<button class="acr sub${isSpendAcct(a) ? '' : ' pk'}${homeAcct === a.id ? ' on' : ''}" data-acct="${esc(a.id)}"><b>${esc(a.name)}</b><span class="ln"></span>${amt(balance(a.id), 'c-mu')}</button>`;
-    return `<div class="card acl">${acctGroups().map(g => { if (!g.bank) { const x = g.items[0]; return `<div class="acg"><button class="acr bankh${homeAcct === x.id ? ' on' : ''}" data-acct="${esc(x.id)}"><b>${esc(x.name)}</b><span class="ln"></span>${amt(balance(x.id))}</button></div>`; }
+    return `<div class="card acl${homeAcct !== 'all' ? ' flt' : ''}">${acctGroups().map(g => { if (!g.bank) { const x = g.items[0]; return `<div class="acg"><button class="acr bankh${homeAcct === x.id ? ' on' : ''}" data-acct="${esc(x.id)}"><b>${esc(x.name)}</b><span class="ln"></span>${amt(balance(x.id))}</button></div>`; }
       const tot = g.items.reduce((s, a) => s + balance(a.id), 0), key = 'bank:' + g.bank;
-      return `<div class="acg" style="--bk:${bankColor(g.bank)}"><button class="acr bankh${homeAcct === key ? ' on' : ''}" data-acct="${esc(key)}"><i class="bki"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5v7h2.5v-7zm6.25 0v7h2.5v-7zm6.25 0v7h2.5v-7zM2.5 19v2.5h19V19z"/></svg></i><b>${esc(g.bank)}</b><span class="ln"></span>${amt(tot)}</button><div class="kids">${[...g.items.filter(isSpendAcct), ...g.items.filter(a => !isSpendAcct(a))].map(row).join('')}</div></div>`; }).join('')}</div>`; }
+      return `<div class="acg${homeAcct === key ? ' selb' : ''}" style="--bk:${bankColor(g.bank)}"><button class="acr bankh${homeAcct === key ? ' on' : ''}" data-acct="${esc(key)}"><i class="bki"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5v7h2.5v-7zm6.25 0v7h2.5v-7zm6.25 0v7h2.5v-7zM2.5 19v2.5h19V19z"/></svg></i><b>${esc(g.bank)}</b><span class="ln"></span>${amt(tot)}</button><div class="kids">${[...g.items.filter(isSpendAcct), ...g.items.filter(a => !isSpendAcct(a))].map(row).join('')}</div></div>`; }).join('')}</div>`; }
   if (k === 'budgets') { const bs = S.budgets.filter(b => !b.archived); return bs.length ? `<div class="hscroll">${bs.map(b => budgetCard(b)).join('')}<button class="addcard" data-new="budget" style="width:120px">+ Budget</button></div>` : `<button class="addcard" data-new="budget">+ Add a budget</button>`; }
   if (k === 'goals') return S.goals.length ? `<div class="hscroll">${S.goals.map(goalCard).join('')}</div>` : '';
   if (k === 'summary' || k === 'upcoming') {
@@ -1216,7 +1226,7 @@ function renderSimple() {
   const m = n => esc(money(Math.round(n)));
   const brk = [['In your spending accounts', left, ''], billTot ? ['Upcoming payments', billTot, '−'] : null, budLeft ? ['Left in your budgets', budLeft, '−'] : null, fuel ? ['Fuel (projected)', fuel, '−'] : null, owed ? ['Owed back to people', owed, '−'] : null].filter(Boolean);
   return `<div class="smw">
-  <div class="card smg"><button class="smedit" data-act="freeinc" aria-label="Choose what counts in Free to spend" title="Choose what counts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  <div class="card smg"><button type="button" class="smedit sminfo" data-info="free" aria-label="About Free to spend" title="About Free to spend">${INFO_ICON}</button><button class="smedit" data-act="freeinc" aria-label="Choose what counts in Free to spend" title="Choose what counts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <div class="gw" style="--gf:${frac.toFixed(3)}"><svg viewBox="0 6 200 104" role="img" aria-label="${Math.round(frac * 100)}% of your spending money is free to spend"><path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="var(--card2)" stroke-width="16" stroke-linecap="round" pathLength="100"/>${frac > 0 ? `<path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="${gc}" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/>` : ''}</svg>
     <div class="gv"><small>Free to spend</small><b class="num ${free < 0 ? 'c-exp' : ''}">${m(free)}</b></div></div>
     <p>${free > 0 ? `About <b>${m(perDay)}</b> a day ${esc(untilL)}.` : free < 0 ? 'What’s planned is more than what’s in your spending accounts.' : 'Everything in your spending accounts is spoken for.'}</p>
@@ -1230,7 +1240,10 @@ function renderSimple() {
 function renderHome() {
   const on = S.home.filter(x => x.on).map(x => x.k), left = on.filter(k => k !== 'transactions');
   const mig = IS_PHONE && mode !== 'db' && !S.migDone && !all().length ? `<div class="card" style="display:grid;gap:10px;margin-bottom:12px"><div><b>Coming from Claude mode?</b><div class="note">Restore the backup you saved there to bring your data across.</div></div><div class="two"><button type="button" class="btn" data-act="migrestore">Restore</button><button type="button" class="btn t" data-act="migno">Not now</button></div></div>` : '';
-  return mig + `<div class="greet" hidden><button class="ib" data-go="edithome" aria-label="Edit home" title="Edit home" style="background:var(--card)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="ib" data-go="assistant" aria-label="Ask the assistant" title="Assistant" style="background:var(--card);color:var(--acct)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg></button></div>
+  // While Home is filtered to a bank or account, a bar stays at the top saying so, with Show all
+  const fa = homeAcct === 'all' ? null : homeAcct.startsWith('bank:') ? {n:homeAcct.slice(5), c:bankColor(homeAcct.slice(5))} : (a => a && {n:a.name, c:a.bank ? bankColor(a.bank) : 'var(--acct)'})(S.accounts.find(x => x.id === homeAcct));
+  const flt = fa ? `<div class="fltbar" style="--bk:${fa.c}"><i></i><span>Showing <b>${esc(fa.n)}</b> only</span><button class="fltx" data-acct="${esc(homeAcct)}">Show all ✕</button></div>` : '';
+  return mig + flt + `<div class="greet" hidden><button class="ib" data-go="edithome" aria-label="Edit home" title="Edit home" style="background:var(--card)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="ib" data-go="assistant" aria-label="Ask the assistant" title="Assistant" style="background:var(--card);color:var(--acct)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg></button></div>
   <div class="homegrid"><div class="col">${left.map(homeSection).join('')}</div><div class="col colR">${on.includes('transactions') ? homeSection('transactions') : ''}</div></div><div style="display:flex;gap:8px;justify-content:center;margin-top:20px"><button class="chip" data-go="edithome">Edit home</button></div>${status ? `<p class="note">${esc(status)}</p>` : ''}`;
 }
 
@@ -1365,7 +1378,7 @@ const ouAll = o => [...o.tx.values()].filter(x => x.auto || x.t.avg === 'out').l
 function ouBar(o) { const q = o.pend.size; if (!ouOn()) return ''; const all = ouAll(o);
   const tg = (id, lbl, on) => `<label class="tog row ousub ouper"><span class="grow"><b>${lbl}</b></span><input type="checkbox" id="${id}"${on ? ' checked' : ''}></label>`;
   return (q ? `<div class="card oubar"><span class="grow"><b>${q === 1 ? '1 possible outlier' : q + ' possible outliers'}</b><small>Leave ${q === 1 ? 'it' : 'them'} out of averages so ${q === 1 ? 'it doesn\'t' : 'they don\'t'} skew your insights?</small></span><button type="button" class="btn" data-act="outl">Review</button></div>` : '')
-    + (all || o.n || ouPrevOff() || S.outlCur ? `<div class="card ouview"><div class="ouhd">Exclude outliers<button type="button" class="ounote" data-act="outl">View all${all ? ` (${all})` : ''} ›</button></div>${tg('ou-prev', 'Previous periods', !ouPrevOff())}${tg('ou-cur', 'Current period', !!S.outlCur)}</div>` : ''); }
+    + (all || o.n || ouPrevOff() || S.outlCur ? `<div class="card ouview"><div class="ouhd">Exclude outliers<span class="opth">${infoBtn('outliers', 'About outliers')}<button type="button" class="ounote" data-act="outl">View all${all ? ` (${all})` : ''} ›</button></span></div>${tg('ou-prev', 'Previous periods', !ouPrevOff())}${tg('ou-cur', 'Current period', !!S.outlCur)}</div>` : ''); }
 let ouShown = null;
 function outlForm() {
   ouShown = new Set();
@@ -1503,6 +1516,25 @@ function renderMore() {
 }
 // Settings opens as a list of groups (route.a = group key); each group is its own page. Groups that don't apply here are left out.
 const OPT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>';
+// Info buttons on the more complicated cards: a short plain explanation of what the card shows and what counts
+const INFO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
+const infoBtn = (key, label) => `<button type="button" class="cardopt" data-info="${key}" aria-label="${esc(label)}" title="${esc(label)}">${INFO_ICON}</button>`;
+const INFO = {
+  pace:['Spending pace', `<p>Your everyday spending this week (Monday to Sunday), compared with your <b>usual week</b>: the average of your last 8 full weeks, with outliers left out. Set a weekly target in the card's options to compare with that instead.</p>
+    <p><b>What counts:</b> every expense, in every category, except:</p><ul>
+    <li>Repeating payments with no end date, like subscriptions, rent or insurance (you can include them in the card's options). Payments with an end date, like Payflex, do count.</li>
+    <li>Money you lent or borrowed, and loan repayments.</li>
+    <li>Categories set to <b>Leave out of spending totals</b>: tap a category in Categories to change it.</li>
+    <li>Upcoming payments, until they're marked paid.</li>
+    <li>Other accounts, when Home is filtered to one bank or account: tap it in the Accounts card on Home to filter, tap again to show all.</li></ul>
+    <p>The bar turns red once you go over.</p>`],
+  heatmap:['Spending heat map', `<p>Your last 4 weeks, one square per day, ending with today (outlined).</p><p><b>White</b> means nothing was spent that day. The darker a square, the more you spent, up to your biggest day in these 4 weeks.</p><p>Tap a day to see what you spent and on what.</p><p>Counts the same spending as your other totals, bills included.</p>`],
+  free:['Free to spend', `<p>What you can still spend until payday. It starts with what's in your spending accounts and takes off what's still to come this money month: upcoming payments, what's left in your budgets, projected fuel and money you owe back.</p><p>Savings pockets are never counted. Choose what counts with the sliders button.</p>`],
+  outliers:['Exclude outliers', `<p>Outliers are unusually big or small amounts, or whole months, that would skew your averages, like a car repair or a bonus.</p>
+    <p><b>Previous periods:</b> leaves them out of the averages your spending is compared with.<br><b>Current period:</b> also leaves this period's outliers out of the comparison.</p>
+    <p>Balances and totals always count everything. Tap <b>View all</b> to see and change what's left out.</p>`]
+};
+function infoSheet(k) { const x = INFO[k]; if (x) openSheet(`<h2>${esc(x[0])}</h2><div class="info">${x[1]}</div><button type="button" class="btn w" data-cancel style="margin-top:12px">Got it</button>`, null); }
 const optBtn = (act, label) => `<button type="button" class="cardopt" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}">${OPT_ICON}</button>`;
 // Spending pace options from the card: the same settings as Settings › Insights (and the alert from Settings › Notifications)
 function paceForm() { const o = paceOpt();
@@ -1575,7 +1607,11 @@ function renderImport() {
 
 /* ---------- render ---------- */
 let rq = false, chartRO = null, pageHtml = null, pageFirst = null;
-function render() { if (!rq) { rq = true; requestAnimationFrame(doRender); } }
+function render() {
+  // Spending pace is off for friends; the owner gets it switched on once (S.paceOwn), and can still turn it off in Edit home page
+  if (isOwner() && !S.paceOwn) setTimeout(() => { if (S.paceOwn) return; const h = S.home.find(x => x.k === 'pace'); if (h) h.on = true; S.paceOwn = true; touchS(); }, 0);
+  if (!rq) { rq = true; requestAnimationFrame(doRender); }
+}
 function doRender() {
   rq = false; const p = route.p, top = TOPS.includes(p) ? p : p === 'goal' ? 'more' : p === 'budget' ? 'budgets' : 'more';
   // Simple mode gets its own calm bottom bar: Home, Transactions, Budgets and the assistant
@@ -1834,7 +1870,7 @@ function newsLock() {
   const nb = $('#sheet').hidden ? null : $('#sheetf [data-cancel]');
   if (!nb) { seen(); return; }
   nb.removeAttribute('data-cancel'); onSheet = () => false; sheetLock = true;
-  onSheetClick = e => { if (!nb.contains(e.target)) return; seen(); sheetLock = false; closeSheet(); if (sheetQ) { const q = sheetQ; sheetQ = null; openSheet(...q); } };
+  onSheetClick = e => { if (e.target.closest('[data-newtour]')) { seen(); sheetLock = false; startNewTour(); return; } if (!nb.contains(e.target)) return; seen(); sheetLock = false; closeSheet(); if (sheetQ) { const q = sheetQ; sheetQ = null; openSheet(...q); } };
 }
 function openSheet(html, submit, click) { if (sheetLock) { sheetQ = [html, submit, click]; return; } $('#sheetf').innerHTML = html; onSheet = submit; onSheetClick = click || null; $('#sheet').hidden = false; setTimeout(() => $('#sheetf input:not([type=radio]):not([type=checkbox])')?.focus(), 30); }
 function closeSheet() { if (sheetLock) return; $('#sheet').hidden = true; onSheet = null; }
@@ -1907,6 +1943,7 @@ $('#page').addEventListener('click', async e => {
   if (d.pay) { const t = TX.get(d.pay); if (t) { const made = payTx(t); toast('Marked as paid', () => unpayTx(TX.get(t.id) || t, made)); } return; }
   if (d.skip) { const t = TX.get(d.skip); if (t) { const made = skipTx(t); toast('Skipped', () => { made.forEach(id => { const x = TX.get(id); if (x && x.paid === false) delTx(id); }); putTx(t); }); } return; }
   if (d.tx) { const t = TX.get(d.tx); if (!t) return; if (txSel) { txSel.has(t.id) ? txSel.delete(t.id) : txSel.add(t.id); render(); } else openAdd(t); return; }
+  if (d.info) { infoSheet(d.info); return; }
   if (d.hd) { const tx = all().filter(t => t.date === d.hd && t.type === 'expense' && spendable(t) && inHomeAcct(t)); toast(parse(d.hd).toLocaleDateString('en-ZA', {weekday:'short', day:'numeric', month:'short'}) + ': ' + (tx.length ? money(Math.round(sumAmt(tx))) + ' · ' + tx.sort((a, b) => b.amt - a.amt).slice(0, 2).map(t => t.title || cat(t.cat).name).join(', ') + (tx.length > 2 ? ' +' + (tx.length - 2) : '') : 'nothing spent')); return; }
   if (d.go) return go(d.go, d.a || null);
   if ('back' in d) return back();
@@ -2424,42 +2461,54 @@ function demoData() {
 function demoOn() { if (DEMO) return; DEMO = {S, TX, ov:simpleOv, route}; const dd = demoData(); S = dd.S; TX = new Map(dd.tx.map(t => [t.id, t])); simpleOv = null; fmtr = null; }
 function demoOff() { if (!DEMO) return; const was = DEMO; DEMO = null; S = was.S; TX = was.TX; simpleOv = was.ov; fmtr = null; applyTheme(); if (was.snap) onSnap(was.snap); }
 const TOUR = [
-  {t:'Welcome to ZARly', b:"Here's a quick tour. It uses made-up example money, so none of these numbers are yours. Your own data comes back when it ends, and you can replay it from Settings › About › App tour."},
-  {go:'home', t:'Your accounts', b:'Your banks with their accounts and balances. Tap one to see the home page for just that account. Set them up in More › Accounts.', sel:'.acl'},
-  {go:'home', t:'This month at a glance', b:'Money in vs money out for your money month, next to the payments coming up. Tap either one for the detail.', sel:'.duo:has(.s2)'},
-  {go:'home', t:'Smart insights', b:'Highlights about your spending compared with last month. Tap through for the full Stats.', sel:'.ins'},
-  {go:'home', t:'Add a transaction', b:'Tap + to log spending or income; tap the calculator if you need to do a sum. Choose Transfer to move money between your own accounts.', sel:'#fab'},
-  {go:'home', when:() => aiReady && S.aiBubble, t:'Your assistant', b:'Tap ✨ to ask the assistant. Say "spent R85 on coffee", attach a receipt or statement, set up a budget, or ask how your month is going.', sel:'#aifab'},
-  {go:'dashboard', t:'Dashboard', b:'Your month on one screen. Tap the gauge in the bottom bar any time.', sel:'#nav a[data-p=dashboard]'},
-  {go:'dashboard', t:'Free to spend', b:"What's in your spending accounts, minus upcoming payments and what's left in your budgets. The gauge shows how much is still free, and the daily amount keeps you on track until payday. Tap the sliders to choose what counts.", sel:'.smg'},
-  {go:'dashboard', t:'Available vs set aside', b:"Money in savings pockets isn't counted as available. Mark an account as a pocket in More › Accounts.", sel:'.sma'},
-  {go:'transactions', t:'Transactions', b:'Every transaction by month. Search, filter by category, or select several to change or delete them together.', sel:'#months'},
-  {go:'budgets', t:'Budgets', b:'Budgets for a month, a week or a trip. Inside a budget you can give categories their own limits, like Groceries R3 200 and Dining R1 000.', sel:'.bud2'},
-  {go:'stats', t:'Stats', b:'Spending habits, comparisons with last month and last year, and averages over time.', sel:'.months'},
-  {go:'more', t:'Everything else', b:'Every page that isn\'t on your bottom bar, plus Settings, lives here.', sel:'.tiles'},
-  {go:'more', when:() => canSync(), t:'Tell Vern what you think', b:'Send ideas or report a problem. It goes straight to Vern.', sel:'[data-act="feedback"]'},
-  {go:'prefs', a:'notify', when:() => canNotify(), t:'Reminders and insights', b:'Optional notifications: a nudge to log spending, a weekly insight message and payment reminders, each on your own schedule.', sel:'label.tog:has([data-nf="insight.on"])'},
-  {go:'prefs', a:'data', when:() => canSync() && !syOn(), t:'Sync across devices', b:'Optional: sign in with any email to back up your data and use it on more than one phone.', sel:'#syEmail'},
-  {go:'prefs', a:'data', t:'Backups', b:'Save everything to one file, and restore it in either version of the app.', sel:'[data-act="backup"]'},
-  {go:'prefs', a:'money', t:'Make it yours', b:'Set the day your money month starts (payday) here. Theme and colours are in Settings › Appearance, and Import from Cashew is in Settings › Backup.', sel:'#p-cycle'},
-  {go:'home', t:"You're all set", b:'Your own data is back. Replay this tour any time from Settings › About › App tour.'}
+  {id:'welcome', t:'Welcome to ZARly', b:"Here's a quick tour. It uses made-up example money, so none of these numbers are yours. Your own data comes back when it ends, and you can replay it from Settings › About › App tour."},
+  {id:'accounts', go:'home', t:'Your accounts', b:'Your banks with their accounts and balances. Set them up in More › Accounts.', sel:'.acl'},
+  {id:'acctfilter', go:'home', t:'Bank/account filtering', b:'Tap a bank or an account to filter Home to just that money: the month summary, insights, Spending pace and the heat map all follow it. A bar at the top shows what you\'re filtering; tap Show all, or the bank or account again, to see everything.', sel:'.acl'},
+  {id:'month', go:'home', t:'This month at a glance', b:'Money in vs money out for your money month, next to the payments coming up. Tap either one for the detail.', sel:'.duo:has(.s2)'},
+  {id:'insights', go:'home', t:'Smart insights', b:'Highlights about your spending compared with last month. Tap through for the full Stats.', sel:'.ins'},
+  {id:'pace', go:'home', home:'pace', t:'Spending pace', b:'Your everyday spending this week against your usual week, or a weekly target you set. Bills that repeat with no end date are left out unless you change that. Add it to Home in Settings › Layout › Home page.', sel:'.card:has([data-info="pace"])'},
+  {id:'info', go:'home', home:'pace', t:'What a card counts', b:'Tap (i) on a card for a plain explanation of what it counts and where to change it. The sliders open that card\'s options.', sel:'.card [data-info="pace"]'},
+  {id:'heatmap', go:'home', home:'heatmap', t:'Spending heat map', b:'Your last 4 weeks as a calendar: white means nothing spent, darker means more. Tap a day to see what you spent. Add it to Home in Settings › Layout › Home page.', sel:'.hmw'},
+  {id:'add', go:'home', t:'Add a transaction', b:'Tap + to log spending or income; tap the calculator if you need to do a sum. Choose Transfer to move money between your own accounts.', sel:'#fab'},
+  {id:'ai', go:'home', when:() => aiReady && S.aiBubble, t:'Your assistant', b:'Tap ✨ to ask the assistant. Say "spent R85 on coffee", attach a receipt or statement, set up a budget, or ask how your month is going.', sel:'#aifab'},
+  {id:'dash', go:'dashboard', t:'Dashboard', b:'Your month on one screen. Tap the gauge in the bottom bar any time.', sel:'#nav a[data-p=dashboard]'},
+  {id:'free', go:'dashboard', t:'Free to spend', b:"What's in your spending accounts, minus upcoming payments and what's left in your budgets. The gauge shows how much is still free, and the daily amount keeps you on track until payday. Tap the sliders to choose what counts.", sel:'.smg'},
+  {id:'avail', go:'dashboard', t:'Available vs set aside', b:"Money in savings pockets isn't counted as available. Mark an account as a pocket in More › Accounts.", sel:'.sma'},
+  {id:'tx', go:'transactions', t:'Transactions', b:'Every transaction by month. Search, filter by category, or select several to change or delete them together.', sel:'#months'},
+  {id:'budgets', go:'budgets', t:'Budgets', b:'Budgets for a month, a week or a trip. Inside a budget you can give categories their own limits, like Groceries R3 200 and Dining R1 000.', sel:'.bud2'},
+  {id:'stats', go:'stats', t:'Stats', b:'Spending habits, comparisons with last month and last year, and averages over time.', sel:'.months'},
+  {id:'more', go:'more', t:'Everything else', b:'Every page that isn\'t on your bottom bar, plus Settings, lives here.', sel:'.tiles'},
+  {id:'feedback', go:'more', when:() => canSync(), t:'Tell Vern what you think', b:'Send ideas or report a problem. It goes straight to Vern.', sel:'[data-act="feedback"]'},
+  {id:'notify', go:'prefs', a:'notify', when:() => canNotify(), t:'Reminders and insights', b:'Optional notifications: a nudge to log spending, a weekly insight message and payment reminders, each on your own schedule.', sel:'label.tog:has([data-nf="insight.on"])'},
+  {id:'sync', go:'prefs', a:'data', when:() => canSync() && !syOn(), t:'Sync across devices', b:'Optional: sign in with any email to back up your data and use it on more than one phone.', sel:'#syEmail'},
+  {id:'backup', go:'prefs', a:'data', t:'Backups', b:'Save everything to one file, and restore it in either version of the app.', sel:'[data-act="backup"]'},
+  {id:'prefs', go:'prefs', a:'money', t:'Make it yours', b:'Set the day your money month starts (payday) here. Theme and colours are in Settings › Appearance, and Import from Cashew is in Settings › Backup.', sel:'#p-cycle'},
+  {id:'done', go:'home', t:"You're all set", b:'Your own data is back. Replay this tour any time from Settings › About › App tour.'}
 ];
 let tourI = -1, tourShown = false, tourDir = 1;
 const visibleEl = sel => { const el = sel && $(sel); if (!el) return null; const r = el.getBoundingClientRect(); return r.width && r.height && getComputedStyle(el).visibility !== 'hidden' ? el : null; };
 function tourView(st) { const want = st.go || route.p;
+  if (st.home && DEMO) { const h = S.home.find(x => x.k === st.home); if (h && !h.on) { h.on = true; if (route.p === want) render(); } }
   if (route.p !== want || st.go) { route = {p:want, a:st.a || null, off:0}; render(); window.scrollTo(0, 0); } }
-function startTour() { tourI = 0; tourDir = 1; demoOn(); route = {p:'home', a:null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 120); }
-function endTour() { $('#tour').hidden = true; tourI = -1; demoOff(); route = {p:'home', a:null, off:0}; if (location.hash.slice(1) !== 'home') history.replaceState(null, '', '#home'); render(); if (!S.toured) { S.toured = true; touchS(); } }
+function startTour() { tourSet = null; tourI = 0; tourDir = 1; demoOn(); route = {p:'home', a:null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 120); }
+function endTour() { $('#tour').hidden = true; tourI = -1; demoOff(); route = {p:'home', a:null, off:0}; if (location.hash.slice(1) !== 'home') history.replaceState(null, '', '#home'); render(); const ids = tourList().map(x => x.id), seen = tourSeen(); tourSet = null; S.tourSeen = [...new Set([...seen, ...ids])]; S.toured = true; touchS(); }
+// Tour steps someone already knows. New features get a tour step with a new id; What's new then offers "Show me" for steps not seen yet
+const TOUR_OLD = ['welcome','accounts','month','insights','add','ai','dash','free','avail','tx','budgets','stats','more','feedback','notify','sync','backup','prefs','done'];
+let tourSet = null; // null = the full tour, otherwise just these steps
+const tourList = () => tourSet || TOUR;
+function tourSeen() { if (!Array.isArray(S.tourSeen)) return S.toured ? TOUR_OLD : []; return S.tourSeen; }
+function tourNew() { if (!S.toured) return []; const seen = tourSeen(); return TOUR.filter(x => !seen.includes(x.id) && x.id !== 'welcome' && x.id !== 'done' && (!x.when || x.when())); }
+function startNewTour() { const n = tourNew(); if (!n.length) return; closeSheet(); tourSet = n; tourI = 0; tourDir = 1; demoOn(); route = {p:n[0].go || 'home', a:null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 160); }
 function showTour() {
-  const st = TOUR[tourI]; if (!st) return endTour();
-  if (st.when && !st.when()) { tourI += tourDir; if (tourI < 0) { tourI = 0; tourDir = 1; } return tourI >= TOUR.length ? endTour() : showTour(); }
+  const st = tourList()[tourI]; if (!st) return endTour();
+  if (st.when && !st.when()) { tourI += tourDir; if (tourI < 0) { tourI = 0; tourDir = 1; } return tourI >= tourList().length ? endTour() : showTour(); }
   tourView(st);
   setTimeout(() => {
     const el = visibleEl(st.sel);
-    if (st.sel && !el) { tourI += tourDir; if (tourI < 0) { tourI = 0; tourDir = 1; } return tourI >= TOUR.length ? endTour() : showTour(); } // not on this phone / mode: skip it
-    const avail = TOUR.filter(x => !x.when || x.when()), pos = avail.indexOf(st) + 1;
+    if (st.sel && !el) { tourI += tourDir; if (tourI < 0) { tourI = 0; tourDir = 1; } return tourI >= tourList().length ? endTour() : showTour(); } // not on this phone / mode: skip it
+    const avail = tourList().filter(x => !x.when || x.when()), pos = avail.indexOf(st) + 1;
     $('#tours').textContent = `${pos || tourI + 1} of ${avail.length}`; $('#tourt').textContent = st.t; if (st.t.includes('ZARly')) $('#tourt').innerHTML = esc(st.t).replace('ZARly', '<span class="wm"><b>ZAR</b><i>ly</i></span>'); $('#tourb').textContent = st.b;
-    $('[data-tour="back"]').hidden = tourI === 0; $('[data-tour="next"]').textContent = tourI === TOUR.length - 1 ? 'Done' : 'Next';
+    $('[data-tour="back"]').hidden = tourI === 0; $('[data-tour="next"]').textContent = tourI === tourList().length - 1 ? 'Done' : 'Next';
     const hole = $('.thole'), card = $('.tcard');
     if (!el) { hole.className = 'thole none'; hole.removeAttribute('style'); card.style.top = '50%'; card.style.transform = 'translateY(-50%)'; card.style.bottom = ''; }
     else { const fixed = getComputedStyle(el).position === 'fixed' || el.closest('nav'); if (!fixed) el.scrollIntoView({block:'center', behavior:'instant'});
@@ -2471,8 +2520,8 @@ function showTour() {
     setTimeout(() => $('[data-tour="next"]').focus({preventScroll:true}), 30);
   }, 90);
 }
-$('#tour').addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; const a = b.dataset.tour; if (a === 'skip') endTour(); else if (a === 'back') { tourDir = -1; tourI = Math.max(0, tourI - 1); showTour(); } else { tourDir = 1; tourI++; tourI >= TOUR.length ? endTour() : showTour(); } });
-document.addEventListener('keydown', e => { if (tourI < 0) return; if (e.key === 'Escape') endTour(); else if (e.key === 'ArrowRight') { tourDir = 1; tourI++; tourI >= TOUR.length ? endTour() : showTour(); } else if (e.key === 'ArrowLeft' && tourI > 0) { tourDir = -1; tourI--; showTour(); } });
+$('#tour').addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; const a = b.dataset.tour; if (a === 'skip') endTour(); else if (a === 'back') { tourDir = -1; tourI = Math.max(0, tourI - 1); showTour(); } else { tourDir = 1; tourI++; tourI >= tourList().length ? endTour() : showTour(); } });
+document.addEventListener('keydown', e => { if (tourI < 0) return; if (e.key === 'Escape') endTour(); else if (e.key === 'ArrowRight') { tourDir = 1; tourI++; tourI >= tourList().length ? endTour() : showTour(); } else if (e.key === 'ArrowLeft' && tourI > 0) { tourDir = -1; tourI--; showTour(); } });
 addEventListener('resize', () => { if (tourI >= 0) showTour(); });
 
 /* ---------- drag to reorder ---------- */
