@@ -201,6 +201,8 @@ textarea{resize:vertical}
 .ivr>span:first-child{font-size:18px;font-weight:800;white-space:nowrap;text-align:right}
 .ivb{height:6px;border-radius:3px;background:var(--card2);overflow:hidden}
 .ivb i{display:block;height:100%;border-radius:3px}
+.card .pcbar i{background:var(--inc)}
+.card .pcbar.over i{background:var(--exp)}
 .pcard{background:var(--card);border-radius:22px;padding:12px 0 10px;position:relative}
 .pager{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .pager::-webkit-scrollbar{display:none}
@@ -545,7 +547,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 45; // set by publish-web.sh
-const WEB_BUILD = 2; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 3; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
