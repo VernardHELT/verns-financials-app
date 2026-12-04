@@ -505,7 +505,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
-  [45, ['Fixed an occasional screen flicker', 'The spending heat map now shows your last 4 weeks as a calendar, and the new Spending pace on Home shows your everyday spending this week against your usual week or a target you set.', 'The spending heat map now shows your last 4 weeks as a calendar. New: Spending pace shows your everyday spending this week against your usual week or a target you set. Add it to Home in Settings › Layout › Home page. Tap (i) on a card to see what it counts, and tap a bank or account on Home to filter it. Tap Show me to see what\'s new.']],
+  [45, ['Fixed an occasional screen flicker', 'The spending heat map now shows your last 4 weeks as a calendar. New: Spending pace shows your everyday spending this week against your usual week or a target you set. Add it to Home in Settings › Layout › Home page. Tap (i) on a card to see what it counts, and tap a bank or account on Home to filter it. Tap Show me to see what\'s new.']],
   [44, ['Transactions now follows your budget period, so each page matches Stats and your budgets']],
   [42, ['Stats now leaves outliers out everywhere on the page when Exclude outliers is on, including the 12-period chart', 'Lighter effects now keeps the card colours and scrolls smoothly on Drakensberg and Namaqualand', 'Karkloof scrolls smoothly, with clearer glass and a stronger mist-to-green fade down the screen']],
   [41, ['New theme: Karkloof, a misty forest waterfall with fogged-glass cards', 'Smoother scrolling: theme backgrounds are now images', 'Outliers in your spending or income can be left out of averages and insights. ZARly asks before leaving anything out, Stats lets you exclude them from previous and current periods and view them all, and Settings › Insights can switch it all off', 'Settings is now grouped into sections. The bottom bar fits 6 tabs, and More lists every page that isn\'t on it', 'Use without Claude is now the main way to use ZARly. Claude-mode users can move their data across from Settings › Backup › Move to phone mode', 'What\'s new now stays on screen until you tap Nice', 'Owner only: test versions arrive on your phone first (needs ZARly v3.1)']],
@@ -557,7 +557,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 45; // set by publish-web.sh
-const WEB_BUILD = 4; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 5; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
