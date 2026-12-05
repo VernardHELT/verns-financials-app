@@ -91,8 +91,15 @@ nav.bar svg{width:24px;height:24px}
 .pl{display:grid;gap:8px}
 .plr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
 .plr .ci{width:28px;height:28px;font-size:15px}
-.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px}
-.heat i{aspect-ratio:1;border-radius:3px;background:var(--card2)}
+.opth{display:flex;align-items:center;gap:2px}.cardopt{width:32px;height:32px;margin:-6px -8px -6px 0;border-radius:50%;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;padding:0;min-height:0;cursor:pointer}.cardopt svg{width:19px;height:19px}.sec .cardopt,.ouhd .cardopt{color:var(--mute)}.ouhd .opth{gap:8px}.smedit.sminfo{right:44px}.info p{margin:0 0 8px}.info ul{margin:0 0 8px;padding-left:20px}.info li{margin:3px 0}
+.pcb{font-size:15px;color:var(--mute)}.pcb b{font-size:22px;color:var(--ink);margin-right:2px}
+.pcbar{height:10px;border-radius:5px;background:var(--card2);overflow:hidden;margin-top:10px}.pcbar i{display:block;height:100%;border-radius:5px;background:var(--acc)}.pcbar.over i{background:var(--exp)}
+.hm4{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.hmh{font-size:11px;font-weight:600;color:var(--mute);text-align:center;padding-bottom:2px}
+.hmw{--hm0:color-mix(in srgb,var(--card) 35%,#fff)}html[data-theme="dark"] .hmw{--hm0:color-mix(in srgb,var(--ink) 7%,transparent)}
+@media (prefers-color-scheme:dark){html:not([data-theme]) .hmw{--hm0:color-mix(in srgb,var(--ink) 7%,transparent)}}
+.hmc{border:0;padding:5px 6px;min-height:0;border-radius:10px;aspect-ratio:1;font:inherit;font-size:11px;line-height:1;text-align:left;display:flex;align-items:flex-start;white-space:nowrap;overflow:hidden;cursor:pointer;color:var(--mute);background:var(--hm0)}
+.hmc.on{background:color-mix(in srgb,var(--acc) var(--hm),var(--hm0));color:var(--ink)}.hmc.dk{color:var(--onacc,#fff)}
+.hmc.today{box-shadow:inset 0 0 0 2px var(--acct)}
 .ci{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c,#888) 28%,var(--bg))}
 .tx{display:flex;gap:12px;align-items:center;padding:9px 8px;border-radius:16px;cursor:pointer}
 .tx:hover{background:var(--card)}
@@ -144,6 +151,16 @@ textarea{resize:vertical}
 .c-mu .tri.up{border-bottom-color:var(--mute)}
 .c-mu .tri.dn{border-top-color:var(--mute)}
 .acg+.acg{margin-top:6px}
+/* Bank/account filtering: the picked row gets a pill in its bank colour, everything outside the filter dims */
+.acl .acr{transition:opacity .15s}
+.acl.flt .acr{opacity:.4}
+.acl.flt .acr.on,.acl.flt .acg.selb .acr{opacity:1}
+.acl.flt .acr.on{--pt:color-mix(in srgb,var(--bk,var(--acct)) 18%,transparent);background:var(--pt);box-shadow:0 0 0 5px var(--pt);border-radius:6px}
+.acl.flt .acr.sub.on .ab{color:var(--ink)}
+.fltbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:7px 7px 7px 14px;border-radius:14px;background:color-mix(in srgb,var(--bk) 20%,var(--card));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px rgb(0 0 0/.14);font-size:15px;color:var(--ink)}
+.fltbar>i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--bk)}
+.fltbar>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fltbar .fltx{flex:none;border:0;border-radius:10px;padding:7px 12px;background:var(--bk);color:#fff;font:inherit;font-size:14px;font-weight:700}
 .acr.sub b,.acr.sub .ab{font-size:16px;font-weight:700}
 .acr.sub .ring{width:18px;height:18px;border-width:2.5px}
 .acr.sub .ab{color:var(--mute)}
@@ -194,6 +211,8 @@ textarea{resize:vertical}
 .ivr>span:first-child{font-size:18px;font-weight:800;white-space:nowrap;text-align:right}
 .ivb{height:6px;border-radius:3px;background:var(--card2);overflow:hidden}
 .ivb i{display:block;height:100%;border-radius:3px}
+.card .pcbar i{background:var(--inc)}
+.card .pcbar.over i{background:var(--exp)}
 .pcard{background:var(--card);border-radius:22px;padding:12px 0 10px;position:relative}
 .pager{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .pager::-webkit-scrollbar{display:none}
@@ -466,8 +485,8 @@ const PALETTE = ['#1B447A','#F44336','#E91E63','#9C27B0','#673AB7','#3F51B5','#2
 const okColor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#607D8B';
 const EMOJI = ['🍴','🥦','🛍️','🚋','🍿','🧾','🎁','🌸','💼','✈️','🪙','🏠','🚗','⛽','💊','🎓','⚽','🐾','☕','🎮','📱','🎵','📚','🍼','🐷','🏦','💡','🍺','👕','💇','🏋️','🎬','🛒','💳','📦','🧸','🏥','🚌','🍕','💰'];
 const DEF_CATS = [['dining','Dining','🍴','#607D8B',0],['groceries','Groceries','🥦','#4CAF50',0],['shopping','Shopping','🛍️','#E91E63',0],['transit','Transit','🚋','#FFEB3B',0],['entertainment','Entertainment','🍿','#2196F3',0],['bills','Bills & Fees','🧾','#4CAF50',0],['gifts','Gifts','🎁','#F44336',0],['beauty','Beauty','🌸','#9C27B0',0],['work','Work','💼','#795548',0],['travel','Travel','✈️','#FF9800',0],['income','Income','🪙','#9575CD',1]].map(([id,name,emoji,color,inc]) => ({id,name,emoji,color,income:!!inc}));
-const HOME_KEYS = {accounts:'Accounts',budgets:'Budgets',goals:'Goals',summary:'Income vs spending', insights:'Smart insights',networth:'Net worth',upcoming:'Upcoming',loans:'Lent & borrowed',graph:'Spending graph',pie:'Category breakdown',heatmap:'Spending heat map',transactions:'Transactions'};
-const DEF_HOME = [['accounts',1],['summary',1],['upcoming',1],['insights',1],['pie',1],['budgets',1],['goals',1],['loans',1],['networth',0],['graph',0],['heatmap',0],['transactions',1]];
+const HOME_KEYS = {accounts:'Accounts',budgets:'Budgets',goals:'Goals',summary:'Income vs spending', insights:'Smart insights',networth:'Net worth',upcoming:'Upcoming',loans:'Lent & borrowed',graph:'Spending graph',pie:'Category breakdown',pace:'Spending pace',heatmap:'Spending heat map',transactions:'Transactions'};
+const DEF_HOME = [['accounts',1],['summary',1],['pace',0],['upcoming',1],['insights',1],['pie',1],['budgets',1],['goals',1],['loans',1],['networth',0],['graph',0],['heatmap',0],['transactions',1]];
 const KINDS = {default:'Default', upcoming:'Upcoming', subscription:'Subscription', repetitive:'Repetitive', lent:'Lent', borrowed:'Borrowed'};
 const SCHED = new Set(['upcoming','subscription','repetitive']), REPEAT = new Set(['subscription','repetitive']);
 const UNITS = {day:'day', week:'week', month:'month', year:'year'};
@@ -486,6 +505,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
+  [45, ['Fixed an occasional screen flicker', 'The spending heat map now shows your last 4 weeks as a calendar. New: Spending pace shows your everyday spending this week against your usual week or a target you set. Add it to Home in Settings › Layout › Home page. Tap (i) on a card to see what it counts, and tap a bank or account on Home to filter it. Tap Show me to see what\'s new.']],
   [44, ['Transactions now follows your budget period, so each page matches Stats and your budgets']],
   [42, ['Stats now leaves outliers out everywhere on the page when Exclude outliers is on, including the 12-period chart', 'Lighter effects now keeps the card colours and scrolls smoothly on Drakensberg and Namaqualand', 'Karkloof scrolls smoothly, with clearer glass and a stronger mist-to-green fade down the screen']],
   [41, ['New theme: Karkloof, a misty forest waterfall with fogged-glass cards', 'Smoother scrolling: theme backgrounds are now images', 'Outliers in your spending or income can be left out of averages and insights. ZARly asks before leaving anything out, Stats lets you exclude them from previous and current periods and view them all, and Settings › Insights can switch it all off', 'Settings is now grouped into sections. The bottom bar fits 6 tabs, and More lists every page that isn\'t on it', 'Use without Claude is now the main way to use ZARly. Claude-mode users can move their data across from Settings › Backup › Move to phone mode', 'What\'s new now stays on screen until you tap Nice', 'Owner only: test versions arrive on your phone first (needs ZARly v3.1)']],
@@ -511,7 +531,7 @@ function whatsNew(all_) {
   const items = NEWS.filter(([v]) => all_ ? true : v > seen && v <= WEB_V || v === WEB_V && v === seen && (newsKeySeen() || newsKey()) !== newsKey()).slice(0, all_ ? 12 : 6);
   if (all_) markNews(); // after an update, newsLock() marks it seen when Nice is tapped
   if (!items.length) return;
-  openSheet(`<h2>What's new</h2>${items.map(([v, l], i) => `<div style="margin:10px 0 0">${i ? '<div style="border-top:1px solid var(--line);margin:12px 0 2px"></div>' : ''}<ul style="margin:4px 0 0;padding-left:20px">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}<button type="button" class="btn w" data-cancel style="margin-top:14px">Nice</button>`, () => true);
+  openSheet(`<h2>What's new</h2>${items.map(([v, l], i) => `<div style="margin:10px 0 0">${i ? '<div style="border-top:1px solid var(--line);margin:12px 0 2px"></div>' : ''}<ul style="margin:4px 0 0;padding-left:20px">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${!i && tourNew().length ? `<button type="button" class="btn t w" data-newtour style="margin-top:10px">Show me</button>` : ''}</div>`).join('')}<button type="button" class="btn w" data-cancel style="margin-top:14px">Nice</button>`, () => true, e => { if (e.target.closest('[data-newtour]')) startNewTour(); });
 }
 function updInfo() { try { return window.VFAndroid && VFAndroid.updateStatus ? JSON.parse(VFAndroid.updateStatus()) : null; } catch { return null; } }
 function updCard() { const u = updInfo(); if (!u) return window.VFAndroid ? `<div class="card"><b>App updates</b><div class="note">Install the latest ZARly APK once by hand to get update checks here.</div></div>` : '';
@@ -536,7 +556,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   if (seen == null) { try { localStorage.setItem('vf-seen-v', String(WEB_V - 1)); } catch {} }
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
-const WEB_V = 44; // set by publish-web.sh
+const WEB_V = 45; // set by publish-web.sh
 const WEB_BUILD = 0; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
@@ -586,7 +606,7 @@ const LS = 'verns-financials-v1';
 function loadLocal() { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j) { S = norm(j.S); TX = new Map((j.tx || []).filter(valid).map(t => [t.id, t])); } } catch {} }
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({S, tx:all()})); } catch { toast('This browser could not save your data.'); } }
 function valid(t) { return t && typeof t.id === 'string' && typeof t.amt === 'number' && isFinite(t.amt) && validDate(t.date); }
-function norm(s) { const d = defaults(); s = s ? JSON.parse(JSON.stringify(s)) : {}; const o = {...d, ...s}; for (const k of ['cats','accounts','budgets','goals','home']) if (!Array.isArray(o[k])) o[k] = d[k]; if (!o.cats.length) o.cats = d.cats; if (!o.accounts.length) o.accounts = d.accounts; for (const [k] of DEF_HOME) if (!o.home.some(h => h.k === k)) o.home.push({k, on:false}); o.home = o.home.filter(h => HOME_KEYS[h.k]); if (!(o.v >= 2)) { const on = Object.fromEntries(o.home.map(h => [h.k, h.on])); o.home = DEF_HOME.map(([k, d]) => ({k, on:k === 'graph' ? false : k === 'upcoming' ? true : (on[k] ?? !!d)})); o.v = 2; }
+function norm(s) { const d = defaults(); s = s ? JSON.parse(JSON.stringify(s)) : {}; const o = {...d, ...s}; for (const k of ['cats','accounts','budgets','goals','home']) if (!Array.isArray(o[k])) o[k] = d[k]; if (!o.cats.length) o.cats = d.cats; if (!o.accounts.length) o.accounts = d.accounts; if (!o.home.some(h => h.k === 'pace')) { const i = o.home.findIndex(h => h.k === 'summary'); o.home.splice(i < 0 ? 0 : i + 1, 0, {k:'pace', on:false}); } for (const [k] of DEF_HOME) if (!o.home.some(h => h.k === k)) o.home.push({k, on:false}); o.home = o.home.filter(h => HOME_KEYS[h.k]); if (!(o.v >= 2)) { const on = Object.fromEntries(o.home.map(h => [h.k, h.on])); o.home = DEF_HOME.map(([k, d]) => ({k, on:k === 'graph' ? false : k === 'upcoming' ? true : (on[k] ?? !!d)})); o.v = 2; }
   if (!(o.v >= 3)) { o.home = o.home.filter(h => h.k !== 'insights'); const at = o.home.findIndex(h => h.k === 'upcoming'); o.home.splice(at >= 0 ? at + 1 : o.home.length, 0, {k:'insights', on:true}); o.v = 3; } if (!Array.isArray(o.nav)) o.nav = d.nav; o.nav = o.nav.map(n => n && n.k === 'simple' ? {...n, k:'dashboard'} : n).filter(n => n && NAV_NAMES[n.k]); if (!(o.v >= 4) && o.nav.filter(n => n.on).map(n => n.k).join() === 'home,transactions,budgets,stats,more') o.nav = d.nav; else if (!(o.v >= 4)) { const dI = o.nav.findIndex(n => n.k === 'dashboard'), dn = dI >= 0 ? o.nav.splice(dI, 1)[0] : {k:'dashboard'}; dn.on = true; o.nav.unshift(dn); if (o.nav.filter(n => n.on).length > 5) { const drop = o.nav.find(n => n.on && n.k === 'stats') || [...o.nav].reverse().find(n => n.on && !['dashboard','home','more'].includes(n.k)); if (drop) drop.on = false; } o.v = 4; } for (const k of DEF_NAV) if (!o.nav.some(n => n.k === k)) o.nav.push({k, on:false}); if (!o.nav.some(n => n.on)) o.nav.find(n => n.k === 'home').on = true; if (o.nav.filter(n => n.on).length > 5) { let c = 0; o.nav.forEach(n => { if (n.on && ++c > 5) n.on = false; }); } if (typeof o.aiBubble !== 'boolean') o.aiBubble = true; if (!o.simpleSched || typeof o.simpleSched !== 'object') o.simpleSched = o.simple ? {mode:'always', days:[0, 6], allDay:true, from:'18:00', to:'07:00'} : o.simpleWeekends ? {mode:'schedule', days:[0, 6], allDay:true, from:'18:00', to:'07:00'} : {...d.simpleSched}; o.simpleSched = {...d.simpleSched, ...o.simpleSched}; if (typeof o.simpleSwitch !== 'boolean') o.simpleSwitch = true;
   if (!o.banks || typeof o.banks !== 'object' || Array.isArray(o.banks)) o.banks = {}; o.cycleDay = Math.min(28, Math.max(1, parseInt(o.cycleDay) || 1)); return o; }
 let chain = Promise.resolve(); const pend = {}; const mRev = {}; let sRev = 0; const stamp = () => Math.max(Date.now(), sRev + 1, ...Object.values(mRev).map(v => v + 1)); const dirty = new Set(); let sDirty = false, sPend = 0, flushQ = false;
@@ -1062,14 +1082,60 @@ let pieInc = false;
 const bankColor = b => okColor(S.banks?.[b]?.color || '#9e9ea6');
 function acctGroups() { const out = [], seen = {}; for (const a of S.accounts) { const b = (a.bank || '').trim(); if (!b) { out.push({bank:'', items:[a]}); continue; } const k = b.toLowerCase(); if (seen[k]) seen[k].items.push(a); else { seen[k] = {bank:b, items:[a]}; out.push(seen[k]); } } return out; }
 const inHomeAcct = t => homeAcct === 'all' || (homeAcct.startsWith('bank:') ? acct(t.acct || defAcct().id).bank === homeAcct.slice(5) : (t.acct || defAcct().id) === homeAcct);
+// Heat map: the last 4 weeks as a calendar (28 days ending today, so the weekday columns shift); white = nothing spent, darker = more, up to the biggest day; tap a day for a toast with its total
+const monOf = d => addDays(d, -((parse(d).getDay() + 6) % 7)); // Monday of that week
+const kAmt = v => v >= 10000 ? Math.round(v / 1000) + 'k' : v >= 1000 ? (v / 1000).toFixed(1).replace('.0', '') + 'k' : String(Math.round(v));
+function spendByDay(inA, from, to) { const by = {}; all().forEach(t => { if (t.type === 'expense' && t.date >= from && t.date <= to && spendable(t) && inA(t)) (by[t.date] = by[t.date] || []).push(t); }); return by; }
+// Spending pace: everyday spending this week (Mon-Sun) against your average week, or a weekly target if you set one.
+// Everyday = expenses that aren't loans; repeating payments with no end date (subscriptions, bills) are left out unless the
+// user turns that off (S.pace.bills === false). Repeating payments with an end date (e.g. Payflex) always count.
+const paceOpt = () => ({bills:true, target:0, notify:false, ...(S.pace || {})});
+function paceWeek(inA, t0) {
+  const o = paceOpt(), m0 = monOf(t0), from = addDays(m0, -56), O = ouOn() && !ouPrevOff() ? ouScan().out : new Set();
+  const every = t => t.type === 'expense' && t.paid !== false && !isLoan(t) && spendable(t) && inA(t) && !(o.bills && REPEAT.has(t.kind) && !t.rep?.until);
+  const tx = all().filter(t => t.date >= from && t.date <= t0 && every(t)), first = tx.reduce((m, t) => t.date < m ? t.date : m, t0);
+  const spent = sumAmt(tx.filter(t => t.date >= m0)), weeks = [];
+  for (let w = 1; w <= 8; w++) { const s2 = addDays(m0, -7 * w), e = addDays(s2, 6); if (e < first) break; weeks.push(sumAmt(tx.filter(t => t.date >= s2 && t.date <= e && !O.has(t.id)))); }
+  const usual = weeks.length >= 2 ? weeks.reduce((a, b) => a + b, 0) / weeks.length : 0, line = o.target > 0 ? o.target : usual;
+  return {o, m0, spent, usual, line, left:6 - dBetween(m0, t0)};
+}
+function paceCard(inA, t0) {
+  const p = paceWeek(inA, t0), r = n => esc(money(Math.round(n))), over = p.line && p.spent > p.line;
+  const days = p.left === 0 ? 'last day' : `${p.left} day${p.left === 1 ? '' : 's'} left`;
+  setTimeout(() => paceNotify(p), 0);
+  if (!p.line) return `<div class="card"><div class="sec" style="margin-top:0">Spending pace<span class="opth"><span class="note">This week</span>${infoBtn('pace', 'About Spending pace')}${optBtn('paceopt', 'Spending pace options')}</span></div><div class="pcb"><b>${r(p.spent)}</b> so far</div><p class="note" style="margin:6px 0 0">${days}. Your usual week shows here after 2 full weeks, or set a weekly target in Settings › Insights.</p></div>`;
+  return `<div class="card"><div class="sec" style="margin-top:0">Spending pace<span class="opth"><span class="note">This week</span>${infoBtn('pace', 'About Spending pace')}${optBtn('paceopt', 'Spending pace options')}</span></div>
+    <div class="pcb"><b>${r(p.spent)}</b> of ${p.o.target > 0 ? `your ${r(p.line)} target` : `your usual ${r(p.line)}`}</div>
+    <div class="pcbar${over ? ' over' : ''}"><i style="width:${Math.min(100, p.spent / p.line * 100).toFixed(1)}%"></i></div>
+    <p class="note" style="margin:6px 0 0">${over ? `<span class="c-exp">${r(p.spent - p.line)} over</span>` : `${r(p.line - p.spent)} to go`} · ${days}${p.o.target > 0 && p.usual ? ` · usual week ${r(p.usual)}` : ''}</p></div>`;
+}
+// Optional nudge, once a week, when this week passes the usual week or target. It fires when the app sees it (usually right after
+// logging something, or on opening or syncing); there's no background check without a native change.
+function paceNotify(p) {
+  if (!p.o.notify || !p.line || p.spent <= p.line || DEMO) return; const key = p.m0 + ':' + Math.round(p.line);
+  try { if (localStorage.getItem('vf-pace-n') === key) return; localStorage.setItem('vf-pace-n', key); } catch { return; }
+  const body = `You've spent ${money(Math.round(p.spent))} on everyday spending this week, past ${p.o.target > 0 ? 'your ' + money(Math.round(p.line)) + ' target' : 'your usual ' + money(Math.round(p.line))}.`;
+  if (canNotify() && VFAndroid.testNotification) { try { VFAndroid.testNotification(JSON.stringify({title:'Spending pace', body})); } catch {} } else toast(body);
+}
+function heatCard(inA, t0) {
+  const m0 = addDays(t0, -27), by = spendByDay(inA, m0, t0), amt = d => sumAmt(by[d] || []);
+  let max = 0; for (let i = 0; i < 28; i++) max = Math.max(max, amt(addDays(m0, i)));
+  // white = nothing spent, then lighter to darker up to the biggest day in these 4 weeks
+  const f = v => Math.sqrt(v / max), shade = v => v ? `style="--hm:${Math.round(15 + 85 * f(v))}%"` : '', wdS = d => parse(d).toLocaleDateString('en-ZA', {weekday:'short'});
+  let g = ''; for (let c = 0; c < 7; c++) g += `<span class="hmh">${esc(wdS(addDays(m0, c)))}</span>`;
+  for (let i = 0; i < 28; i++) { const d = addDays(m0, i), v = amt(d);
+    g += `<button type="button" class="hmc${v ? ' on' : ''}${f(v) > .62 ? ' dk' : ''}${d === t0 ? ' today' : ''}" data-hd="${d}" ${shade(v)} aria-label="${esc(shortD(d))}: ${esc(money(Math.round(v)))}">${+d.slice(8)}${d.slice(8) === '01' || i === 0 ? ' ' + esc(parse(d).toLocaleDateString('en-ZA', {month:'short'})) : ''}</button>`; }
+  return `<div class="card hmw"><div class="sec" style="margin-top:0">Spending heat map<span class="opth"><span class="note">Last 4 weeks</span>${infoBtn('heatmap', 'About the heat map')}</span></div>
+    <div class="hm4">${g}</div></div>`;
+}
 function homeSection(k) {
   const t0 = today(), cy = cycle(), inA = inHomeAcct;
   const cyTx = all().filter(t => t.date >= cy.s && t.date <= cy.e && t.date <= t0 && spendable(t) && inA(t));
   if (k === 'accounts') { const amt = (v, cls) => `<span class="ab ${cls || (v < 0 ? 'c-exp' : 'c-inc')}"><i class="tri ${v < 0 ? 'dn' : 'up'}"></i>${esc(money(Math.abs(v)))}</span>`;
     const row = a => `<button class="acr sub${isSpendAcct(a) ? '' : ' pk'}${homeAcct === a.id ? ' on' : ''}" data-acct="${esc(a.id)}"><b>${esc(a.name)}</b><span class="ln"></span>${amt(balance(a.id), 'c-mu')}</button>`;
-    return `<div class="card acl">${acctGroups().map(g => { if (!g.bank) { const x = g.items[0]; return `<div class="acg"><button class="acr bankh${homeAcct === x.id ? ' on' : ''}" data-acct="${esc(x.id)}"><b>${esc(x.name)}</b><span class="ln"></span>${amt(balance(x.id))}</button></div>`; }
+    return `<div class="card acl${homeAcct !== 'all' ? ' flt' : ''}">${acctGroups().map(g => { if (!g.bank) { const x = g.items[0]; return `<div class="acg"><button class="acr bankh${homeAcct === x.id ? ' on' : ''}" data-acct="${esc(x.id)}"><b>${esc(x.name)}</b><span class="ln"></span>${amt(balance(x.id))}</button></div>`; }
       const tot = g.items.reduce((s, a) => s + balance(a.id), 0), key = 'bank:' + g.bank;
-      return `<div class="acg" style="--bk:${bankColor(g.bank)}"><button class="acr bankh${homeAcct === key ? ' on' : ''}" data-acct="${esc(key)}"><i class="bki"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5v7h2.5v-7zm6.25 0v7h2.5v-7zm6.25 0v7h2.5v-7zM2.5 19v2.5h19V19z"/></svg></i><b>${esc(g.bank)}</b><span class="ln"></span>${amt(tot)}</button><div class="kids">${[...g.items.filter(isSpendAcct), ...g.items.filter(a => !isSpendAcct(a))].map(row).join('')}</div></div>`; }).join('')}</div>`; }
+      return `<div class="acg${homeAcct === key ? ' selb' : ''}" style="--bk:${bankColor(g.bank)}"><button class="acr bankh${homeAcct === key ? ' on' : ''}" data-acct="${esc(key)}"><i class="bki"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5v7h2.5v-7zm6.25 0v7h2.5v-7zm6.25 0v7h2.5v-7zM2.5 19v2.5h19V19z"/></svg></i><b>${esc(g.bank)}</b><span class="ln"></span>${amt(tot)}</button><div class="kids">${[...g.items.filter(isSpendAcct), ...g.items.filter(a => !isSpendAcct(a))].map(row).join('')}</div></div>`; }).join('')}</div>`; }
   if (k === 'budgets') { const bs = S.budgets.filter(b => !b.archived); return bs.length ? `<div class="hscroll">${bs.map(b => budgetCard(b)).join('')}<button class="addcard" data-new="budget" style="width:120px">+ Budget</button></div>` : `<button class="addcard" data-new="budget">+ Add a budget</button>`; }
   if (k === 'goals') return S.goals.length ? `<div class="hscroll">${S.goals.map(goalCard).join('')}</div>` : '';
   if (k === 'summary' || k === 'upcoming') {
@@ -1090,9 +1156,8 @@ function homeSection(k) {
   if (k === 'pie') { const by = {}; cyTx.filter(t => t.type === (pieInc ? 'income' : 'expense')).forEach(t => by[t.cat] = (by[t.cat] || 0) + t.amt);
     return `<div class="pcard"><div class="pager" id="pager"><div>${pieSvg(by)}</div><div><div class="sec" style="margin:0 0 6px">Spending <span class="note">${esc(rangeL(cy))}</span></div><div class="fig" data-chart="spend" style="height:150px"></div><div class="legend"><span><i style="background:var(--acct)"></i>This period</span><span><i style="background:var(--mute)"></i>Last period</span></div></div></div><div class="dots" id="dots"><i class="on"></i><i></i></div></div>`; }
   if (k === 'graph') return `<div class="card"><div class="sec" style="margin-top:0">Spending<span class="note">${esc(rangeL(cy))}</span></div><div class="fig" data-chart="spend"></div><div class="legend"><span><i style="background:var(--acct)"></i>This period</span><span><i style="background:var(--mute)"></i>Last period</span></div></div>`;
-  if (k === 'heatmap') { const end = parse(t0), start = new Date(end); start.setDate(start.getDate() - 7 * 20 - end.getDay()); const by = {}; all().forEach(t => { if (spendable(t) && t.type === 'expense' && inA(t)) by[t.date] = (by[t.date] || 0) + t.amt; }); const vals = Object.values(by).sort((a, b) => a - b), cap = vals[Math.floor(vals.length * .9)] || 1; let cells = '';
-    for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) { const s = ymd(d), v = by[s] || 0; cells += `<i title="${esc(shortD(s))}: ${esc(money(v))}" style="${v ? `background:color-mix(in srgb,var(--acct) ${Math.round(25 + Math.min(1, v / cap) * 75)}%,var(--card2))` : ''}"></i>`; }
-    return `<div class="card"><div class="sec" style="margin-top:0">Spending heat map<span class="note">Last 20 weeks</span></div><div class="heat">${cells}</div></div>`; }
+  if (k === 'pace') return paceCard(inA, t0);
+  if (k === 'heatmap') return heatCard(inA, t0);
   if (k === 'transactions') { const u = unpaid().filter(inA).filter(t => t.date <= cycle().e); const rec = sortTx(all().filter(t => counted(t) && inA(t))).slice(0, 10);
     return `<div><div class="sec">Transactions<button data-go="transactions">View all</button></div>${u.length || rec.length ? (u.length ? grouped(sortTx(u, 1)) : '') + grouped(rec) : `<div class="empty"><b>No transactions yet</b>Tap + to add one, ask the assistant, or <button class="chip" data-go="import" style="display:inline-flex">import from Cashew</button></div>`}</div>`; }
   return '';
@@ -1161,7 +1226,7 @@ function renderSimple() {
   const m = n => esc(money(Math.round(n)));
   const brk = [['In your spending accounts', left, ''], billTot ? ['Upcoming payments', billTot, '−'] : null, budLeft ? ['Left in your budgets', budLeft, '−'] : null, fuel ? ['Fuel (projected)', fuel, '−'] : null, owed ? ['Owed back to people', owed, '−'] : null].filter(Boolean);
   return `<div class="smw">
-  <div class="card smg"><button class="smedit" data-act="freeinc" aria-label="Choose what counts in Free to spend" title="Choose what counts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  <div class="card smg"><button type="button" class="smedit sminfo" data-info="free" aria-label="About Free to spend" title="About Free to spend">${INFO_ICON}</button><button class="smedit" data-act="freeinc" aria-label="Choose what counts in Free to spend" title="Choose what counts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <div class="gw" style="--gf:${frac.toFixed(3)}"><svg viewBox="0 6 200 104" role="img" aria-label="${Math.round(frac * 100)}% of your spending money is free to spend"><path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="var(--card2)" stroke-width="16" stroke-linecap="round" pathLength="100"/>${frac > 0 ? `<path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="${gc}" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/>` : ''}</svg>
     <div class="gv"><small>Free to spend</small><b class="num ${free < 0 ? 'c-exp' : ''}">${m(free)}</b></div></div>
     <p>${free > 0 ? `About <b>${m(perDay)}</b> a day ${esc(untilL)}.` : free < 0 ? 'What’s planned is more than what’s in your spending accounts.' : 'Everything in your spending accounts is spoken for.'}</p>
@@ -1175,7 +1240,10 @@ function renderSimple() {
 function renderHome() {
   const on = S.home.filter(x => x.on).map(x => x.k), left = on.filter(k => k !== 'transactions');
   const mig = IS_PHONE && mode !== 'db' && !S.migDone && !all().length ? `<div class="card" style="display:grid;gap:10px;margin-bottom:12px"><div><b>Coming from Claude mode?</b><div class="note">Restore the backup you saved there to bring your data across.</div></div><div class="two"><button type="button" class="btn" data-act="migrestore">Restore</button><button type="button" class="btn t" data-act="migno">Not now</button></div></div>` : '';
-  return mig + `<div class="greet" hidden><button class="ib" data-go="edithome" aria-label="Edit home" title="Edit home" style="background:var(--card)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="ib" data-go="assistant" aria-label="Ask the assistant" title="Assistant" style="background:var(--card);color:var(--acct)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg></button></div>
+  // While Home is filtered to a bank or account, a bar stays at the top saying so, with Show all
+  const fa = homeAcct === 'all' ? null : homeAcct.startsWith('bank:') ? {n:homeAcct.slice(5), c:bankColor(homeAcct.slice(5))} : (a => a && {n:a.name, c:a.bank ? bankColor(a.bank) : 'var(--acct)'})(S.accounts.find(x => x.id === homeAcct));
+  const flt = fa ? `<div class="fltbar" style="--bk:${fa.c}"><i></i><span>Showing <b>${esc(fa.n)}</b> only</span><button class="fltx" data-acct="${esc(homeAcct)}">Show all ✕</button></div>` : '';
+  return mig + flt + `<div class="greet" hidden><button class="ib" data-go="edithome" aria-label="Edit home" title="Edit home" style="background:var(--card)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="ib" data-go="assistant" aria-label="Ask the assistant" title="Assistant" style="background:var(--card);color:var(--acct)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg></button></div>
   <div class="homegrid"><div class="col">${left.map(homeSection).join('')}</div><div class="col colR">${on.includes('transactions') ? homeSection('transactions') : ''}</div></div><div style="display:flex;gap:8px;justify-content:center;margin-top:20px"><button class="chip" data-go="edithome">Edit home</button></div>${status ? `<p class="note">${esc(status)}</p>` : ''}`;
 }
 
@@ -1310,7 +1378,7 @@ const ouAll = o => [...o.tx.values()].filter(x => x.auto || x.t.avg === 'out').l
 function ouBar(o) { const q = o.pend.size; if (!ouOn()) return ''; const all = ouAll(o);
   const tg = (id, lbl, on) => `<label class="tog row ousub ouper"><span class="grow"><b>${lbl}</b></span><input type="checkbox" id="${id}"${on ? ' checked' : ''}></label>`;
   return (q ? `<div class="card oubar"><span class="grow"><b>${q === 1 ? '1 possible outlier' : q + ' possible outliers'}</b><small>Leave ${q === 1 ? 'it' : 'them'} out of averages so ${q === 1 ? 'it doesn\'t' : 'they don\'t'} skew your insights?</small></span><button type="button" class="btn" data-act="outl">Review</button></div>` : '')
-    + (all || o.n || ouPrevOff() || S.outlCur ? `<div class="card ouview"><div class="ouhd">Exclude outliers<button type="button" class="ounote" data-act="outl">View all${all ? ` (${all})` : ''} ›</button></div>${tg('ou-prev', 'Previous periods', !ouPrevOff())}${tg('ou-cur', 'Current period', !!S.outlCur)}</div>` : ''); }
+    + (all || o.n || ouPrevOff() || S.outlCur ? `<div class="card ouview"><div class="ouhd">Exclude outliers<span class="opth">${infoBtn('outliers', 'About outliers')}<button type="button" class="ounote" data-act="outl">View all${all ? ` (${all})` : ''} ›</button></span></div>${tg('ou-prev', 'Previous periods', !ouPrevOff())}${tg('ou-cur', 'Current period', !!S.outlCur)}</div>` : ''); }
 let ouShown = null;
 function outlForm() {
   ouShown = new Set();
@@ -1447,11 +1515,47 @@ function renderMore() {
   return hdr('More') + `<div class="tiles">${T.map(([p, e, n, s]) => `<button class="tile" ${p[0] === '!' ? `data-act="${p.slice(1)}"` : `data-go="${p}"`}><span>${e}</span><b>${esc(n)}</b><small>${esc(s)}</small></button>`).join('')}</div>${fbNote}`;
 }
 // Settings opens as a list of groups (route.a = group key); each group is its own page. Groups that don't apply here are left out.
+const OPT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>';
+// Info buttons on the more complicated cards: a short plain explanation of what the card shows and what counts
+const INFO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
+const infoBtn = (key, label) => `<button type="button" class="cardopt" data-info="${key}" aria-label="${esc(label)}" title="${esc(label)}">${INFO_ICON}</button>`;
+const INFO = {
+  pace:['Spending pace', `<p>Your everyday spending this week (Monday to Sunday), compared with your <b>usual week</b>: the average of your last 8 full weeks, with outliers left out. Set a weekly target in the card's options to compare with that instead.</p>
+    <p><b>What counts:</b> every expense, in every category, except:</p><ul>
+    <li>Repeating payments with no end date, like subscriptions, rent or insurance (you can include them in the card's options). Payments with an end date, like Payflex, do count.</li>
+    <li>Money you lent or borrowed, and loan repayments.</li>
+    <li>Categories set to <b>Leave out of spending totals</b>: tap a category in Categories to change it.</li>
+    <li>Upcoming payments, until they're marked paid.</li>
+    <li>Other accounts, when Home is filtered to one bank or account: tap it in the Accounts card on Home to filter, tap again to show all.</li></ul>
+    <p>The bar turns red once you go over.</p>`],
+  heatmap:['Spending heat map', `<p>Your last 4 weeks, one square per day, ending with today (outlined).</p><p><b>White</b> means nothing was spent that day. The darker a square, the more you spent, up to your biggest day in these 4 weeks.</p><p>Tap a day to see what you spent and on what.</p><p>Counts the same spending as your other totals, bills included.</p>`],
+  free:['Free to spend', `<p>What you can still spend until payday. It starts with what's in your spending accounts and takes off what's still to come this money month: upcoming payments, what's left in your budgets, projected fuel and money you owe back.</p><p>Savings pockets are never counted. Choose what counts with the sliders button.</p>`],
+  outliers:['Exclude outliers', `<p>Outliers are unusually big or small amounts, or whole months, that would skew your averages, like a car repair or a bonus.</p>
+    <p><b>Previous periods:</b> leaves them out of the averages your spending is compared with.<br><b>Current period:</b> also leaves this period's outliers out of the comparison.</p>
+    <p>Balances and totals always count everything. Tap <b>View all</b> to see and change what's left out.</p>`]
+};
+function infoSheet(k) { const x = INFO[k]; if (x) openSheet(`<h2>${esc(x[0])}</h2><div class="info">${x[1]}</div><button type="button" class="btn w" data-cancel style="margin-top:12px">Got it</button>`, null); }
+const optBtn = (act, label) => `<button type="button" class="cardopt" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}">${OPT_ICON}</button>`;
+// Spending pace options from the card: the same settings as Settings › Insights (and the alert from Settings › Notifications)
+function paceForm() { const o = paceOpt();
+  openSheet(`<h2>Spending pace</h2>
+    <label class="tog row"><span class="grow"><b>Leave out repeating payments</b><small>Subscriptions and bills that repeat with no end date. Payments with an end date, like Payflex, still count.</small></span><input type="checkbox" name="bills"${o.bills ? ' checked' : ''}></label>
+    <label class="note">Weekly target (optional)<input type="number" name="target" inputmode="decimal" min="0" step="50" placeholder="None: compare with your usual week" value="${o.target > 0 ? o.target : ''}"></label>
+    ${canNotify() ? `<label class="tog row"><span class="grow"><b>Spending pace alerts</b><small>Once a week, when you pass it.</small></span><input type="checkbox" name="notify"${o.notify ? ' checked' : ''}></label>` : ''}
+    <div class="two"><button type="button" class="btn t" data-cancel>Cancel</button><button class="btn">Save</button></div>`,
+    fd => { S.pace = {...o, bills:fd.has('bills'), target:Math.max(0, Math.round(parseFloat(fd.get('target')) || 0)), ...(canNotify() ? {notify:fd.has('notify')} : {})}; touchS(); render(); toast('Spending pace updated'); });
+}
+const paceSettings = () => { const o = paceOpt();
+  return `<div class="oupref" style="margin-bottom:6px"><div class="ouhd" style="margin-top:0">Spending pace</div>
+  <label class="tog row"><span class="grow"><b>Leave out repeating payments</b><small>Subscriptions and bills that repeat with no end date. Payments with an end date, like Payflex, still count.</small></span><input type="checkbox" id="p-pbills"${o.bills ? ' checked' : ''}></label>
+  <label class="note">Weekly target (optional)<input type="number" id="p-ptarget" inputmode="decimal" min="0" step="50" placeholder="None: compare with your usual week" value="${o.target > 0 ? o.target : ''}"></label>
+</div>`; };
+const paceAlertRow = () => canNotify() ? `<label class="tog row"><span class="grow"><b>Spending pace alerts</b><small>Once a week, when this week passes your usual week or your weekly target.</small></span><input type="checkbox" id="p-pnotify"${paceOpt().notify ? ' checked' : ''}></label>` : '';
 const PREF_GROUPS = () => [
   ['appearance', '🎨', 'Appearance', 'Theme' + (themeKey() === 'classic' ? ', light or dark, accent colour' : '')],
   ['layout', '🧩', 'Layout', 'Start page, home page, bottom bar'],
   ['money', '🗓️', 'Money month', 'Payday, Free to spend, paying due items'],
-  ['insights', '📈', 'Insights', 'Outlier compensation'],
+  ['insights', '📈', 'Insights', 'Spending pace, outlier compensation'],
   ['notify', '🔔', 'Notifications', canNotify() ? 'Reminders and insight messages' : 'Only in the ZARly Android app'],
   aiReady || !window.claude?.use ? ['assistant', '✨', 'Assistant', window.claude?.use ? 'Floating button' : aiKey() ? 'Your ' + (aiKey().p === 'gemini' ? 'Gemini' : 'Claude') + ' key' : 'Add an AI key'] : null,
   ['data', '☁️', canSync() ? 'Sync & backup' : 'Backup', (canSync() ? 'Sync, ' : '') + 'backups, import and export'],
@@ -1472,8 +1576,9 @@ function renderPrefs() {
     money: () => `<label class="note">Month starts on day<select id="p-cycle">${Array.from({length:28}, (_, i) => `<option value="${i + 1}"${S.cycleDay === i + 1 ? ' selected' : ''}>${i + 1}${i === 0 ? ' (calendar month)' : ''}</option>`).join('')}</select></label>
   <div class="list"><button class="row" data-act="freeinc"><span class="grow"><b>What counts in Free to spend</b><small>Choose the accounts and items the Dashboard uses</small></span>›</button></div>
   <label class="tog row"><span class="grow"><b>Automatically pay due transactions</b><small>Marks upcoming, repetitive and subscription transactions as paid on their date.</small></span><input type="checkbox" id="p-auto"${S.autopay ? ' checked' : ''}></label>`,
-    insights: () => `<div class="oupref"><label class="tog row"><span class="grow"><b>Outlier compensation</b><small>${ouOn() ? 'Spots outliers and leaves them out of averages' : 'Off: raw averages, no outlier prompts'}</small></span><input type="checkbox" id="p-outlon"${ouOn() ? ' checked' : ''}></label>${ouOn() ? `<label class="note">How strict<select id="p-outl">${[['off', 'Manual only: nothing flagged'], ['gentle', 'Gentle: clear outliers only'], ['strict', 'Strict: catch more']].map(([k, n]) => `<option value="${k}"${ouLevel() === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>${ouLevel() === 'off' ? '' : `<label class="tog row"><span class="grow"><b>Leave out without asking</b><small>Off: ZARly asks before leaving anything out</small></span><input type="checkbox" id="p-outlauto"${S.outlAuto ? ' checked' : ''}></label>`}<div class="ouhd">Exclude outliers</div><label class="tog row ouper"><span class="grow"><b>Previous periods</b></span><input type="checkbox" id="p-outlprev"${ouPrevOff() ? '' : ' checked'}></label><label class="tog row ouper"><span class="grow"><b>Current period</b></span><input type="checkbox" id="p-outlcur"${S.outlCur ? ' checked' : ''}></label><button type="button" class="ounote" data-act="outl">View all outliers ›</button>` : ''}</div>`,
+    insights: () => `${paceSettings()}<div class="oupref"><label class="tog row"><span class="grow"><b>Outlier compensation</b><small>${ouOn() ? 'Spots outliers and leaves them out of averages' : 'Off: raw averages, no outlier prompts'}</small></span><input type="checkbox" id="p-outlon"${ouOn() ? ' checked' : ''}></label>${ouOn() ? `<label class="note">How strict<select id="p-outl">${[['off', 'Manual only: nothing flagged'], ['gentle', 'Gentle: clear outliers only'], ['strict', 'Strict: catch more']].map(([k, n]) => `<option value="${k}"${ouLevel() === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>${ouLevel() === 'off' ? '' : `<label class="tog row"><span class="grow"><b>Leave out without asking</b><small>Off: ZARly asks before leaving anything out</small></span><input type="checkbox" id="p-outlauto"${S.outlAuto ? ' checked' : ''}></label>`}<div class="ouhd">Exclude outliers</div><label class="tog row ouper"><span class="grow"><b>Previous periods</b></span><input type="checkbox" id="p-outlprev"${ouPrevOff() ? '' : ' checked'}></label><label class="tog row ouper"><span class="grow"><b>Current period</b></span><input type="checkbox" id="p-outlcur"${S.outlCur ? ' checked' : ''}></label><button type="button" class="ounote" data-act="outl">View all outliers ›</button>` : ''}</div>`,
     notify: () => `${notifCard()}
+  ${paceAlertRow()}
   ${window.VFAndroid?.feedbackWatch && isOwner() ? `<label class="tog row"><span class="grow"><b>Notify me about new feedback</b><small>Checks about every 30 minutes, even when ZARly is closed.</small></span><input type="checkbox" id="p-ibnotify"${ibNotifyOn() ? ' checked' : ''}></label>` : ''}`,
     assistant: () => `${window.claude?.use ? '' : `<div class="card" style="display:grid;gap:10px"><div><b>AI key</b><div class="note">${aiKey() ? `Using your ${aiKey().p === 'gemini' ? 'Gemini' : 'Claude'} key. It stays on this device only.` : 'Outside Claude, the assistant runs on your own Gemini or Claude key.'}</div></div><div class="two"><button type="button" class="btn${aiKey() ? ' t' : ''}" data-act="aikey">${aiKey() ? 'Change key' : 'Add a key'}</button>${aiKey() ? '<button type="button" class="btn d" data-act="aikeyrm">Remove key</button>' : ''}</div></div>`}
   ${aiReady ? `<label class="tog row"><span class="grow"><b>Floating assistant button</b><small>The ✨ bubble above the + button.</small></span><input type="checkbox" id="p-bubble"${S.aiBubble ? ' checked' : ''}></label>` : ''}`,
@@ -1501,8 +1606,12 @@ function renderImport() {
 }
 
 /* ---------- render ---------- */
-let rq = false, chartRO = null;
-function render() { if (!rq) { rq = true; requestAnimationFrame(doRender); } }
+let rq = false, chartRO = null, pageHtml = null, pageFirst = null;
+function render() {
+  // Spending pace is off for friends; the owner gets it switched on once (S.paceOwn), and can still turn it off in Edit home page
+  if (isOwner() && !S.paceOwn) setTimeout(() => { if (S.paceOwn) return; const h = S.home.find(x => x.k === 'pace'); if (h) h.on = true; S.paceOwn = true; touchS(); }, 0);
+  if (!rq) { rq = true; requestAnimationFrame(doRender); }
+}
 function doRender() {
   rq = false; const p = route.p, top = TOPS.includes(p) ? p : p === 'goal' ? 'more' : p === 'budget' ? 'budgets' : 'more';
   // Simple mode gets its own calm bottom bar: Home, Transactions, Budgets and the assistant
@@ -1511,15 +1620,20 @@ function doRender() {
   $('#ai').hidden = p !== 'assistant'; $('#page').hidden = p === 'assistant';
   $('#fab').hidden = !['home','transactions','budget','goal'].includes(p) || !!txSel;
   document.body.classList.toggle('simple', p === 'dashboard');
-  if (p === 'dashboard') { fitSimple(); requestAnimationFrame(fitSimple); setTimeout(fitSimple, 300); }
   $('#lfab').hidden = true;
   $('#aifab').hidden = !aiReady || !S.aiBubble || !['home','transactions','budgets','budget','goal','stats','more','goals','accounts','subscriptions','scheduled'].includes(p) || !!txSel;
   if (drag) { pendingRender = true; return; }
   const ae = document.activeElement; if (ae && $('#page').contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.type !== 'checkbox' && ae.type !== 'radio') { pendingRender = true; return; }
   const R = {dashboard:renderSimple, home:renderHome, transactions:renderTransactions, budgets:renderBudgets, stats:renderStats, more:renderMore, budget:() => renderBudget(route.a), goals:renderGoals, goal:() => renderGoal(route.a), subscriptions:renderSubs, scheduled:renderScheduled, loans:renderLoans, accounts:renderAccounts, categories:renderCats, allspending:renderAllSpending, prefs:renderPrefs, inbox:renderInbox, edithome:renderEditHome, editnav:renderEditNav, import:renderImport}[p];
-  if (R) $('#page').innerHTML = R();
-  if (p === 'transactions') $('#months .on')?.scrollIntoView({inline:'center', block:'nearest'});
-  mountCharts();
+  // Fixes, 3 Dec: the page is only rebuilt when its HTML changed. Sync re-renders every minute; rebuilding an identical page
+  // made the Dashboard un-fit for a frame, redrew charts and reset the Lighter fade, which showed as an occasional flicker.
+  const h = R ? R() : null, pg0 = $('#page');
+  if (h !== null && (h !== pageHtml || pg0.firstChild !== pageFirst)) {
+    pg0.innerHTML = h; pageHtml = h; pageFirst = pg0.firstChild;
+    if (p === 'dashboard') { fitSimple(); requestAnimationFrame(fitSimple); setTimeout(fitSimple, 300); }
+    if (p === 'transactions') $('#months .on')?.scrollIntoView({inline:'center', block:'nearest'});
+    mountCharts(); liteFade();
+  }
   if (!tourShown && loaded && !S.toured && !TX.size && route.p === 'home' && tourI < 0) { tourShown = true; setTimeout(startTour, 700); }
   const pg = $('#pager'); if (pg) pg.onscroll = () => { const i = Math.round(pg.scrollLeft / Math.max(1, pg.clientWidth)); $$('#dots i').forEach((d, j) => d.classList.toggle('on', i === j)); const tg = $('.ptog'); if (tg) tg.hidden = i !== 0; };
 }
@@ -1575,7 +1689,7 @@ function liteFade() { liteQ = false; try { const r = document.documentElement, g
 } catch {} }
 const liteSoon = () => { if (!liteQ) { liteQ = true; requestAnimationFrame(liteFade); } };
 addEventListener('resize', liteSoon);
-try { new MutationObserver(liteSoon).observe(document.body, {childList:true, subtree:true}); } catch {}
+try { new MutationObserver(() => liteFade()).observe(document.body, {childList:true, subtree:true}); } catch {}
 // one stylesheet for all themes: colours, a subtle background texture, and the shape of card and button corners
 { const FROSTM = 'linear-gradient(to right,#000,transparent 26px,transparent calc(100% - 26px),#000),linear-gradient(to bottom,#000,transparent 22px,transparent calc(100% - 22px),#000)'; // where a theme's frost fade shows: the card edges
   const SURF = '.card,.acc,.bud,.bud2,.addcard,.box,.sbox,.pcard,.bkcard,.st,.mini,.tile,.row,.amount,.msg:not(.u),.tcard,.smadd';
@@ -1596,13 +1710,17 @@ try { new MutationObserver(liteSoon).observe(document.body, {childList:true, sub
   const st = document.createElement('style'); st.id = 'themecss'; st.textContent = css; document.head.appendChild(st); }
 const themeKey = () => THEMES[S.look] ? S.look : 'classic';
 const viewerTheme = document.documentElement.getAttribute('data-theme');
-function applyTheme() { applyLite(); const u = $('#ucss'); if (u) u.textContent = location.hash === '#nostyle' ? '' : cleanCss(S.css || ''); const r = document.documentElement, k = themeKey(), t = THEMES[k]; r.setAttribute('data-th', k);
-  if (t.vars) { r.style.removeProperty('--acc'); r.setAttribute('data-theme', t.scheme); tellBars(); return; } // a themed look brings its own colours
-  r.style.setProperty('--acc', okColor(S.accent)); if (S.theme === 'light' || S.theme === 'dark') r.setAttribute('data-theme', S.theme); else if (viewerTheme) r.setAttribute('data-theme', viewerTheme); else r.removeAttribute('data-theme'); tellBars(); }
+// Fixes, 3 Dec: applyTheme runs again whenever settings arrive (sync, other devices); it now only touches what actually changed,
+// so an unchanged theme doesn't restyle the page or re-tint the Android bars (a possible cause of the occasional flicker).
+const setAttr = (el, a, v) => { if (v == null) { if (el.hasAttribute(a)) el.removeAttribute(a); } else if (el.getAttribute(a) !== v) el.setAttribute(a, v); };
+function applyTheme() { applyLite(); const u = $('#ucss'), uc = location.hash === '#nostyle' ? '' : cleanCss(S.css || ''); if (u && u.textContent !== uc) u.textContent = uc; const r = document.documentElement, k = themeKey(), t = THEMES[k]; setAttr(r, 'data-th', k);
+  if (t.vars) { if (r.style.getPropertyValue('--acc')) r.style.removeProperty('--acc'); setAttr(r, 'data-theme', t.scheme); tellBars(); return; } // a themed look brings its own colours
+  const acc = okColor(S.accent); if (r.style.getPropertyValue('--acc') !== acc) r.style.setProperty('--acc', acc); setAttr(r, 'data-theme', S.theme === 'light' || S.theme === 'dark' ? S.theme : viewerTheme || null); tellBars(); }
 // Android app: the page draws under the status bar. Tell the app which icon colour and bottom-bar colour fit this theme,
 // and take the status bar height (--sat) from it, directly or, inside claude.ai, through a message from the outer page.
 function tellBars() { try { const cs = getComputedStyle(document.body), nav = getComputedStyle(document.documentElement).getPropertyValue('--navbg').trim() || cs.backgroundColor;
   const rgb = (cs.backgroundColor.match(/[\d.]+/g) || [0, 0, 0]).map(Number), light = (rgb[0] * .299 + rgb[1] * .587 + rgb[2] * .114) > 150;
+  const key = light + nav; if (key === tellBars.last) return; tellBars.last = key;
   if (window.VFAndroid && VFAndroid.bars) VFAndroid.bars(light, nav); else if (window.top !== window) window.top.postMessage({vfBars:{light, nav}}, 'https://claude.ai'); } catch {} }
 window.addEventListener('message', e => { const d = e.data; if (d && typeof d.vfSat === 'number' && (e.origin === 'https://claude.ai' || e.source === window.parent) && d.vfSat >= 0 && d.vfSat < 200) { document.documentElement.style.setProperty('--sat', d.vfSat + 'px'); if (route.p === 'dashboard') fitSimple(); tellBars(); } });
 if (window.VFAndroid) document.documentElement.style.setProperty('--sab', '0px');
@@ -1752,7 +1870,7 @@ function newsLock() {
   const nb = $('#sheet').hidden ? null : $('#sheetf [data-cancel]');
   if (!nb) { seen(); return; }
   nb.removeAttribute('data-cancel'); onSheet = () => false; sheetLock = true;
-  onSheetClick = e => { if (!nb.contains(e.target)) return; seen(); sheetLock = false; closeSheet(); if (sheetQ) { const q = sheetQ; sheetQ = null; openSheet(...q); } };
+  onSheetClick = e => { if (e.target.closest('[data-newtour]')) { seen(); sheetLock = false; startNewTour(); return; } if (!nb.contains(e.target)) return; seen(); sheetLock = false; closeSheet(); if (sheetQ) { const q = sheetQ; sheetQ = null; openSheet(...q); } };
 }
 function openSheet(html, submit, click) { if (sheetLock) { sheetQ = [html, submit, click]; return; } $('#sheetf').innerHTML = html; onSheet = submit; onSheetClick = click || null; $('#sheet').hidden = false; setTimeout(() => $('#sheetf input:not([type=radio]):not([type=checkbox])')?.focus(), 30); }
 function closeSheet() { if (sheetLock) return; $('#sheet').hidden = true; onSheet = null; }
@@ -1825,6 +1943,8 @@ $('#page').addEventListener('click', async e => {
   if (d.pay) { const t = TX.get(d.pay); if (t) { const made = payTx(t); toast('Marked as paid', () => unpayTx(TX.get(t.id) || t, made)); } return; }
   if (d.skip) { const t = TX.get(d.skip); if (t) { const made = skipTx(t); toast('Skipped', () => { made.forEach(id => { const x = TX.get(id); if (x && x.paid === false) delTx(id); }); putTx(t); }); } return; }
   if (d.tx) { const t = TX.get(d.tx); if (!t) return; if (txSel) { txSel.has(t.id) ? txSel.delete(t.id) : txSel.add(t.id); render(); } else openAdd(t); return; }
+  if (d.info) { infoSheet(d.info); return; }
+  if (d.hd) { const tx = all().filter(t => t.date === d.hd && t.type === 'expense' && spendable(t) && inHomeAcct(t)); toast(parse(d.hd).toLocaleDateString('en-ZA', {weekday:'short', day:'numeric', month:'short'}) + ': ' + (tx.length ? money(Math.round(sumAmt(tx))) + ' · ' + tx.sort((a, b) => b.amt - a.amt).slice(0, 2).map(t => t.title || cat(t.cat).name).join(', ') + (tx.length > 2 ? ' +' + (tx.length - 2) : '') : 'nothing spent')); return; }
   if (d.go) return go(d.go, d.a || null);
   if ('back' in d) return back();
   if (d.acct) { homeAcct = homeAcct === d.acct ? 'all' : d.acct; render(); return; }
@@ -1855,6 +1975,7 @@ $('#page').addEventListener('click', async e => {
   if (act === 'freeinc') { freeForm(); return; }
   if (act === 'migrate') { migrateForm(); return; }
   if (act === 'apklink') { copyApkLink(); return; }
+  if (act === 'paceopt') { paceForm(); return; }
   if (act === 'migrestore') { restoreForm(); return; }
   if (act === 'migno') { S.migDone = true; touchS(); return; }
   if (act === 'aikey') { go('assistant'); keySetup(); return; }
@@ -1906,6 +2027,8 @@ $('#page').addEventListener('change', e => {
   else if (t.id === 'p-cycle') { S.cycleDay = Math.min(28, Math.max(1, parseInt(t.value) || 1)); touchS(); }
   else if (t.id === 'p-outl') { S.outl = t.value; touchS(); }
   else if (t.id === 'p-outlauto') { S.outlAuto = t.checked; touchS(); }
+  else if (t.id === 'p-pbills' || t.id === 'p-pnotify') { S.pace = {...paceOpt(), [t.id === 'p-pbills' ? 'bills' : 'notify']:t.checked}; touchS(); }
+  else if (t.id === 'p-ptarget') { S.pace = {...paceOpt(), target:Math.max(0, Math.round(parseFloat(t.value) || 0))}; touchS(); }
   else if (t.id === 'p-outlon') { S.outlOn = t.checked; touchS(); }
   else if (t.id === 'p-outlcur' || t.id === 'ou-cur') { S.outlCur = t.checked; touchS(); }
   else if (t.id === 'ou-prev' || t.id === 'p-outlprev') { S.outlPrev = t.checked; touchS(); }
@@ -2338,42 +2461,54 @@ function demoData() {
 function demoOn() { if (DEMO) return; DEMO = {S, TX, ov:simpleOv, route}; const dd = demoData(); S = dd.S; TX = new Map(dd.tx.map(t => [t.id, t])); simpleOv = null; fmtr = null; }
 function demoOff() { if (!DEMO) return; const was = DEMO; DEMO = null; S = was.S; TX = was.TX; simpleOv = was.ov; fmtr = null; applyTheme(); if (was.snap) onSnap(was.snap); }
 const TOUR = [
-  {t:'Welcome to ZARly', b:"Here's a quick tour. It uses made-up example money, so none of these numbers are yours. Your own data comes back when it ends, and you can replay it from Settings › About › App tour."},
-  {go:'home', t:'Your accounts', b:'Your banks with their accounts and balances. Tap one to see the home page for just that account. Set them up in More › Accounts.', sel:'.acl'},
-  {go:'home', t:'This month at a glance', b:'Money in vs money out for your money month, next to the payments coming up. Tap either one for the detail.', sel:'.duo:has(.s2)'},
-  {go:'home', t:'Smart insights', b:'Highlights about your spending compared with last month. Tap through for the full Stats.', sel:'.ins'},
-  {go:'home', t:'Add a transaction', b:'Tap + to log spending or income; tap the calculator if you need to do a sum. Choose Transfer to move money between your own accounts.', sel:'#fab'},
-  {go:'home', when:() => aiReady && S.aiBubble, t:'Your assistant', b:'Tap ✨ to ask the assistant. Say "spent R85 on coffee", attach a receipt or statement, set up a budget, or ask how your month is going.', sel:'#aifab'},
-  {go:'dashboard', t:'Dashboard', b:'Your month on one screen. Tap the gauge in the bottom bar any time.', sel:'#nav a[data-p=dashboard]'},
-  {go:'dashboard', t:'Free to spend', b:"What's in your spending accounts, minus upcoming payments and what's left in your budgets. The gauge shows how much is still free, and the daily amount keeps you on track until payday. Tap the sliders to choose what counts.", sel:'.smg'},
-  {go:'dashboard', t:'Available vs set aside', b:"Money in savings pockets isn't counted as available. Mark an account as a pocket in More › Accounts.", sel:'.sma'},
-  {go:'transactions', t:'Transactions', b:'Every transaction by month. Search, filter by category, or select several to change or delete them together.', sel:'#months'},
-  {go:'budgets', t:'Budgets', b:'Budgets for a month, a week or a trip. Inside a budget you can give categories their own limits, like Groceries R3 200 and Dining R1 000.', sel:'.bud2'},
-  {go:'stats', t:'Stats', b:'Spending habits, comparisons with last month and last year, and averages over time.', sel:'.months'},
-  {go:'more', t:'Everything else', b:'Every page that isn\'t on your bottom bar, plus Settings, lives here.', sel:'.tiles'},
-  {go:'more', when:() => canSync(), t:'Tell Vern what you think', b:'Send ideas or report a problem. It goes straight to Vern.', sel:'[data-act="feedback"]'},
-  {go:'prefs', a:'notify', when:() => canNotify(), t:'Reminders and insights', b:'Optional notifications: a nudge to log spending, a weekly insight message and payment reminders, each on your own schedule.', sel:'label.tog:has([data-nf="insight.on"])'},
-  {go:'prefs', a:'data', when:() => canSync() && !syOn(), t:'Sync across devices', b:'Optional: sign in with any email to back up your data and use it on more than one phone.', sel:'#syEmail'},
-  {go:'prefs', a:'data', t:'Backups', b:'Save everything to one file, and restore it in either version of the app.', sel:'[data-act="backup"]'},
-  {go:'prefs', a:'money', t:'Make it yours', b:'Set the day your money month starts (payday) here. Theme and colours are in Settings › Appearance, and Import from Cashew is in Settings › Backup.', sel:'#p-cycle'},
-  {go:'home', t:"You're all set", b:'Your own data is back. Replay this tour any time from Settings › About › App tour.'}
+  {id:'welcome', t:'Welcome to ZARly', b:"Here's a quick tour. It uses made-up example money, so none of these numbers are yours. Your own data comes back when it ends, and you can replay it from Settings › About › App tour."},
+  {id:'accounts', go:'home', t:'Your accounts', b:'Your banks with their accounts and balances. Set them up in More › Accounts.', sel:'.acl'},
+  {id:'acctfilter', go:'home', t:'Bank/account filtering', b:'Tap a bank or an account to filter Home to just that money: the month summary, insights, Spending pace and the heat map all follow it. A bar at the top shows what you\'re filtering; tap Show all, or the bank or account again, to see everything.', sel:'.acl'},
+  {id:'month', go:'home', t:'This month at a glance', b:'Money in vs money out for your money month, next to the payments coming up. Tap either one for the detail.', sel:'.duo:has(.s2)'},
+  {id:'insights', go:'home', t:'Smart insights', b:'Highlights about your spending compared with last month. Tap through for the full Stats.', sel:'.ins'},
+  {id:'pace', go:'home', home:'pace', t:'Spending pace', b:'Your everyday spending this week against your usual week, or a weekly target you set. Bills that repeat with no end date are left out unless you change that. Add it to Home in Settings › Layout › Home page.', sel:'.card:has([data-info="pace"])'},
+  {id:'info', go:'home', home:'pace', t:'What a card counts', b:'Tap (i) on a card for a plain explanation of what it counts and where to change it. The sliders open that card\'s options.', sel:'.card [data-info="pace"]'},
+  {id:'heatmap', go:'home', home:'heatmap', t:'Spending heat map', b:'Your last 4 weeks as a calendar: white means nothing spent, darker means more. Tap a day to see what you spent. Add it to Home in Settings › Layout › Home page.', sel:'.hmw'},
+  {id:'add', go:'home', t:'Add a transaction', b:'Tap + to log spending or income; tap the calculator if you need to do a sum. Choose Transfer to move money between your own accounts.', sel:'#fab'},
+  {id:'ai', go:'home', when:() => aiReady && S.aiBubble, t:'Your assistant', b:'Tap ✨ to ask the assistant. Say "spent R85 on coffee", attach a receipt or statement, set up a budget, or ask how your month is going.', sel:'#aifab'},
+  {id:'dash', go:'dashboard', t:'Dashboard', b:'Your month on one screen. Tap the gauge in the bottom bar any time.', sel:'#nav a[data-p=dashboard]'},
+  {id:'free', go:'dashboard', t:'Free to spend', b:"What's in your spending accounts, minus upcoming payments and what's left in your budgets. The gauge shows how much is still free, and the daily amount keeps you on track until payday. Tap the sliders to choose what counts.", sel:'.smg'},
+  {id:'avail', go:'dashboard', t:'Available vs set aside', b:"Money in savings pockets isn't counted as available. Mark an account as a pocket in More › Accounts.", sel:'.sma'},
+  {id:'tx', go:'transactions', t:'Transactions', b:'Every transaction by month. Search, filter by category, or select several to change or delete them together.', sel:'#months'},
+  {id:'budgets', go:'budgets', t:'Budgets', b:'Budgets for a month, a week or a trip. Inside a budget you can give categories their own limits, like Groceries R3 200 and Dining R1 000.', sel:'.bud2'},
+  {id:'stats', go:'stats', t:'Stats', b:'Spending habits, comparisons with last month and last year, and averages over time.', sel:'.months'},
+  {id:'more', go:'more', t:'Everything else', b:'Every page that isn\'t on your bottom bar, plus Settings, lives here.', sel:'.tiles'},
+  {id:'feedback', go:'more', when:() => canSync(), t:'Tell Vern what you think', b:'Send ideas or report a problem. It goes straight to Vern.', sel:'[data-act="feedback"]'},
+  {id:'notify', go:'prefs', a:'notify', when:() => canNotify(), t:'Reminders and insights', b:'Optional notifications: a nudge to log spending, a weekly insight message and payment reminders, each on your own schedule.', sel:'label.tog:has([data-nf="insight.on"])'},
+  {id:'sync', go:'prefs', a:'data', when:() => canSync() && !syOn(), t:'Sync across devices', b:'Optional: sign in with any email to back up your data and use it on more than one phone.', sel:'#syEmail'},
+  {id:'backup', go:'prefs', a:'data', t:'Backups', b:'Save everything to one file, and restore it in either version of the app.', sel:'[data-act="backup"]'},
+  {id:'prefs', go:'prefs', a:'money', t:'Make it yours', b:'Set the day your money month starts (payday) here. Theme and colours are in Settings › Appearance, and Import from Cashew is in Settings › Backup.', sel:'#p-cycle'},
+  {id:'done', go:'home', t:"You're all set", b:'Your own data is back. Replay this tour any time from Settings › About › App tour.'}
 ];
 let tourI = -1, tourShown = false, tourDir = 1;
 const visibleEl = sel => { const el = sel && $(sel); if (!el) return null; const r = el.getBoundingClientRect(); return r.width && r.height && getComputedStyle(el).visibility !== 'hidden' ? el : null; };
 function tourView(st) { const want = st.go || route.p;
+  if (st.home && DEMO) { const h = S.home.find(x => x.k === st.home); if (h && !h.on) { h.on = true; if (route.p === want) render(); } }
   if (route.p !== want || st.go) { route = {p:want, a:st.a || null, off:0}; render(); window.scrollTo(0, 0); } }
-function startTour() { tourI = 0; tourDir = 1; demoOn(); route = {p:'home', a:null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 120); }
-function endTour() { $('#tour').hidden = true; tourI = -1; demoOff(); route = {p:'home', a:null, off:0}; if (location.hash.slice(1) !== 'home') history.replaceState(null, '', '#home'); render(); if (!S.toured) { S.toured = true; touchS(); } }
+function startTour() { tourSet = null; tourI = 0; tourDir = 1; demoOn(); route = {p:'home', a:null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 120); }
+function endTour() { $('#tour').hidden = true; tourI = -1; demoOff(); route = {p:'home', a:null, off:0}; if (location.hash.slice(1) !== 'home') history.replaceState(null, '', '#home'); render(); const ids = tourList().map(x => x.id), seen = tourSeen(); tourSet = null; S.tourSeen = [...new Set([...seen, ...ids])]; S.toured = true; touchS(); }
+// Tour steps someone already knows. New features get a tour step with a new id; What's new then offers "Show me" for steps not seen yet
+const TOUR_OLD = ['welcome','accounts','month','insights','add','ai','dash','free','avail','tx','budgets','stats','more','feedback','notify','sync','backup','prefs','done'];
+let tourSet = null; // null = the full tour, otherwise just these steps
+const tourList = () => tourSet || TOUR;
+function tourSeen() { if (!Array.isArray(S.tourSeen)) return S.toured ? TOUR_OLD : []; return S.tourSeen; }
+function tourNew() { if (!S.toured) return []; const seen = tourSeen(); return TOUR.filter(x => !seen.includes(x.id) && x.id !== 'welcome' && x.id !== 'done' && (!x.when || x.when())); }
+function startNewTour() { const n = tourNew(); if (!n.length) return; closeSheet(); tourSet = n; tourI = 0; tourDir = 1; demoOn(); route = {p:n[0].go || 'home', a:null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 160); }
 function showTour() {
-  const st = TOUR[tourI]; if (!st) return endTour();
-  if (st.when && !st.when()) { tourI += tourDir; if (tourI < 0) { tourI = 0; tourDir = 1; } return tourI >= TOUR.length ? endTour() : showTour(); }
+  const st = tourList()[tourI]; if (!st) return endTour();
+  if (st.when && !st.when()) { tourI += tourDir; if (tourI < 0) { tourI = 0; tourDir = 1; } return tourI >= tourList().length ? endTour() : showTour(); }
   tourView(st);
   setTimeout(() => {
     const el = visibleEl(st.sel);
-    if (st.sel && !el) { tourI += tourDir; if (tourI < 0) { tourI = 0; tourDir = 1; } return tourI >= TOUR.length ? endTour() : showTour(); } // not on this phone / mode: skip it
-    const avail = TOUR.filter(x => !x.when || x.when()), pos = avail.indexOf(st) + 1;
+    if (st.sel && !el) { tourI += tourDir; if (tourI < 0) { tourI = 0; tourDir = 1; } return tourI >= tourList().length ? endTour() : showTour(); } // not on this phone / mode: skip it
+    const avail = tourList().filter(x => !x.when || x.when()), pos = avail.indexOf(st) + 1;
     $('#tours').textContent = `${pos || tourI + 1} of ${avail.length}`; $('#tourt').textContent = st.t; if (st.t.includes('ZARly')) $('#tourt').innerHTML = esc(st.t).replace('ZARly', '<span class="wm"><b>ZAR</b><i>ly</i></span>'); $('#tourb').textContent = st.b;
-    $('[data-tour="back"]').hidden = tourI === 0; $('[data-tour="next"]').textContent = tourI === TOUR.length - 1 ? 'Done' : 'Next';
+    $('[data-tour="back"]').hidden = tourI === 0; $('[data-tour="next"]').textContent = tourI === tourList().length - 1 ? 'Done' : 'Next';
     const hole = $('.thole'), card = $('.tcard');
     if (!el) { hole.className = 'thole none'; hole.removeAttribute('style'); card.style.top = '50%'; card.style.transform = 'translateY(-50%)'; card.style.bottom = ''; }
     else { const fixed = getComputedStyle(el).position === 'fixed' || el.closest('nav'); if (!fixed) el.scrollIntoView({block:'center', behavior:'instant'});
@@ -2385,8 +2520,8 @@ function showTour() {
     setTimeout(() => $('[data-tour="next"]').focus({preventScroll:true}), 30);
   }, 90);
 }
-$('#tour').addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; const a = b.dataset.tour; if (a === 'skip') endTour(); else if (a === 'back') { tourDir = -1; tourI = Math.max(0, tourI - 1); showTour(); } else { tourDir = 1; tourI++; tourI >= TOUR.length ? endTour() : showTour(); } });
-document.addEventListener('keydown', e => { if (tourI < 0) return; if (e.key === 'Escape') endTour(); else if (e.key === 'ArrowRight') { tourDir = 1; tourI++; tourI >= TOUR.length ? endTour() : showTour(); } else if (e.key === 'ArrowLeft' && tourI > 0) { tourDir = -1; tourI--; showTour(); } });
+$('#tour').addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; const a = b.dataset.tour; if (a === 'skip') endTour(); else if (a === 'back') { tourDir = -1; tourI = Math.max(0, tourI - 1); showTour(); } else { tourDir = 1; tourI++; tourI >= tourList().length ? endTour() : showTour(); } });
+document.addEventListener('keydown', e => { if (tourI < 0) return; if (e.key === 'Escape') endTour(); else if (e.key === 'ArrowRight') { tourDir = 1; tourI++; tourI >= tourList().length ? endTour() : showTour(); } else if (e.key === 'ArrowLeft' && tourI > 0) { tourDir = -1; tourI--; showTour(); } });
 addEventListener('resize', () => { if (tourI >= 0) showTour(); });
 
 /* ---------- drag to reorder ---------- */
