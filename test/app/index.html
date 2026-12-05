@@ -531,7 +531,8 @@ function whatsNew(all_) {
   const items = NEWS.filter(([v]) => all_ ? true : v > seen && v <= WEB_V || v === WEB_V && v === seen && (newsKeySeen() || newsKey()) !== newsKey()).slice(0, all_ ? 12 : 6);
   if (all_) markNews(); // after an update, newsLock() marks it seen when Nice is tapped
   if (!items.length) return;
-  openSheet(`<h2>What's new</h2>${items.map(([v, l], i) => `<div style="margin:10px 0 0">${i ? '<div style="border-top:1px solid var(--line);margin:12px 0 2px"></div>' : ''}<ul style="margin:4px 0 0;padding-left:20px">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${!i && tourNew().length ? `<button type="button" class="btn t w" data-newtour style="margin-top:10px">Show me</button>` : ''}</div>`).join('')}<button type="button" class="btn w" data-cancel style="margin-top:14px">Nice</button>`, () => true, e => { if (e.target.closest('[data-newtour]')) startNewTour(); });
+  newsTour = tourFor(items[0][0]);
+  openSheet(`<h2>What's new</h2>${items.map(([v, l], i) => `<div style="margin:10px 0 0">${i ? '<div style="border-top:1px solid var(--line);margin:12px 0 2px"></div>' : ''}<ul style="margin:4px 0 0;padding-left:20px">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${!i && newsTour.length ? `<button type="button" class="btn t w" data-newtour style="margin-top:10px">Show me</button>` : ''}</div>`).join('')}<button type="button" class="btn w" data-cancel style="margin-top:14px">Nice</button>`, () => true, e => { if (e.target.closest('[data-newtour]')) startNewTour(); });
 }
 function updInfo() { try { return window.VFAndroid && VFAndroid.updateStatus ? JSON.parse(VFAndroid.updateStatus()) : null; } catch { return null; } }
 function updCard() { const u = updInfo(); if (!u) return window.VFAndroid ? `<div class="card"><b>App updates</b><div class="note">Install the latest ZARly APK once by hand to get update checks here.</div></div>` : '';
@@ -556,8 +557,8 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   if (seen == null) { try { localStorage.setItem('vf-seen-v', String(WEB_V - 1)); } catch {} }
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
-const WEB_V = 45; // set by publish-web.sh
-const WEB_BUILD = 5; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_V = 46; // set by publish-web.sh
+const WEB_BUILD = 1; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
@@ -2463,12 +2464,12 @@ function demoOff() { if (!DEMO) return; const was = DEMO; DEMO = null; S = was.S
 const TOUR = [
   {id:'welcome', t:'Welcome to ZARly', b:"Here's a quick tour. It uses made-up example money, so none of these numbers are yours. Your own data comes back when it ends, and you can replay it from Settings › About › App tour."},
   {id:'accounts', go:'home', t:'Your accounts', b:'Your banks with their accounts and balances. Set them up in More › Accounts.', sel:'.acl'},
-  {id:'acctfilter', go:'home', t:'Bank/account filtering', b:'Tap a bank or an account to filter Home to just that money: the month summary, insights, Spending pace and the heat map all follow it. A bar at the top shows what you\'re filtering; tap Show all, or the bank or account again, to see everything.', sel:'.acl'},
+  {id:'acctfilter', v:45, go:'home', t:'Bank/account filtering', b:'Tap a bank or an account to filter Home to just that money: the month summary, insights, Spending pace and the heat map all follow it. A bar at the top shows what you\'re filtering; tap Show all, or the bank or account again, to see everything.', sel:'.acl'},
   {id:'month', go:'home', t:'This month at a glance', b:'Money in vs money out for your money month, next to the payments coming up. Tap either one for the detail.', sel:'.duo:has(.s2)'},
   {id:'insights', go:'home', t:'Smart insights', b:'Highlights about your spending compared with last month. Tap through for the full Stats.', sel:'.ins'},
-  {id:'pace', go:'home', home:'pace', t:'Spending pace', b:'Your everyday spending this week against your usual week, or a weekly target you set. Bills that repeat with no end date are left out unless you change that. Add it to Home in Settings › Layout › Home page.', sel:'.card:has([data-info="pace"])'},
-  {id:'info', go:'home', home:'pace', t:'What a card counts', b:'Tap (i) on a card for a plain explanation of what it counts and where to change it. The sliders open that card\'s options.', sel:'.card [data-info="pace"]'},
-  {id:'heatmap', go:'home', home:'heatmap', t:'Spending heat map', b:'Your last 4 weeks as a calendar: white means nothing spent, darker means more. Tap a day to see what you spent. Add it to Home in Settings › Layout › Home page.', sel:'.hmw'},
+  {id:'pace', v:45, go:'home', home:'pace', t:'Spending pace', b:'Your everyday spending this week against your usual week, or a weekly target you set. Bills that repeat with no end date are left out unless you change that. Add it to Home in Settings › Layout › Home page.', sel:'.card:has([data-info="pace"])'},
+  {id:'info', v:45, go:'home', home:'pace', t:'What a card counts', b:'Tap (i) on a card for a plain explanation of what it counts and where to change it. The sliders open that card\'s options.', sel:'.card [data-info="pace"]'},
+  {id:'heatmap', v:45, go:'home', home:'heatmap', t:'Spending heat map', b:'Your last 4 weeks as a calendar: white means nothing spent, darker means more. Tap a day to see what you spent. Add it to Home in Settings › Layout › Home page.', sel:'.hmw'},
   {id:'add', go:'home', t:'Add a transaction', b:'Tap + to log spending or income; tap the calculator if you need to do a sum. Choose Transfer to move money between your own accounts.', sel:'#fab'},
   {id:'ai', go:'home', when:() => aiReady && S.aiBubble, t:'Your assistant', b:'Tap ✨ to ask the assistant. Say "spent R85 on coffee", attach a receipt or statement, set up a budget, or ask how your month is going.', sel:'#aifab'},
   {id:'dash', go:'dashboard', t:'Dashboard', b:'Your month on one screen. Tap the gauge in the bottom bar any time.', sel:'#nav a[data-p=dashboard]'},
@@ -2498,7 +2499,11 @@ let tourSet = null; // null = the full tour, otherwise just these steps
 const tourList = () => tourSet || TOUR;
 function tourSeen() { if (!Array.isArray(S.tourSeen)) return S.toured ? TOUR_OLD : []; return S.tourSeen; }
 function tourNew() { if (!S.toured) return []; const seen = tourSeen(); return TOUR.filter(x => !seen.includes(x.id) && x.id !== 'welcome' && x.id !== 'done' && (!x.when || x.when())); }
-function startNewTour() { const n = tourNew(); if (!n.length) return; closeSheet(); tourSet = n; tourI = 0; tourDir = 1; demoOn(); route = {p:n[0].go || 'home', a:null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 160); }
+// "Show me" in What's new (Fixes, 5 Dec): new steps not seen yet; otherwise that version's steps (tagged v:N), so the button is
+// there even if the steps were seen in a test build or the first tour was skipped, matching the What's new text
+let newsTour = [];
+function tourFor(v) { const n = tourNew(); return n.length ? n : TOUR.filter(x => x.v === v && (!x.when || x.when())); }
+function startNewTour() { const n = newsTour.length ? newsTour : tourNew(); newsTour = []; if (!n.length) return; closeSheet(); tourSet = n; tourI = 0; tourDir = 1; demoOn(); route = {p:n[0].go || 'home', a:null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 160); }
 function showTour() {
   const st = tourList()[tourI]; if (!st) return endTour();
   if (st.when && !st.when()) { tourI += tourDir; if (tourI < 0) { tourI = 0; tourDir = 1; } return tourI >= tourList().length ? endTour() : showTour(); }
