@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZARly</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZARly">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0F3D2E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -505,6 +512,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
+  [47, ['ZARly now works on iPhone too: open the link in Safari and add it to your Home Screen. Reminders included.']],
   [45, ['Fixed an occasional screen flicker', 'The spending heat map now shows your last 4 weeks as a calendar. New: Spending pace shows your everyday spending this week against your usual week or a target you set. Add it to Home in Settings › Layout › Home page. Tap (i) on a card to see what it counts, and tap a bank or account on Home to filter it. Tap Show me to see what\'s new.']],
   [44, ['Transactions now follows your budget period, so each page matches Stats and your budgets']],
   [42, ['Stats now leaves outliers out everywhere on the page when Exclude outliers is on, including the 12-period chart', 'Lighter effects now keeps the card colours and scrolls smoothly on Drakensberg and Namaqualand', 'Karkloof scrolls smoothly, with clearer glass and a stronger mist-to-green fade down the screen']],
@@ -544,7 +552,10 @@ function otestSync() { try { if (window.VFAndroid?.setOwnerTest && canSync()) VF
 document.addEventListener('change', e => { if (e.target.id === 'p-otest') { try { localStorage.setItem('vf-otest', e.target.checked ? '1' : '0'); } catch {} otestSync(); if (e.target.checked) { try { VFAndroid.checkUpdate(); } catch {} pollUpd(); } } });
 // Owner only: copy the download link for the released APK (the same file publish-apk.sh puts in the public repo) to paste in chats
 const APK_URL = 'https://raw.githubusercontent.com/VernardHELT/verns-financials-app/main/apk/ZARly.apk';
-const apkShareCard = () => isOwner() && window.VFAndroid ? `<div class="card" style="display:grid;gap:8px"><div><b>Share the app</b><div class="note">Owner only. Copies the download link for the released ZARly app, never a test version. Paste it in a chat and friends tap it on their phone to install.</div></div><button type="button" class="btn t" data-act="apklink">Copy APK link</button></div>` : '';
+const apkShareCard = () => isOwner() && window.VFAndroid ? `<div class="card" style="display:grid;gap:8px"><div><b>Share the app</b><div class="note">Owner only. Copies the download link for the released ZARly app, never a test version. Paste it in a chat and friends tap it on their phone to install. iPhone friends open their link in Safari, then tap Share › Add to Home Screen.</div></div><div class="two"><button type="button" class="btn t" data-act="apklink">Copy APK link</button><button type="button" class="btn t" data-act="weblink">Copy iPhone link</button></div></div>` : '';
+function copyLink(url, what) {
+  const shown = () => openSheet(`<h2>${esc(what)}</h2><p class="note" style="margin-top:-6px">Copying didn't work here. Press and hold the link to copy it.</p><input readonly value="${esc(url)}" onfocus="this.select()"><button type="button" class="btn w" data-cancel style="margin-top:10px">Done</button>`, () => true);
+  try { navigator.clipboard.writeText(url).then(() => toast(what + ' copied. Paste it in a chat'), shown); } catch { shown(); } }
 function copyApkLink() {
   const shown = () => openSheet(`<h2>APK link</h2><p class="note" style="margin-top:-6px">Copying didn't work here. Press and hold the link to copy it.</p><input readonly value="${APK_URL}" onfocus="this.select()"><button type="button" class="btn w" data-cancel style="margin-top:10px">Done</button>`, () => true);
   try { navigator.clipboard.writeText(APK_URL).then(() => toast('APK link copied. Paste it in a chat'), shown); } catch { shown(); }
@@ -557,9 +568,19 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   if (seen == null) { try { localStorage.setItem('vf-seen-v', String(WEB_V - 1)); } catch {} }
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
-const WEB_V = 46; // set by publish-web.sh
+const WEB_V = 47; // set by publish-web.sh
 const WEB_BUILD = 1; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
+// iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
+// Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
+const IS_WEB = !IS_PHONE && location.protocol === 'https:' && /\.github\.io$/.test(location.hostname);
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = (() => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { return false; } })();
+const WEB_URL = 'https://vernardhelt.github.io/verns-financials-app/app/index.html';
+const VAPID_PUB = 'BOc2PbZm2pkv8aBNUCRPQHT3BpwJ7yCIXohcikLrwGljW-JF2WS_OYVQgbUcHjTZKNwM0tq_vcwOWGOf76PTSAc';
+if (IS_WEB && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const webPushOK = () => IS_WEB && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && (!IS_IOS || IS_STANDALONE);
+const needsHomeScreen = () => IS_WEB && IS_IOS && !IS_STANDALONE;
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
 let route = {p: TOPS.concat(SUBS).includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home', a: null, off: 0};
@@ -764,7 +785,8 @@ function syncStart() {
 // which schedules the notifications so they arrive even when ZARly is closed.
 const NF_DEF = {remind:{on:false, every:7, time:'18:00'}, insight:{on:false, every:7, time:'09:00'}, bills:{on:false, ahead:1, time:'08:00'}};
 let NF = (() => { try { const j = JSON.parse(localStorage.getItem('vf-notif') || 'null') || {}; return {remind:{...NF_DEF.remind, ...j.remind}, insight:{...NF_DEF.insight, ...j.insight}, bills:{...NF_DEF.bills, ...j.bills}}; } catch { return JSON.parse(JSON.stringify(NF_DEF)); } })();
-const canNotify = () => !!(window.VFAndroid && typeof VFAndroid.setNotifications === 'function');
+const canNotify = () => !!(window.VFAndroid && typeof VFAndroid.setNotifications === 'function') || webPushOK();
+const isAndroidNF = () => !!(window.VFAndroid && typeof VFAndroid.setNotifications === 'function');
 const EVERY = [[1, 'Every day'], [3, 'Every 3 days'], [7, 'Every week'], [14, 'Every 2 weeks'], [30, 'Every month']];
 // What counts in Free to spend: S.freeOff lists what's switched off ('bills', 'budgets', 'fuel', 'owed', or 'b:<budget id>' for one budget).
 const freeOff = () => new Set(S.freeOff || []);
@@ -823,32 +845,95 @@ function pushNotif() {
   if (!canNotify() || !loaded || DEMO) return;
   const items = sortTx(unpaid().filter(t => t.type === 'expense' && t.date >= today() && t.date <= addDays(today(), 45)), 1).slice(0, 40).map(t => ({id:t.id, date:t.date, title:t.title || cat(t.cat).name, amt:money(t.amt)}));
   const payload = {remind:{...NF.remind, ...remindText()}, insight:{...NF.insight, ...insightText(NF.insight.every), asOf:Date.now()}, bills:{...NF.bills, items}};
+  if (!isAndroidNF()) { webPushSave(payload); return; }
   try { VFAndroid.setNotifications(JSON.stringify(payload)); } catch {}
+}
+/* Web push (iPhone Home Screen app): the page works out every notification for the next 60 days, the way the Android app
+   schedules them, and saves that list with this phone's push address in Firestore (users/{uid}/push/{device}).
+   The push sender (a GitHub Action every 10 minutes) sends whatever is due. Opening the app refreshes the list. */
+const NF_DAY = 864e5, NF_HORIZON = 60;
+function nfAt(ymdStr, time) { const [y, m, d] = ymdStr.split('-').map(Number), [h, mi] = String(time || '09:00').split(':').map(x => +x || 0); return new Date(y, m - 1, d, h, mi, 0, 0).getTime(); }
+function nfNext(k) { // same rule as Android: the first one 'every' days from when it's switched on (daily: the next time that time comes round), then every 'every' days
+  const c = NF[k], sig = `${c.every}|${c.time}`, now = Date.now(); let st = {}; try { st = JSON.parse(localStorage.getItem('vf-nf-next') || '{}'); } catch {}
+  let next = st[k]?.sig === sig ? +st[k].at : 0;
+  if (!next) { next = nfAt(today(), c.time) + (c.every === 1 ? 0 : c.every * NF_DAY); while (next <= now) next += NF_DAY; }
+  while (next <= now) next += c.every * NF_DAY;
+  st[k] = {sig, at:next}; try { localStorage.setItem('vf-nf-next', JSON.stringify(st)); } catch {} return next;
+}
+function nfQueue(p) {
+  const now = Date.now(), end = now + NF_HORIZON * NF_DAY, q = [];
+  for (const k of ['remind', 'insight']) { const c = p[k]; if (!c.on) { try { const st = JSON.parse(localStorage.getItem('vf-nf-next') || '{}'); delete st[k]; localStorage.setItem('vf-nf-next', JSON.stringify(st)); } catch {} continue; }
+    for (let at = nfNext(k), n = 0; at <= end && n < 40; at += c.every * NF_DAY, n++) {
+      // like Android: once the numbers would be old, the insight message just invites you to open the app
+      const old = k === 'insight' && at - c.asOf > c.every * NF_DAY * 1.5;
+      q.push({at, tag:k, title:old ? 'Your ZARly update' : c.title, body:old ? 'Open ZARly to see how your spending is going.' : c.body}); } }
+  if (p.bills.on) { const ah = +p.bills.ahead || 0, w = ah === 0 ? 'today' : ah === 1 ? 'tomorrow' : `in ${ah} days`;
+    for (const it of p.bills.items) { const at = nfAt(addDays(it.date, -ah), p.bills.time); if (at > now && at <= end) q.push({at, tag:'bill-' + it.id, title:`${it.title} is due ${w}`, body:`${it.amt} · open ZARly to mark it paid.`}); } }
+  return q.sort((a, b) => a.at - b.at).slice(0, 150);
+}
+const b64uBytes = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function webSub(ask) { // this phone's push address; asks for permission only when ask is true (it must follow a tap)
+  if (!webPushOK()) return null;
+  if (Notification.permission !== 'granted') { if (!ask) return null; if (await Notification.requestPermission() !== 'granted') return null; }
+  const reg = await navigator.serviceWorker.ready;
+  return await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64uBytes(VAPID_PUB)});
+}
+const webDev = () => { let d = localStorage.getItem('vf-dev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 12); try { localStorage.setItem('vf-dev', d); } catch {} } return d; };
+async function webPushDoc(fields) { // writes (or with null, removes) this phone's push document
+  const tok = await fbAnyToken(), uid = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).user_id, name = `${FSP()}/users/${uid}/push/${webDev()}`;
+  const w = fields ? {update:{name, fields}, updateTransforms:[{fieldPath:'t', setToServerValue:'REQUEST_TIME'}]} : {delete:name};
+  const r = await fetch(`https://firestore.googleapis.com/v1/${FSP()}:commit`, {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + tok}, body:JSON.stringify({writes:[w]})});
+  if (!r.ok) throw new Error('Could not save reminders (' + r.status + ')');
+}
+let wpBusy = false;
+async function webPushSave(p, extra = []) {
+  if (wpBusy) return; wpBusy = true;
+  try { const any = p.remind.on || p.insight.on || p.bills.on || extra.length, sub = any ? await webSub(false) : null;
+    const q = sub ? [...extra, ...nfQueue(p)] : [], key = sub ? JSON.stringify([sub.endpoint, q]) : '';
+    if (key === (localStorage.getItem('vf-wp-last') || '') && !extra.length) return;
+    if (sub) await webPushDoc({sub:{stringValue:JSON.stringify(sub)}, j:{stringValue:JSON.stringify(q)}, app:{stringValue:'ios-web'}});
+    else if (localStorage.getItem('vf-wp-last')) await webPushDoc(null);
+    try { localStorage.setItem('vf-wp-last', key); } catch {}
+  } catch {} finally { wpBusy = false; }
+}
+// A notification right now, from the app itself (test button, Spending pace): Android, or the Home Screen app while it's open
+async function notifyNow(title, body) {
+  if (window.VFAndroid?.testNotification) { try { VFAndroid.testNotification(JSON.stringify({title, body})); return true; } catch { return false; } }
+  if (webPushOK() && Notification.permission === 'granted') { try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(title, {body, icon:'icon-192.png', tag:'now'}); return true; } catch {} }
+  return false;
 }
 let nfTimer = null; const queueNotif = () => { clearTimeout(nfTimer); nfTimer = setTimeout(pushNotif, 4000); };
 function saveNF() { try { localStorage.setItem('vf-notif', JSON.stringify(NF)); } catch {} pushNotif(); }
-function nfPerm() { try { return VFAndroid.notifPermission ? String(VFAndroid.notifPermission()) : 'granted'; } catch { return 'granted'; } }
+function nfPerm() { if (!isAndroidNF()) { try { return Notification.permission === 'default' ? 'prompt' : Notification.permission; } catch { return 'denied'; } } try { return VFAndroid.notifPermission ? String(VFAndroid.notifPermission()) : 'granted'; } catch { return 'granted'; } }
+function nfAsk() { if (isAndroidNF()) { try { VFAndroid.requestNotifPermission(); } catch {} return; } webSub(true).then(() => { pushNotif(); render(); }, () => render()); }
 function notifCard() {
-  if (!canNotify()) return `<div><div class="sec" style="margin:0">Reminders & insights</div><p class="note" style="margin:4px 0 0">Optional reminders and weekly insight messages work in the ZARly Android app.</p></div>`;
+  if (!canNotify()) return `<div><div class="sec" style="margin:0">Reminders & insights</div><p class="note" style="margin:4px 0 0">${needsHomeScreen() ? 'On iPhone, reminders work once ZARly is on your Home Screen: in Safari tap Share (under ••• on newer iPhones), then Add to Home Screen, and open ZARly from there.' : 'Optional reminders and weekly insight messages work in the ZARly Android app, and on iPhone once ZARly is on the Home Screen.'}</p></div>`;
   const perm = nfPerm(), sel = (k, v) => `<select data-nf="${k}.every">${EVERY.map(([d, n]) => `<option value="${d}"${+v === d ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
   const row = (k, title, sub, extra) => `<label class="tog row"><span class="grow"><b>${title}</b><small>${sub}</small></span><input type="checkbox" data-nf="${k}.on"${NF[k].on ? ' checked' : ''}></label>${NF[k].on ? `<div class="two" style="margin:-2px 0 6px">${extra}<label class="note">At<input type="time" data-nf="${k}.time" value="${esc(NF[k].time)}"></label></div>` : ''}`;
   return `<div style="display:grid;gap:6px"><div class="sec" style="margin:0">Reminders & insights</div>
     ${row('remind', 'Reminder to log spending', 'A nudge to add anything you missed.', `<label class="note">How often${sel('remind', NF.remind.every)}</label>`)}
     ${row('insight', 'Insight messages', 'How much you spent, what’s free to spend, and any budgets over.', `<label class="note">How often${sel('insight', NF.insight.every)}</label>`)}
     ${row('bills', 'Upcoming payment reminders', 'Before each upcoming payment or subscription is due.', `<label class="note">When<select data-nf="bills.ahead">${[[0, 'On the day'], [1, '1 day before'], [2, '2 days before'], [3, '3 days before']].map(([d, n]) => `<option value="${d}"${+NF.bills.ahead === d ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`)}
-    ${(NF.remind.on || NF.insight.on || NF.bills.on) && perm === 'denied' ? `<p class="note c-exp" style="margin:0">Notifications are switched off for ZARly in your phone’s settings, so these can’t show. <button type="button" class="chip" data-act="nfperm" style="display:inline-flex">Allow notifications</button></p>` : ''}
+    ${(NF.remind.on || NF.insight.on || NF.bills.on) && perm === 'denied' ? `<p class="note c-exp" style="margin:0">Notifications are switched off for ZARly in your phone’s settings, so these can’t show. ${isAndroidNF() ? `<button type="button" class="chip" data-act="nfperm" style="display:inline-flex">Allow notifications</button>` : 'Turn them on in Settings › Notifications › ZARly.'}</p>` : ''}
+    ${!isAndroidNF() && (NF.remind.on || NF.insight.on || NF.bills.on) && perm === 'prompt' ? `<p class="note" style="margin:0">ZARly needs permission to send these. <button type="button" class="chip" data-act="nfperm" style="display:inline-flex">Allow notifications</button></p>` : ''}
     ${(NF.remind.on || NF.insight.on || NF.bills.on) ? `<button type="button" class="chip" data-act="nftest" style="justify-self:start">Send a test notification</button>` : ''}</div>`;
 }
 document.addEventListener('change', e => { const k = e.target.dataset?.nf; if (!k) return; const [g, f] = k.split('.');
   NF[g][f] = f === 'on' ? e.target.checked : f === 'time' ? (e.target.value || NF_DEF[g].time) : +e.target.value;
-  if (f === 'on' && e.target.checked && nfPerm() !== 'granted') { try { VFAndroid.requestNotifPermission(); } catch {} }
+  if (f === 'on' && e.target.checked && nfPerm() !== 'granted') nfAsk();
   saveNF(); render(); });
 
 /* ---------- full backup: one JSON file that both versions of the app (with or without Claude) can read ---------- */
+async function webSave(name, txt, type) {
+  if (!IS_WEB) return false;
+  try { const f = new File([txt], name, {type}); if (navigator.canShare?.({files:[f]})) { await navigator.share({files:[f]}); return true; } } catch (e) { if (e?.name === 'AbortError') return true; }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type})); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); return true; } catch { return false; }
+}
 function backupText() { return JSON.stringify({app:'verns-financials', kind:'backup', v:1, exported:new Date().toISOString(), S, tx:all()}); }
 async function doBackup() {
   const txt = backupText(), name = 'Verns-Financials-backup-' + today() + '.json';
   if (window.VFAndroid && typeof VFAndroid.saveFile === 'function') { try { VFAndroid.saveFile(name, txt); return; } catch {} }
+  if (await webSave(name, txt, 'application/json')) return;
   try { await navigator.clipboard.writeText(txt); openSheet(`<h2>Backup copied</h2><p class="note">Claude doesn't let pages save files here, so your full backup (${all().length} transactions) was copied as text instead. Paste it into a note or an email to yourself and keep it. To bring it back, use <b>Restore a backup</b> and paste it in. In the Android app this saves a file instead.</p><button class="btn w" data-cancel>Done</button>`, () => true); }
   catch { openSheet(`<h2>Your backup</h2><p class="note">Select all of this text and copy it somewhere safe. To restore it, use <b>Restore a backup</b> and paste it in.</p><textarea rows="8" readonly style="font-family:ui-monospace,monospace;font-size:12px">${esc(txt)}</textarea><button class="btn w" data-cancel>Done</button>`, () => true); setTimeout(() => $('#sheetf textarea')?.select(), 80); }
 }
@@ -997,7 +1082,7 @@ function syncCard() {
 async function init() {
   setTimeout(() => ownerCheck(false), 4000);
   loadLocal(); if (!location.hash && START_PAGES[S.startPage] && route.p === 'home') route.p = S.startPage; applyTheme(); render(); setTimeout(maybeNews, 2500); setTimeout(maybeMigAsk, 3500);
-  if (!window.claude?.use) { initKeyAI(); status = IS_PHONE ? '' : 'Open this in Claude to save to your account. For now, data stays in this browser.'; loaded = true; autopay(); render(); syncStart(); setTimeout(pushNotif, 1500); return; }
+  if (!window.claude?.use) { initKeyAI(); status = IS_PHONE || IS_WEB ? '' : 'Open this in Claude to save to your account. For now, data stays in this browser.'; loaded = true; autopay(); render(); syncStart(); setTimeout(pushNotif, 1500); return; }
   initAI();
   const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
   const uid = user ? await user.id() : null;
@@ -1116,7 +1201,7 @@ function paceNotify(p) {
   if (!p.o.notify || !p.line || p.spent <= p.line || DEMO) return; const key = p.m0 + ':' + Math.round(p.line);
   try { if (localStorage.getItem('vf-pace-n') === key) return; localStorage.setItem('vf-pace-n', key); } catch { return; }
   const body = `You've spent ${money(Math.round(p.spent))} on everyday spending this week, past ${p.o.target > 0 ? 'your ' + money(Math.round(p.line)) + ' target' : 'your usual ' + money(Math.round(p.line))}.`;
-  if (canNotify() && VFAndroid.testNotification) { try { VFAndroid.testNotification(JSON.stringify({title:'Spending pace', body})); } catch {} } else toast(body);
+  notifyNow('Spending pace', body).then(ok => { if (!ok) toast(body); });
 }
 function heatCard(inA, t0) {
   const m0 = addDays(t0, -27), by = spendByDay(inA, m0, t0), amt = d => sumAmt(by[d] || []);
@@ -1240,11 +1325,12 @@ function renderSimple() {
 }
 function renderHome() {
   const on = S.home.filter(x => x.on).map(x => x.k), left = on.filter(k => k !== 'transactions');
-  const mig = IS_PHONE && mode !== 'db' && !S.migDone && !all().length ? `<div class="card" style="display:grid;gap:10px;margin-bottom:12px"><div><b>Coming from Claude mode?</b><div class="note">Restore the backup you saved there to bring your data across.</div></div><div class="two"><button type="button" class="btn" data-act="migrestore">Restore</button><button type="button" class="btn t" data-act="migno">Not now</button></div></div>` : '';
+  const mig = (IS_PHONE || IS_WEB) && mode !== 'db' && !S.migDone && !all().length ? `<div class="card" style="display:grid;gap:10px;margin-bottom:12px"><div><b>Coming from Claude mode?</b><div class="note">Restore the backup you saved there to bring your data across.</div></div><div class="two"><button type="button" class="btn" data-act="migrestore">Restore</button><button type="button" class="btn t" data-act="migno">Not now</button></div></div>` : '';
   // While Home is filtered to a bank or account, a bar stays at the top saying so, with Show all
   const fa = homeAcct === 'all' ? null : homeAcct.startsWith('bank:') ? {n:homeAcct.slice(5), c:bankColor(homeAcct.slice(5))} : (a => a && {n:a.name, c:a.bank ? bankColor(a.bank) : 'var(--acct)'})(S.accounts.find(x => x.id === homeAcct));
   const flt = fa ? `<div class="fltbar" style="--bk:${fa.c}"><i></i><span>Showing <b>${esc(fa.n)}</b> only</span><button class="fltx" data-acct="${esc(homeAcct)}">Show all ✕</button></div>` : '';
-  return mig + flt + `<div class="greet" hidden><button class="ib" data-go="edithome" aria-label="Edit home" title="Edit home" style="background:var(--card)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="ib" data-go="assistant" aria-label="Ask the assistant" title="Assistant" style="background:var(--card);color:var(--acct)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg></button></div>
+  const a2hs = needsHomeScreen() && !localStorage.getItem('vf-a2hs-x') ? `<div class="card a2hs" style="display:grid;gap:8px;margin-bottom:12px"><div><b>Put ZARly on your Home Screen</b><div class="note">Tap <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg> Share (on newer iPhones it's under <b>•••</b>), then <b>Add to Home Screen</b>. ZARly then opens full screen, works offline and can send you reminders.</div></div><button type="button" class="btn t" data-act="a2hsx" style="justify-self:start">Got it</button></div>` : '';
+  return mig + a2hs + flt + `<div class="greet" hidden><button class="ib" data-go="edithome" aria-label="Edit home" title="Edit home" style="background:var(--card)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="ib" data-go="assistant" aria-label="Ask the assistant" title="Assistant" style="background:var(--card);color:var(--acct)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg></button></div>
   <div class="homegrid"><div class="col">${left.map(homeSection).join('')}</div><div class="col colR">${on.includes('transactions') ? homeSection('transactions') : ''}</div></div><div style="display:flex;gap:8px;justify-content:center;margin-top:20px"><button class="chip" data-go="edithome">Edit home</button></div>${status ? `<p class="note">${esc(status)}</p>` : ''}`;
 }
 
@@ -1557,7 +1643,7 @@ const PREF_GROUPS = () => [
   ['layout', '🧩', 'Layout', 'Start page, home page, bottom bar'],
   ['money', '🗓️', 'Money month', 'Payday, Free to spend, paying due items'],
   ['insights', '📈', 'Insights', 'Spending pace, outlier compensation'],
-  ['notify', '🔔', 'Notifications', canNotify() ? 'Reminders and insight messages' : 'Only in the ZARly Android app'],
+  ['notify', '🔔', 'Notifications', canNotify() ? 'Reminders and insight messages' : needsHomeScreen() ? 'Add ZARly to your Home Screen first' : 'Only in the ZARly phone apps'],
   aiReady || !window.claude?.use ? ['assistant', '✨', 'Assistant', window.claude?.use ? 'Floating button' : aiKey() ? 'Your ' + (aiKey().p === 'gemini' ? 'Gemini' : 'Claude') + ' key' : 'Add an AI key'] : null,
   ['data', '☁️', canSync() ? 'Sync & backup' : 'Backup', (canSync() ? 'Sync, ' : '') + 'backups, import and export'],
   ['about', 'ℹ️', 'About', (updInfo() ? 'App updates, ' : '') + "what's new, app tour"]
@@ -1587,7 +1673,7 @@ function renderPrefs() {
   ${mode === 'db' ? `<div class="list"><button class="row" data-act="migrate"><span class="grow"><b>Move to phone mode</b><small>Take your data to "Use without Claude" in the ZARly Android app</small></span>›</button></div>` : ''}
   ${canSync() || mode === 'db' ? '<div class="sec" style="margin:8px 0 0">Backups</div>' : ''}<div class="list"><button class="row" data-go="import"><span class="grow"><b>Import from Cashew</b><small>CSV export from the Cashew app</small></span>›</button><button class="row" data-act="backup"><span class="grow"><b>Back up everything</b><small>${window.VFAndroid ? 'Saves a backup file' : 'Copies a full backup'} with all accounts, budgets, goals, categories, settings and transactions</small></span>›</button><button class="row" data-act="restore"><span class="grow"><b>Restore a backup</b><small>From this app, with or without Claude</small></span>›</button><button class="row" data-act="export"><span class="grow"><b>Export as CSV</b><small>${window.VFAndroid ? "Saves a file in Cashew's CSV format" : "Copies in Cashew's CSV format"}</small></span>›</button><button class="row" data-act="wipe"><span class="grow"><b class="c-exp">Delete all data</b></span></button></div>
   <textarea id="csvout" rows="6" readonly hidden aria-label="CSV export"></textarea>
-  <p class="note">${IS_PHONE ? (syOn() ? 'Saved on this phone and works offline; changes sync to your account when you are online.' : 'Saved on this phone only and works offline. Turn on sync above, or back it up now and then with Export as CSV (restore it with Import from Cashew).') + ' Long-press the app icon and choose Switch mode to use your Claude account instead.' : mode === 'db' ? 'Your data is saved privately to your Claude account and syncs across your devices. Only you can see it.' : esc(status || 'Saved in this browser only.')}</p></p>`,
+  <p class="note">${IS_PHONE || IS_WEB ? (syOn() ? 'Saved on this phone and works offline; changes sync to your account when you are online.' : 'Saved on this phone only and works offline. Turn on sync above, or back it up now and then with Export as CSV (restore it with Import from Cashew).') + ' Long-press the app icon and choose Switch mode to use your Claude account instead.' : mode === 'db' ? 'Your data is saved privately to your Claude account and syncs across your devices. Only you can see it.' : esc(status || 'Saved in this browser only.')}</p></p>`,
     about: () => `<p class="note" style="margin:0"><span class="wm"><b>ZAR</b><i>ly</i></span> helps you see what you can spend, plan ahead and stay on budget. Originally inspired by the open-source Cashew app (GPL-3.0).</p>
   ${!IS_PHONE && window.claude?.use ? '<p class="note" style="margin:0">In Claude</p>' : ''}
   ${updCard()}
@@ -1722,7 +1808,7 @@ function applyTheme() { applyLite(); const u = $('#ucss'), uc = location.hash ==
 function tellBars() { try { const cs = getComputedStyle(document.body), nav = getComputedStyle(document.documentElement).getPropertyValue('--navbg').trim() || cs.backgroundColor;
   const rgb = (cs.backgroundColor.match(/[\d.]+/g) || [0, 0, 0]).map(Number), light = (rgb[0] * .299 + rgb[1] * .587 + rgb[2] * .114) > 150;
   const key = light + nav; if (key === tellBars.last) return; tellBars.last = key;
-  if (window.VFAndroid && VFAndroid.bars) VFAndroid.bars(light, nav); else if (window.top !== window) window.top.postMessage({vfBars:{light, nav}}, 'https://claude.ai'); } catch {} }
+  if (window.VFAndroid && VFAndroid.bars) VFAndroid.bars(light, nav); else if (IS_WEB) { const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = cs.backgroundColor; } else if (window.top !== window) window.top.postMessage({vfBars:{light, nav}}, 'https://claude.ai'); } catch {} }
 window.addEventListener('message', e => { const d = e.data; if (d && typeof d.vfSat === 'number' && (e.origin === 'https://claude.ai' || e.source === window.parent) && d.vfSat >= 0 && d.vfSat < 200) { document.documentElement.style.setProperty('--sat', d.vfSat + 'px'); if (route.p === 'dashboard') fitSimple(); tellBars(); } });
 if (window.VFAndroid) document.documentElement.style.setProperty('--sab', '0px');
 window.vfSetSat = n => { document.documentElement.style.setProperty('--sat', (+n || 0) + 'px'); if (route.p === 'dashboard') fitSimple(); tellBars(); };
@@ -1976,6 +2062,8 @@ $('#page').addEventListener('click', async e => {
   if (act === 'freeinc') { freeForm(); return; }
   if (act === 'migrate') { migrateForm(); return; }
   if (act === 'apklink') { copyApkLink(); return; }
+  if (act === 'weblink') { copyLink(WEB_URL, 'iPhone link'); return; }
+  if (act === 'a2hsx') { try { localStorage.setItem('vf-a2hs-x', '1'); } catch {} render(); return; }
   if (act === 'paceopt') { paceForm(); return; }
   if (act === 'migrestore') { restoreForm(); return; }
   if (act === 'migno') { S.migDone = true; touchS(); return; }
@@ -1988,8 +2076,16 @@ $('#page').addEventListener('click', async e => {
   if (act === 'updinstall') { try { VFAndroid.installUpdate(); } catch {} return; }
   if (act === 'simpletoggle') { setSimpleToday(!isSimple()); return; }
   if (act === 'addtx') return openAdd(null, {});
-  if (act === 'nfperm') { try { VFAndroid.requestNotifPermission(); } catch {} setTimeout(render, 1500); return; }
-  if (act === 'nftest') { pushNotif(); try { VFAndroid.testNotification(JSON.stringify(insightText(NF.insight.every))); } catch {} toast('Test sent. Check your notifications.'); return; }
+  if (act === 'nfperm') { nfAsk(); setTimeout(render, 1500); return; }
+  if (act === 'nftest') { const m = insightText(NF.insight.every);
+    if (isAndroidNF()) { pushNotif(); notifyNow(m.title, m.body); toast('Test sent. Check your notifications.'); return; }
+    // iPhone: one now from the app, and one through the push sender, which proves reminders arrive while ZARly is closed
+    const p = {remind:{...NF.remind, ...remindText()}, insight:{...NF.insight, ...m, asOf:Date.now()}, bills:{...NF.bills, items:[]}};
+    p.bills.items = sortTx(unpaid().filter(t => t.type === 'expense' && t.date >= today() && t.date <= addDays(today(), 45)), 1).slice(0, 40).map(t => ({id:t.id, date:t.date, title:t.title || cat(t.cat).name, amt:money(t.amt)}));
+    notifyNow(m.title, m.body).then(ok => { if (!ok) { toast('Allow notifications first.'); return; }
+      webPushSave(p, [{at:Date.now(), tag:'test', title:'Test from ZARly', body:'Reminders reach you even when ZARly is closed.'}]);
+      openSheet(`<h2>Test sent</h2><p class="note" style="margin-top:-6px">One notification came from the app just now. A second one, "Test from ZARly", comes through the reminder service within about 10 minutes. If it arrives, your reminders work even when ZARly is closed.</p><button type="button" class="btn w" data-cancel>OK</button>`, () => true); });
+    return; }
   if (act === 'feedback') return feedbackForm();
   if (act === 'inbox') { try { VFAndroid.openInbox(); } catch {} return; }
   if (act === 'addexp') return openAdd(null, {type:'expense'});
@@ -2014,6 +2110,7 @@ $('#page').addEventListener('click', async e => {
     const rows = sortTx(all()).map(t => { const c = cat(t.cat); return [acct(t.acct).name, (t.type === 'income' ? 1 : -1) * t.amt, S.currency, t.title, t.note, t.date + ' 12:00:00.000', t.type === 'income', t.kind === 'default' ? 'null' : 'TransactionSpecialType.' + ({lent:'credit', borrowed:'debt'}[t.kind] || t.kind), c.name, '', '0xff' + okColor(c.color).slice(1).toLowerCase(), '', c.emoji, '', t.goal && goal(t.goal) ? goal(t.goal).name : ''].map(q).join(','); });
     const csv = 'account,amount,currency,title,note,date,income,type,category name,subcategory name,color,icon,emoji,budget,objective\n' + rows.join('\n');
     if (window.VFAndroid && typeof VFAndroid.saveFile === 'function') { VFAndroid.saveFile('Verns-Financials-' + new Date().toISOString().slice(0, 10) + '.csv', csv); return; }
+    if (await webSave('Verns-Financials-' + new Date().toISOString().slice(0, 10) + '.csv', csv, 'text/csv')) return;
     try { await navigator.clipboard.writeText(csv); toast('CSV copied to your clipboard'); } catch { const o = $('#csvout'); o.hidden = false; o.value = csv; o.select(); toast('Select all and copy the text below'); } }
   else if (act === 'backup') doBackup();
   else if (act === 'restore') restoreForm();
