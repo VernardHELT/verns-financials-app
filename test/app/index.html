@@ -108,7 +108,7 @@ nav.bar svg{width:24px;height:24px}
 .hmc.on{background:color-mix(in srgb,var(--acc) var(--hm),var(--hm0));color:var(--ink)}.hmc.dk{color:var(--onacc,#fff)}
 .hmc.today{box-shadow:inset 0 0 0 2px var(--acct)}
 .ci{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c,#888) 28%,var(--bg))}
-.tx{display:flex;gap:12px;align-items:center;padding:9px 8px;border-radius:16px;cursor:pointer}
+.tx{display:flex;gap:12px;align-items:center;padding:9px 8px;border-radius:16px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tx:hover{background:var(--card)}
 .tx.sel{background:var(--card2)}
 .txm{flex:1}
@@ -158,6 +158,29 @@ textarea{resize:vertical}
 .c-mu .tri.up{border-bottom-color:var(--mute)}
 .c-mu .tri.dn{border-top-color:var(--mute)}
 .acg+.acg{margin-top:6px}
+/* Business features */
+.vsw{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--mute) 14%,transparent);margin:0 0 12px}
+.vsw button{border:0;border-radius:10px;padding:8px;background:none;color:var(--mute);font:inherit;font-weight:700;font-size:14px}
+.vsw button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgb(0 0 0/.12)}
+.invl{display:grid;gap:4px;margin-top:10px}.invr{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--mute) 18%,transparent)}
+.invr small{display:block;font-size:12px;color:var(--mute)}.invr .chip{flex:none;margin-left:4px}.invr>b{white-space:nowrap}
+.cpie{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}.donut{width:120px;height:120px}
+.cleg{display:grid;gap:2px}.cl{display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 2px;font:inherit;font-size:14px;color:var(--ink);text-align:left}
+.cl i{width:10px;height:10px;border-radius:50%;flex:none}.cl:disabled{opacity:1}
+.bins{display:grid;gap:8px}.bins p{margin:0;display:flex;gap:10px;font-size:15px;line-height:1.4}.bins p>span:first-child{flex:none;width:22px;text-align:center}
+.bizd{display:grid;gap:12px}.bizd .hdr{display:flex;align-items:baseline}
+.gdoc{display:grid;gap:8px;font-size:15px;line-height:1.5}.gdoc p,.gdoc ol,.gdoc ul{margin:0}.gdoc ol,.gdoc ul{padding-left:20px;display:grid;gap:4px}
+/* Savings plans on goal cards, and the Savings card */
+.gpl{margin-top:10px;display:grid;gap:5px;text-align:left}
+.gplh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.gst{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--mute);white-space:nowrap}
+.gst.ok{background:color-mix(in srgb,var(--inc) 18%,transparent);color:var(--inc)}
+.gst.bad{background:color-mix(in srgb,var(--exp) 16%,transparent);color:var(--exp)}
+.svb{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:74px;margin-top:12px}
+.svc{display:grid;grid-template-rows:1fr auto;gap:4px;height:100%;text-align:center}
+.svc i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--inc) 45%,transparent);align-self:end}
+.svc.now i{background:var(--inc)}.svc.neg i{background:color-mix(in srgb,var(--exp) 55%,transparent)}.svc.now.neg i{background:var(--exp)}
+.svc span{font-size:11px;color:var(--mute)}
 /* Bank/account filtering: the picked row gets a pill in its bank colour, everything outside the filter dims */
 .acl .acr{transition:opacity .15s}
 .acl.flt .acr{opacity:.4}
@@ -491,9 +514,12 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const PALETTE = ['#1B447A','#F44336','#E91E63','#9C27B0','#673AB7','#3F51B5','#2196F3','#03A9F4','#00BCD4','#009688','#4CAF50','#8BC34A','#CDDC39','#FFEB3B','#FFC107','#FF9800','#FF5722','#795548','#607D8B','#9575CD'];
 const okColor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#607D8B';
 const EMOJI = ['🍴','🥦','🛍️','🚋','🍿','🧾','🎁','🌸','💼','✈️','🪙','🏠','🚗','⛽','💊','🎓','⚽','🐾','☕','🎮','📱','🎵','📚','🍼','🐷','🏦','💡','🍺','👕','💇','🏋️','🎬','🛒','💳','📦','🧸','🏥','🚌','🍕','💰'];
-const DEF_CATS = [['dining','Dining','🍴','#607D8B',0],['groceries','Groceries','🥦','#4CAF50',0],['shopping','Shopping','🛍️','#E91E63',0],['transit','Transit','🚋','#FFEB3B',0],['entertainment','Entertainment','🍿','#2196F3',0],['bills','Bills & Fees','🧾','#4CAF50',0],['gifts','Gifts','🎁','#F44336',0],['beauty','Beauty','🌸','#9C27B0',0],['work','Work','💼','#795548',0],['travel','Travel','✈️','#FF9800',0],['income','Income','🪙','#9575CD',1]].map(([id,name,emoji,color,inc]) => ({id,name,emoji,color,income:!!inc}));
-const HOME_KEYS = {accounts:'Accounts',budgets:'Budgets',goals:'Goals',summary:'Income vs spending', insights:'Smart insights',networth:'Net worth',upcoming:'Upcoming',loans:'Lent & borrowed',graph:'Spending graph',pie:'Category breakdown',pace:'Spending pace',heatmap:'Spending heat map',transactions:'Transactions'};
-const DEF_HOME = [['accounts',1],['summary',1],['pace',0],['upcoming',1],['insights',1],['pie',1],['budgets',1],['goals',1],['loans',1],['networth',0],['graph',0],['heatmap',0],['transactions',1]];
+// Balance correction: a built-in category that can't be deleted (Vern, 7 Dec). Pick it for money in or out that only fixes an account's
+// balance; it never counts as income, spending or saving (isOpening). Cashew imports' "Balance Correction" category becomes this one.
+const CORR_CAT = {id:'corr', name:'Balance correction', emoji:'⚖️', color:'#78909C', income:false, noSpend:true, corr:true};
+const DEF_CATS = [['dining','Dining','🍴','#607D8B',0],['groceries','Groceries','🥦','#4CAF50',0],['shopping','Shopping','🛍️','#E91E63',0],['transit','Transit','🚋','#FFEB3B',0],['entertainment','Entertainment','🍿','#2196F3',0],['bills','Bills & Fees','🧾','#4CAF50',0],['gifts','Gifts','🎁','#F44336',0],['beauty','Beauty','🌸','#9C27B0',0],['work','Work','💼','#795548',0],['travel','Travel','✈️','#FF9800',0],['income','Income','🪙','#9575CD',1]].map(([id,name,emoji,color,inc]) => ({id,name,emoji,color,income:!!inc})).concat([CORR_CAT]);
+const HOME_KEYS = {bizprofit:'Profit',invoices:'Unpaid invoices',bizins:'Business insights',tax:'Tax set-aside',salary:'Your salary',clients:'Clients',accounts:'Accounts',budgets:'Budgets',goals:'Goals',summary:'Income vs spending', insights:'Smart insights',networth:'Net worth',upcoming:'Upcoming',loans:'Lent & borrowed',graph:'Spending graph',pie:'Category breakdown',pace:'Spending pace',heatmap:'Spending heat map',savings:'Savings',transactions:'Transactions'};
+const DEF_HOME = [['accounts',1],['summary',1],['pace',0],['upcoming',1],['insights',1],['pie',1],['budgets',1],['goals',1],['savings',0],['loans',1],['networth',0],['graph',0],['heatmap',0],['transactions',1]];
 const KINDS = {default:'Default', upcoming:'Upcoming', subscription:'Subscription', repetitive:'Repetitive', lent:'Lent', borrowed:'Borrowed'};
 const SCHED = new Set(['upcoming','subscription','repetitive']), REPEAT = new Set(['subscription','repetitive']);
 const UNITS = {day:'day', week:'week', month:'month', year:'year'};
@@ -503,7 +529,7 @@ const NAV_ICONS = {"home": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><pa
 const NAV_NAMES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets', stats:'Stats', goals:'Goals', subscriptions:'Subscriptions', scheduled:'Scheduled', accounts:'Accounts', assistant:'Assistant', more:'More'};
 const DEF_NAV = ['dashboard','transactions','home','budgets','more','stats','goals','subscriptions','scheduled','accounts','assistant'];
 NAV_ICONS.dashboard = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17l4.2-5.2"/><circle cx="12" cy="17" r="1.6" fill="currentColor" stroke="none"/></svg>';
-const SUBS = ['editnav','goals','subscriptions','scheduled','loans','accounts','categories','allspending','prefs','edithome','import'];
+const SUBS = ['clients','client','guides','guide','editnav','goals','subscriptions','scheduled','loans','accounts','categories','allspending','prefs','edithome','import'];
 const defaults = () => ({name:'Vern', currency:'ZAR', accent:'#1B447A', theme:'system', autopay:true, home:DEF_HOME.map(([k,on]) => ({k, on:!!on})), cats:DEF_CATS.map(c => ({...c})), accounts:[{id:'bank', name:'Bank', color:'#1B447A', start:0}], budgets:[], goals:[], css:'', cycleDay:1, startPage:'dashboard', v:4, aiBubble:true, simpleSched:{mode:'off', days:[0, 6], allDay:true, from:'18:00', to:'07:00'}, simpleSwitch:true, nav:DEF_NAV.map((k, i) => ({k, on:i < 5})), defaultAcct:'', banks:{}});
 
 const isLite = () => { try { const v = localStorage.getItem('vf-lite'); return v === '1'; } catch { return false; } };
@@ -512,6 +538,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
+  [48, ['Goals can now link to a savings pocket and have a savings plan, with on track, behind and ahead. What a plan still needs is held back in Free to spend. New: a Savings card shows what you saved this month (add it in Settings › Layout › Home page). New: More › Guides has a guide for every feature, and the app tour is shorter.', 'Press and hold a transaction to select several. New built-in Balance correction category: use it to fix an account\'s balance without it counting as income or spending. New for freelancers and small businesses: switch on Settings › Business to keep business money apart, with a business dashboard, clients, tax set-aside and a salary you pay yourself.']],
   [47, ['ZARly now works on iPhone too: open the link in Safari and add it to your Home Screen. Reminders included.']],
   [45, ['Fixed an occasional screen flicker', 'The spending heat map now shows your last 4 weeks as a calendar. New: Spending pace shows your everyday spending this week against your usual week or a target you set. Add it to Home in Settings › Layout › Home page. Tap (i) on a card to see what it counts, and tap a bank or account on Home to filter it. Tap Show me to see what\'s new.']],
   [44, ['Transactions now follows your budget period, so each page matches Stats and your budgets']],
@@ -568,7 +595,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   if (seen == null) { try { localStorage.setItem('vf-seen-v', String(WEB_V - 1)); } catch {} }
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
-const WEB_V = 47; // set by publish-web.sh
+const WEB_V = 48; // set by publish-web.sh
 const WEB_BUILD = 1; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
@@ -615,20 +642,68 @@ const acct = id => S.accounts.find(a => a.id === id) || defAcct() || {id:'bank',
 const goal = id => S.goals.find(g => g.id === id);
 const counted = t => t.paid !== false;
 const isLoan = t => t.kind === 'lent' || t.kind === 'borrowed';
-const spendable = t => counted(t) && !isLoan(t) && !t.settle && !cat(t.cat).noSpend;
+// Business features: business money is a business account's, or a transaction tagged Business. With them on, totals count only the
+// current view's money: Personal everywhere, Business on Home, Dashboard, Transactions and Stats when switched (see Business features below).
+const bizOn = () => !!S.biz?.on;
+const isBizAcct = a => bizOn() && !!a?.biz;
+const isBiz = t => bizOn() && (!!t.biz || !!acct(t.acct || defAcct().id).biz);
+const VIEW_PAGES = ['home', 'dashboard', 'transactions', 'stats'];
+let bizView = (() => { try { return localStorage.getItem('vf-view') === 'b'; } catch { return false; } })();
+const viewBiz = () => bizOn() && bizView && VIEW_PAGES.includes(route.p);
+const inView = t => !bizOn() || (viewBiz() ? isBiz(t) : !isBiz(t));
+const viewAcct = a => !bizOn() || (viewBiz() ? !!a.biz : !a.biz);
+const persAcct = a => !isBizAcct(a);
+// A transaction in an Opening balance or Balance correction category (picked by the person, or from a Cashew import) only sets an
+// account's balance: it's never income, spending, saving or business money. Titles don't count, only the category (Vern, 7 Dec).
+const isOpening = t => !t.xfer && !/transfer/i.test(t.title || '') && (!!cat(t.cat).corr || /balance correction|opening balance|starting balance/i.test(cat(t.cat).name || ''));
+const spendBase = t => counted(t) && !isLoan(t) && !t.settle && !cat(t.cat).noSpend && !isOpening(t);
+const spendable = t => spendBase(t) && inView(t);
 const signed = t => t.type === 'income' ? t.amt : -t.amt;
 const all = () => [...TX.values()];
 const sortTx = (a, dir = -1) => a.sort((x, y) => dir * x.date.localeCompare(y.date) || dir * ((x.created || 0) - (y.created || 0)));
 const balance = id => all().reduce((s, t) => s + (counted(t) && (t.acct || defAcct().id) === id ? signed(t) : 0), +acct(id).start || 0);
 const sumBy = (arr, type) => arr.reduce((s, t) => s + (t.type === type ? t.amt : 0), 0);
-const goalProgress = g => all().reduce((s, t) => s + (counted(t) && t.goal === g.id ? t.amt : 0), 0);
+// A goal can be linked to a savings pocket (g.acct): its progress is then the pocket's balance, and money into the pocket counts.
+// Otherwise progress is the transactions tagged to the goal.
+const goalPocket = g => g.acct && S.accounts.some(a => a.id === g.acct) ? g.acct : '';
+const goalProgress = g => goalPocket(g) ? balance(g.acct) : all().reduce((s, t) => s + (counted(t) && t.goal === g.id ? t.amt : 0), 0);
+const goalIn = (g, s0, e0) => goalPocket(g) ? all().reduce((s, t) => s + (counted(t) && !isOpening(t) && (t.acct || defAcct().id) === g.acct && t.date >= s0 && t.date <= e0 ? signed(t) : 0), 0)
+  : all().reduce((s, t) => s + (counted(t) && t.goal === g.id && t.date >= s0 && t.date <= e0 ? t.amt : 0), 0);
+/* Savings plans: g.plan = {mode:'fixed'|'date', amt, per:'month'|'week', start}. A month is your money month; a week is Monday to Sunday.
+   Fixed: amt each period; what's missed carries as "behind", extra as "ahead". Date: works out what each period needs to reach the
+   target by g.end, from what's saved at the start of this period. What's still due this period is held back in Free to spend. */
+const planPer = (per, off = 0) => per === 'week' ? (s0 => ({s:s0, e:addDays(s0, 6)}))(addDays(monOf(today()), 7 * off)) : cycle(off);
+const perWord = per => per === 'week' ? 'week' : 'month';
+function planState(g) {
+  const p = g.plan; if (!p || !(p.mode === 'date' || +p.amt > 0)) return null;
+  const cur = planPer(p.per), got = goalProgress(g), tgt = +g.target || 0, inNow = goalIn(g, cur.s, cur.e), done = tgt > 0 && got >= tgt;
+  let amt, behind = 0, ahead = 0, late = false;
+  if (p.mode === 'date') {
+    if (!tgt || !g.end) return null;
+    late = g.end < today(); let left = 1;
+    if (!late) { if (p.per === 'week') left = Math.max(1, Math.floor(dBetween(cur.s, g.end) / 7) + 1); else while (left < 240 && cycle(left).s <= g.end) left++; }
+    amt = Math.max(0, Math.ceil((tgt - (got - inNow)) / left));
+  } else {
+    amt = +p.amt; let n = 0;
+    if (p.per === 'week') n = Math.max(0, Math.round(dBetween(p.start, cur.s) / 7)); else while (n < 240 && cycle(-n).s > p.start) n++;
+    // This period shows what went in this period (plus any extra carried from earlier periods); a shortfall from earlier periods
+    // shows as behind until extra money makes it up.
+    const before = n ? goalIn(g, p.start, addDays(cur.s, -1)) : 0, gap = amt * n - before, now0 = Math.max(0, inNow), carry = Math.max(0, -gap);
+    const put = Math.min(amt, now0 + carry), spare = Math.max(0, now0 + carry - amt);
+    behind = Math.max(0, gap - spare); ahead = Math.max(0, spare - Math.max(0, gap));
+    return {amt, due:done ? 0 : amt - put, put, behind:done ? 0 : behind, ahead, cur, done, late, per:p.per, mode:p.mode};
+  }
+  const due = done ? 0 : Math.max(0, amt - Math.max(0, inNow));
+  return {amt, due, put:Math.min(amt, Math.max(0, inNow)), behind, ahead, cur, done, late, per:p.per, mode:p.mode};
+}
+const planDue = () => S.goals.reduce((s, g) => s + (planState(g)?.due || 0), 0);
 
 /* ---------- storage: one document per month ---------- */
 const LS = 'verns-financials-v1';
 function loadLocal() { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j) { S = norm(j.S); TX = new Map((j.tx || []).filter(valid).map(t => [t.id, t])); } } catch {} }
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({S, tx:all()})); } catch { toast('This browser could not save your data.'); } }
 function valid(t) { return t && typeof t.id === 'string' && typeof t.amt === 'number' && isFinite(t.amt) && validDate(t.date); }
-function norm(s) { const d = defaults(); s = s ? JSON.parse(JSON.stringify(s)) : {}; const o = {...d, ...s}; for (const k of ['cats','accounts','budgets','goals','home']) if (!Array.isArray(o[k])) o[k] = d[k]; if (!o.cats.length) o.cats = d.cats; if (!o.accounts.length) o.accounts = d.accounts; if (!o.home.some(h => h.k === 'pace')) { const i = o.home.findIndex(h => h.k === 'summary'); o.home.splice(i < 0 ? 0 : i + 1, 0, {k:'pace', on:false}); } for (const [k] of DEF_HOME) if (!o.home.some(h => h.k === k)) o.home.push({k, on:false}); o.home = o.home.filter(h => HOME_KEYS[h.k]); if (!(o.v >= 2)) { const on = Object.fromEntries(o.home.map(h => [h.k, h.on])); o.home = DEF_HOME.map(([k, d]) => ({k, on:k === 'graph' ? false : k === 'upcoming' ? true : (on[k] ?? !!d)})); o.v = 2; }
+function norm(s) { const d = defaults(); s = s ? JSON.parse(JSON.stringify(s)) : {}; const o = {...d, ...s}; for (const k of ['cats','accounts','budgets','goals','home']) if (!Array.isArray(o[k])) o[k] = d[k]; o.biz = {...BIZ_DEF, ...(o.biz || {}), salary:{...BIZ_DEF.salary, ...(o.biz?.salary || {})}}; if (!Array.isArray(o.clients)) o.clients = []; if (Array.isArray(o.homeBiz)) { for (const [k] of DEF_HOME_BIZ) if (!o.homeBiz.some(h => h.k === k)) o.homeBiz.push({k, on:false}); o.homeBiz = o.homeBiz.filter(h => DEF_HOME_BIZ.some(([k]) => k === h.k)); } else if (o.biz.on) o.homeBiz = DEF_HOME_BIZ.map(([k, on]) => ({k, on:!!on})); if (!o.cats.length) o.cats = d.cats; if (!o.cats.some(c => c.corr)) { const c = o.cats.find(c => /balance correction/i.test(c.name || '')); if (c) Object.assign(c, {corr:true, noSpend:true, income:false}); else o.cats.push({...CORR_CAT}); } if (!o.accounts.length) o.accounts = d.accounts; if (!o.home.some(h => h.k === 'pace')) { const i = o.home.findIndex(h => h.k === 'summary'); o.home.splice(i < 0 ? 0 : i + 1, 0, {k:'pace', on:false}); } if (!o.home.some(h => h.k === 'savings')) { const i = o.home.findIndex(h => h.k === 'goals'); o.home.splice(i < 0 ? o.home.length : i + 1, 0, {k:'savings', on:false}); } for (const [k] of DEF_HOME) if (!o.home.some(h => h.k === k)) o.home.push({k, on:false}); o.home = o.home.filter(h => HOME_KEYS[h.k]); if (!(o.v >= 2)) { const on = Object.fromEntries(o.home.map(h => [h.k, h.on])); o.home = DEF_HOME.map(([k, d]) => ({k, on:k === 'graph' ? false : k === 'upcoming' ? true : (on[k] ?? !!d)})); o.v = 2; }
   if (!(o.v >= 3)) { o.home = o.home.filter(h => h.k !== 'insights'); const at = o.home.findIndex(h => h.k === 'upcoming'); o.home.splice(at >= 0 ? at + 1 : o.home.length, 0, {k:'insights', on:true}); o.v = 3; } if (!Array.isArray(o.nav)) o.nav = d.nav; o.nav = o.nav.map(n => n && n.k === 'simple' ? {...n, k:'dashboard'} : n).filter(n => n && NAV_NAMES[n.k]); if (!(o.v >= 4) && o.nav.filter(n => n.on).map(n => n.k).join() === 'home,transactions,budgets,stats,more') o.nav = d.nav; else if (!(o.v >= 4)) { const dI = o.nav.findIndex(n => n.k === 'dashboard'), dn = dI >= 0 ? o.nav.splice(dI, 1)[0] : {k:'dashboard'}; dn.on = true; o.nav.unshift(dn); if (o.nav.filter(n => n.on).length > 5) { const drop = o.nav.find(n => n.on && n.k === 'stats') || [...o.nav].reverse().find(n => n.on && !['dashboard','home','more'].includes(n.k)); if (drop) drop.on = false; } o.v = 4; } for (const k of DEF_NAV) if (!o.nav.some(n => n.k === k)) o.nav.push({k, on:false}); if (!o.nav.some(n => n.on)) o.nav.find(n => n.k === 'home').on = true; if (o.nav.filter(n => n.on).length > 5) { let c = 0; o.nav.forEach(n => { if (n.on && ++c > 5) n.on = false; }); } if (typeof o.aiBubble !== 'boolean') o.aiBubble = true; if (!o.simpleSched || typeof o.simpleSched !== 'object') o.simpleSched = o.simple ? {mode:'always', days:[0, 6], allDay:true, from:'18:00', to:'07:00'} : o.simpleWeekends ? {mode:'schedule', days:[0, 6], allDay:true, from:'18:00', to:'07:00'} : {...d.simpleSched}; o.simpleSched = {...d.simpleSched, ...o.simpleSched}; if (typeof o.simpleSwitch !== 'boolean') o.simpleSwitch = true;
   if (!o.banks || typeof o.banks !== 'object' || Array.isArray(o.banks)) o.banks = {}; o.cycleDay = Math.min(28, Math.max(1, parseInt(o.cycleDay) || 1)); return o; }
 let chain = Promise.resolve(); const pend = {}; const mRev = {}; let sRev = 0; const stamp = () => Math.max(Date.now(), sRev + 1, ...Object.values(mRev).map(v => v + 1)); const dirty = new Set(); let sDirty = false, sPend = 0, flushQ = false;
@@ -783,20 +858,20 @@ function syncStart() {
 /* ---------- reminders and insight messages (phone notifications, Android app only) ---------- */
 // Settings live on this phone only. The app works out the message text and hands it to the Android app,
 // which schedules the notifications so they arrive even when ZARly is closed.
-const NF_DEF = {remind:{on:false, every:7, time:'18:00'}, insight:{on:false, every:7, time:'09:00'}, bills:{on:false, ahead:1, time:'08:00'}};
-let NF = (() => { try { const j = JSON.parse(localStorage.getItem('vf-notif') || 'null') || {}; return {remind:{...NF_DEF.remind, ...j.remind}, insight:{...NF_DEF.insight, ...j.insight}, bills:{...NF_DEF.bills, ...j.bills}}; } catch { return JSON.parse(JSON.stringify(NF_DEF)); } })();
+const NF_DEF = {remind:{on:false, every:7, time:'18:00'}, insight:{on:false, every:7, time:'09:00'}, bills:{on:false, ahead:1, time:'08:00'}, savings:{on:false}, biz:{on:false}};
+let NF = (() => { try { const j = JSON.parse(localStorage.getItem('vf-notif') || 'null') || {}; return {remind:{...NF_DEF.remind, ...j.remind}, insight:{...NF_DEF.insight, ...j.insight}, bills:{...NF_DEF.bills, ...j.bills}, savings:{...NF_DEF.savings, ...j.savings}, biz:{...NF_DEF.biz, ...j.biz}}; } catch { return JSON.parse(JSON.stringify(NF_DEF)); } })();
 const canNotify = () => !!(window.VFAndroid && typeof VFAndroid.setNotifications === 'function') || webPushOK();
 const isAndroidNF = () => !!(window.VFAndroid && typeof VFAndroid.setNotifications === 'function');
 const EVERY = [[1, 'Every day'], [3, 'Every 3 days'], [7, 'Every week'], [14, 'Every 2 weeks'], [30, 'Every month']];
-// What counts in Free to spend: S.freeOff lists what's switched off ('bills', 'budgets', 'fuel', 'owed', or 'b:<budget id>' for one budget).
+// What counts in Free to spend: S.freeOff lists what's switched off ('bills', 'budgets', 'fuel', 'owed', 'goals', or 'b:<budget id>' for one budget).
 const freeOff = () => new Set(S.freeOff || []);
 function freeNow(all_ = false) {
-  const off = all_ ? new Set() : freeOff(), t0 = today(), cy = cycle(), dl = Math.max(1, dBetween(t0, cy.e) + 1), spendIds = new Set(S.accounts.filter(isSpendAcct).map(a => a.id));
-  const inSpend = t => spendIds.has(t.acct || defAcct().id), left = S.accounts.filter(isSpendAcct).reduce((s2, a) => s2 + balance(a.id), 0);
+  const off = all_ ? new Set() : freeOff(), t0 = today(), cy = cycle(), dl = Math.max(1, dBetween(t0, cy.e) + 1), spendIds = new Set(S.accounts.filter(a => isSpendAcct(a) && persAcct(a)).map(a => a.id));
+  const inSpend = t => spendIds.has(t.acct || defAcct().id), left = S.accounts.filter(a => isSpendAcct(a) && persAcct(a)).reduce((s2, a) => s2 + balance(a.id), 0);
   const bills = unpaid().filter(t => t.type === 'expense' && t.date <= cy.e && inSpend(t)), billTot = off.has('bills') ? 0 : sumAmt(bills);
   const budLeft = off.has('budgets') ? 0 : liveBudgets().filter(b => !off.has('b:' + b.id)).reduce((s2, b) => s2 + budLeftOf(b, off.has('bills') ? [] : bills), 0);
-  const owed = off.has('owed') ? 0 : all().filter(t => t.kind === 'borrowed' && !t.settled).reduce((s2, t) => s2 + t.amt, 0), fuel = off.has('fuel') ? 0 : fuelAhead(), free = left - billTot - budLeft - owed - fuel;
-  return {left, bills, billTot, budLeft, owed, fuel, free, dl, perDay:Math.max(0, Math.floor(free / dl)), until:S.cycleDay === 1 ? `for ${dl} more day${dl === 1 ? '' : 's'}` : `until ${shortD(cy.e)}`};
+  const owed = off.has('owed') ? 0 : all().filter(t => t.kind === 'borrowed' && !t.settled).reduce((s2, t) => s2 + t.amt, 0), fuel = off.has('fuel') ? 0 : fuelAhead(), goals = off.has('goals') ? 0 : planDue(), free = left - billTot - budLeft - owed - fuel - goals;
+  return {left, bills, billTot, budLeft, owed, fuel, goals, free, dl, perDay:Math.max(0, Math.floor(free / dl)), until:S.cycleDay === 1 ? `for ${dl} more day${dl === 1 ? '' : 's'}` : `until ${shortD(cy.e)}`};
 }
 const liveBudgets = () => { const t0 = today(); return S.budgets.filter(b => !b.archived && (b.cats || []).length && period(b).s <= t0 && period(b).e >= t0); };
 function budLeftOf(b, bills) { const cs = new Set(b.cats); return Math.max(0, b.amt - spentIn(b, period(b)).tot - sumAmt(bills.filter(t => cs.has(t.cat)))); }
@@ -809,9 +884,10 @@ function freeForm() {
     ${bud.length > 1 ? `<div id="fbuds" style="display:grid;gap:2px;padding-left:14px">${bud.map(b => `<label class="tog"><span class="grow">${esc(b.name)} <span class="num note">−${m(budLeftOf(b, a.bills))}</span></span><input type="checkbox" name="b:${esc(b.id)}"${off.has('b:' + b.id) ? '' : ' checked'}></label>`).join('')}</div>` : ''}
     ${row('fuel', 'Fuel (projected)', fuelAhead(), 'Your average fuel spend, minus what you\'ve spent on fuel so far')}
     ${row('owed', 'Owed back to people', a.owed, 'Money you borrowed and haven\'t paid back')}
+    ${row('goals', 'Savings plans', a.goals, S.goals.some(g => g.plan) ? 'What your goals\' savings plans still need this period' : 'Add a savings plan to a goal in More › Goals')}
     <p class="note">Savings pockets are never counted. Choose which accounts are pockets in More › Accounts.</p>
     <div class="two"><button type="button" class="btn t" data-cancel>Cancel</button><button class="btn">Save</button></div>`,
-    fd => { const offN = []; for (const k of ['bills', 'budgets', 'fuel', 'owed', ...bud.map(b => 'b:' + b.id)]) if (!fd.has(k)) offN.push(k);
+    fd => { const offN = []; for (const k of ['bills', 'budgets', 'fuel', 'owed', 'goals', ...bud.map(b => 'b:' + b.id)]) if (!fd.has(k)) offN.push(k);
       S.freeOff = offN; touchS(); render(); toast(offN.length ? 'Free to spend updated' : 'Everything is counted again'); });
   const fb = $('#fbuds'), mb = $('#sheetf [name=budgets]'); if (fb && mb) { const sync = () => fb.querySelectorAll('input').forEach(i => i.disabled = !mb.checked); mb.addEventListener('change', sync); sync(); }
 }
@@ -844,7 +920,13 @@ function remindText() { const last = sortTx(all().filter(t => t.date <= today() 
 function pushNotif() {
   if (!canNotify() || !loaded || DEMO) return;
   const items = sortTx(unpaid().filter(t => t.type === 'expense' && t.date >= today() && t.date <= addDays(today(), 45)), 1).slice(0, 40).map(t => ({id:t.id, date:t.date, title:t.title || cat(t.cat).name, amt:money(t.amt)}));
-  const payload = {remind:{...NF.remind, ...remindText()}, insight:{...NF.insight, ...insightText(NF.insight.every), asOf:Date.now()}, bills:{...NF.bills, items}};
+  // Savings reminders ride on payment reminders (same timing): a goal plan still short is "due" on the last day of its period
+  const sav = NF.savings.on ? S.goals.map(g => [g, planState(g)]).filter(([, ps]) => ps && ps.due > 0).map(([g, ps]) => ({id:'goal-' + g.id + '-' + ps.cur.e, date:ps.cur.e, title:`${g.name} savings`, amt:money(Math.round(ps.due))})).filter(x => x.date >= today()) : [];
+  // Business reminders: the next provisional tax deadline (within 60 days) and a salary still due this money month
+  const bz = bizOn() && NF.biz.on ? (() => { const out = [], x = taxState(), sl = salaryState(), t0 = today();
+    if (x.ready && x.days <= 60) out.push({id:'tax-' + x.next, date:x.next, title:'Provisional tax', amt:'set aside ' + money(Math.round(x.aside))});
+    if (sl && !sl.bad && sl.due > 0 && sl.c.e >= t0) out.push({id:'sal-' + sl.c.e, date:sl.c.e, title:'Your salary', amt:money(Math.round(sl.due))}); return out; })() : [];
+  const payload = {remind:{...NF.remind, ...remindText()}, insight:{...NF.insight, ...withPersonal(() => insightText(NF.insight.every)), asOf:Date.now()}, bills:{...NF.bills, on:NF.bills.on || sav.length > 0 || bz.length > 0, items:[...(NF.bills.on ? items : []), ...sav, ...bz]}};
   if (!isAndroidNF()) { webPushSave(payload); return; }
   try { VFAndroid.setNotifications(JSON.stringify(payload)); } catch {}
 }
@@ -868,7 +950,7 @@ function nfQueue(p) {
       const old = k === 'insight' && at - c.asOf > c.every * NF_DAY * 1.5;
       q.push({at, tag:k, title:old ? 'Your ZARly update' : c.title, body:old ? 'Open ZARly to see how your spending is going.' : c.body}); } }
   if (p.bills.on) { const ah = +p.bills.ahead || 0, w = ah === 0 ? 'today' : ah === 1 ? 'tomorrow' : `in ${ah} days`;
-    for (const it of p.bills.items) { const at = nfAt(addDays(it.date, -ah), p.bills.time); if (at > now && at <= end) q.push({at, tag:'bill-' + it.id, title:`${it.title} is due ${w}`, body:`${it.amt} · open ZARly to mark it paid.`}); } }
+    for (const it of p.bills.items) { const at = nfAt(addDays(it.date, -ah), p.bills.time), id = String(it.id), sv = id.startsWith('goal-'), tx = id.startsWith('tax-'), sl = id.startsWith('sal-'); if (at > now && at <= end) q.push({at, tag:'bill-' + id, title:sv ? `${it.title}: ${it.amt} to go` : tx ? `Provisional tax is due ${w}` : sl ? `Pay yourself: ${it.amt} to go` : `${it.title} is due ${w}`, body:sv ? `Still to put away before your period ends ${w}. Open ZARly to move it.` : tx ? `You've ${it.amt} in your tax pocket. Pay SARS on eFiling.` : sl ? `Your salary for this month isn't fully paid yet. Open ZARly to move it.` : `${it.amt} · open ZARly to mark it paid.`}); } }
   return q.sort((a, b) => a.at - b.at).slice(0, 150);
 }
 const b64uBytes = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
@@ -914,12 +996,15 @@ function notifCard() {
     ${row('remind', 'Reminder to log spending', 'A nudge to add anything you missed.', `<label class="note">How often${sel('remind', NF.remind.every)}</label>`)}
     ${row('insight', 'Insight messages', 'How much you spent, what’s free to spend, and any budgets over.', `<label class="note">How often${sel('insight', NF.insight.every)}</label>`)}
     ${row('bills', 'Upcoming payment reminders', 'Before each upcoming payment or subscription is due.', `<label class="note">When<select data-nf="bills.ahead">${[[0, 'On the day'], [1, '1 day before'], [2, '2 days before'], [3, '3 days before']].map(([d, n]) => `<option value="${d}"${+NF.bills.ahead === d ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`)}
-    ${(NF.remind.on || NF.insight.on || NF.bills.on) && perm === 'denied' ? `<p class="note c-exp" style="margin:0">Notifications are switched off for ZARly in your phone’s settings, so these can’t show. ${isAndroidNF() ? `<button type="button" class="chip" data-act="nfperm" style="display:inline-flex">Allow notifications</button>` : 'Turn them on in Settings › Notifications › ZARly.'}</p>` : ''}
-    ${!isAndroidNF() && (NF.remind.on || NF.insight.on || NF.bills.on) && perm === 'prompt' ? `<p class="note" style="margin:0">ZARly needs permission to send these. <button type="button" class="chip" data-act="nfperm" style="display:inline-flex">Allow notifications</button></p>` : ''}
+    ${bizOn() ? `<label class="tog row"><span class="grow"><b>Business reminders</b><small>Before each provisional tax deadline, and before your money month ends if your salary isn't fully paid. Uses the timing of payment reminders.</small></span><input type="checkbox" data-nf="biz.on"${NF.biz.on ? ' checked' : ''}></label>` : ''}
+    <label class="tog row"><span class="grow"><b>Savings plan reminders</b><small>When a goal's savings plan is still short, a reminder before its money month (or week) ends. Uses the timing of payment reminders.</small></span><input type="checkbox" data-nf="savings.on"${NF.savings.on ? ' checked' : ''}></label>
+    ${(NF.savings.on || (bizOn() && NF.biz.on)) && !NF.bills.on ? `<div class="two" style="margin:-2px 0 6px"><label class="note">When<select data-nf="bills.ahead">${[[0, 'On the last day'], [1, '1 day before'], [2, '2 days before'], [3, '3 days before']].map(([d, n]) => `<option value="${d}"${+NF.bills.ahead === d ? ' selected' : ''}>${n}</option>`).join('')}</select></label><label class="note">At<input type="time" data-nf="bills.time" value="${esc(NF.bills.time)}"></label></div>` : ''}
+    ${(NF.remind.on || NF.insight.on || NF.bills.on || NF.savings.on) && perm === 'denied' ? `<p class="note c-exp" style="margin:0">Notifications are switched off for ZARly in your phone’s settings, so these can’t show. ${isAndroidNF() ? `<button type="button" class="chip" data-act="nfperm" style="display:inline-flex">Allow notifications</button>` : 'Turn them on in Settings › Notifications › ZARly.'}</p>` : ''}
+    ${!isAndroidNF() && (NF.remind.on || NF.insight.on || NF.bills.on || NF.savings.on) && perm === 'prompt' ? `<p class="note" style="margin:0">ZARly needs permission to send these. <button type="button" class="chip" data-act="nfperm" style="display:inline-flex">Allow notifications</button></p>` : ''}
     ${(NF.remind.on || NF.insight.on || NF.bills.on) ? `<button type="button" class="chip" data-act="nftest" style="justify-self:start">Send a test notification</button>` : ''}</div>`;
 }
 document.addEventListener('change', e => { const k = e.target.dataset?.nf; if (!k) return; const [g, f] = k.split('.');
-  NF[g][f] = f === 'on' ? e.target.checked : f === 'time' ? (e.target.value || NF_DEF[g].time) : +e.target.value;
+  NF[g][f] = f === 'on' ? e.target.checked : f === 'time' ? (e.target.value || NF_DEF[g].time) : +e.target.value; if (g === 'savings' && f === 'on' && e.target.checked && !S.goals.some(x => x.plan)) toast('Add a savings plan to a goal in More › Goals');
   if (f === 'on' && e.target.checked && nfPerm() !== 'granted') nfAsk();
   saveNF(); render(); });
 
@@ -1144,16 +1229,18 @@ function budgetCard(b) {
 }
 function goalCard(g) {
   const got = goalProgress(g), tgt = +g.target || 0, pct = tgt ? got / tgt * 100 : 0, w = Math.min(100, pct);
-  const days = g.end ? dBetween(today(), g.end) : null;
-  const foot = !tgt ? 'Tap to set a target' : got >= tgt ? 'Goal reached' : days != null && days > 0 ? `Save ${esc(money(Math.ceil((tgt - got) / days)))}/day for ${days} more day${days === 1 ? '' : 's'}` : `${esc(money(tgt - got))} to go`;
+  const days = g.end ? dBetween(today(), g.end) : null, ps = planState(g), M = n => esc(money(Math.round(n)));
+  const foot = !tgt ? 'Tap to set a target' : got >= tgt ? 'Goal reached' : ps ? `${M(tgt - got)} to go${goalPocket(g) ? ' · in ' + esc(acct(g.acct).name) : ''}` : days != null && days > 0 ? `Save ${esc(money(Math.ceil((tgt - got) / days)))}/day for ${days} more day${days === 1 ? '' : 's'}` : `${esc(money(tgt - got))} to go`;
+  const pw = ps ? perWord(ps.per) : '', st = !ps || ps.done ? '' : ps.late ? '<span class="gst bad">Target date passed</span>' : ps.behind > 0 ? `<span class="gst bad">Behind ${M(ps.behind)}</span>` : ps.ahead > 0 ? `<span class="gst ok">Ahead ${M(ps.ahead)}</span>` : ps.due === 0 ? '<span class="gst ok">On track</span>' : '<span class="gst">On track</span>';
+  const plan = ps && !ps.done ? `<div class="gpl"><div class="gplh"><span><b class="num">${M(ps.put)}</b> of ${M(ps.amt)} this ${pw}</span>${st}</div><div class="pcbar"><i style="width:${ps.amt ? Math.min(100, ps.put / ps.amt * 100).toFixed(1) : 100}%"></i></div>${ps.mode === 'date' && !ps.late ? `<div class="note">${M(ps.amt)} a ${pw} gets you there by ${esc(shortD(g.end))}</div>` : ''}</div>` : '';
   return `<button class="bud2" data-goal="${esc(g.id)}" style="--bc:${okColor(g.color)};--kc:light-dark(color-mix(in srgb,${okColor(g.color)} 80%,#fff),color-mix(in srgb,${okColor(g.color)} 45%,#fff))"><div class="bt"><div><h3>${esc(g.emoji || '🎯')} ${esc(g.name)}</h3><div class="bl"><b class="num">${esc(money(got))}</b>${tgt ? ' of ' + esc(money(tgt)) : ' saved'}</div></div></div>
-  <div class="bb" style="padding-top:16px"><div class="br"><div class="bar2">${w > 0 ? `<i style="width:${w}%"></i>` : ''}<em style="left:${w}%"></em><b>${Math.round(pct)}%</b></div>${g.end ? `<span>${esc(shortD(g.end))}</span>` : ''}</div><p class="bf">${foot}</p></div></button>`;
+  <div class="bb" style="padding-top:16px"><div class="br"><div class="bar2">${w > 0 ? `<i style="width:${w}%"></i>` : ''}<em style="left:${w}%"></em><b>${Math.round(pct)}%</b></div>${g.end ? `<span>${esc(shortD(g.end))}</span>` : ''}</div><p class="bf">${foot}</p>${plan}</div></button>`;
 }
 
 /* ---------- transaction rows ---------- */
 function txRow(t) {
   const c = cat(t.cat), up = t.paid === false, od = up && t.date < today();
-  const bits = [od ? 'Overdue' : '', t.title ? c.name : '', t.kind !== 'default' && KINDS[t.kind] ? (KINDS[t.kind] + (REPEAT.has(t.kind) && t.rep ? ` · every ${t.rep.n > 1 ? t.rep.n + ' ' : ''}${t.rep.unit}${t.rep.n > 1 ? 's' : ''}${t.rep.until ? ' until ' + shortD(t.rep.until) : ''}` : '')) : '', t.settle ? 'Settlement' : '', S.accounts.length > 1 ? acct(t.acct).name : '', t.goal && goal(t.goal) ? '🎯 ' + goal(t.goal).name : '', t.note].filter(Boolean);
+  const bits = [od ? 'Overdue' : '', t.title ? c.name : '', t.kind !== 'default' && KINDS[t.kind] ? (KINDS[t.kind] + (REPEAT.has(t.kind) && t.rep ? ` · every ${t.rep.n > 1 ? t.rep.n + ' ' : ''}${t.rep.unit}${t.rep.n > 1 ? 's' : ''}${t.rep.until ? ' until ' + shortD(t.rep.until) : ''}` : '')) : '', t.settle ? 'Settlement' : '', S.accounts.length > 1 ? acct(t.acct).name : '', t.goal && goal(t.goal) ? '🎯 ' + goal(t.goal).name : '', t.client && client(t.client) ? '👤 ' + client(t.client).name : '', bizOn() && t.biz && !viewBiz() ? 'Business' : '', t.note].filter(Boolean);
   const cls = t.type === 'income' ? 'c-inc' : 'c-exp'; // in is green and out is red, paid or not (Vern, 1 Dec)
   return `<div class="tx${txSel?.has(t.id) ? ' sel' : ''}" data-tx="${esc(t.id)}"><span class="ci" style="--c:${okColor(c.color)}">${txSel?.has(t.id) ? '✓' : esc(c.emoji || '🏷️')}</span><div class="txm"><div class="txt">${esc(t.title || c.name)}</div><div class="txs">${esc(bits.join(' · ')) || '&nbsp;'}</div></div><div class="txa"><b class="num ${cls}">${t.type === 'income' ? '+' : '−'}${esc(money(t.amt))}</b>${up && !txSel ? `<div class="pay"><button data-pay="${esc(t.id)}">${t.type === 'income' ? 'Received' : 'Paid'}</button><button data-skip="${esc(t.id)}">Skip</button></div>` : ''}</div></div>`;
 }
@@ -1166,7 +1253,7 @@ const CAL = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h2v2h6V2h
 const CALC = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h2v2h6V2h2v2h1.5A2.5 2.5 0 0 1 21 6.5V11h-2V9H5v10.5c0 .3.2.5.5.5H11v2H5.5A2.5 2.5 0 0 1 3 19.5v-13A2.5 2.5 0 0 1 5.5 4H7z"/><circle cx="17.5" cy="17.5" r="4.5"/><path d="M17.5 15.2v2.5l1.6 1" stroke="var(--card)" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
 let pieInc = false;
 const bankColor = b => okColor(S.banks?.[b]?.color || '#9e9ea6');
-function acctGroups() { const out = [], seen = {}; for (const a of S.accounts) { const b = (a.bank || '').trim(); if (!b) { out.push({bank:'', items:[a]}); continue; } const k = b.toLowerCase(); if (seen[k]) seen[k].items.push(a); else { seen[k] = {bank:b, items:[a]}; out.push(seen[k]); } } return out; }
+function acctGroups(f = () => true) { const out = [], seen = {}; for (const a of S.accounts.filter(f)) { const b = (a.bank || '').trim(); if (!b) { out.push({bank:'', items:[a]}); continue; } const k = b.toLowerCase(); if (seen[k]) seen[k].items.push(a); else { seen[k] = {bank:b, items:[a]}; out.push(seen[k]); } } return out; }
 const inHomeAcct = t => homeAcct === 'all' || (homeAcct.startsWith('bank:') ? acct(t.acct || defAcct().id).bank === homeAcct.slice(5) : (t.acct || defAcct().id) === homeAcct);
 // Heat map: the last 4 weeks as a calendar (28 days ending today, so the weekday columns shift); white = nothing spent, darker = more, up to the biggest day; tap a day for a toast with its total
 const monOf = d => addDays(d, -((parse(d).getDay() + 6) % 7)); // Monday of that week
@@ -1184,6 +1271,25 @@ function paceWeek(inA, t0) {
   for (let w = 1; w <= 8; w++) { const s2 = addDays(m0, -7 * w), e = addDays(s2, 6); if (e < first) break; weeks.push(sumAmt(tx.filter(t => t.date >= s2 && t.date <= e && !O.has(t.id)))); }
   const usual = weeks.length >= 2 ? weeks.reduce((a, b) => a + b, 0) / weeks.length : 0, line = o.target > 0 ? o.target : usual;
   return {o, m0, spent, usual, line, left:6 - dBetween(m0, t0)};
+}
+// Savings: what went into your savings pockets this money month (in minus out, interest included), as a share of income,
+// against your usual month (average of the last 6 full money months with pocket activity, needs 2).
+function savMonth(off, inA) {
+  const c = cycle(off), pk = new Set(S.accounts.filter(a => !isSpendAcct(a) && persAcct(a)).map(a => a.id)), A = t => t.acct || defAcct().id;
+  let saved = 0, inc = 0, n = 0;
+  for (const t of all()) { if (!counted(t) || t.date < c.s || t.date > c.e || !inA(t)) continue;
+    if (isOpening(t)) continue; if (pk.has(A(t))) { saved += signed(t); n++; } else if (t.type === 'income' && spendable(t)) inc += t.amt; }
+  return {c, saved, inc, n};
+}
+function savCard(inA) {
+  const r = n => esc(money(Math.round(Math.abs(n)))), hd = `<div class="sec" style="margin-top:0">Savings<span class="opth"><span class="note">This month</span>${infoBtn('savings', 'About Savings')}</span></div>`;
+  if (!S.accounts.some(a => !isSpendAcct(a) && persAcct(a))) return `<div class="card">${hd}<p class="note" style="margin:0">Set an account's type to <b>Savings pocket</b> in More › Accounts to see what you save each month.</p></div>`;
+  const ms = [-5, -4, -3, -2, -1, 0].map(o => savMonth(o, inA)), cur = ms[5], m6 = savMonth(-6, inA), past = ms.slice(0, 5).concat([m6]).filter(m => m.n);
+  const usual = past.length >= 2 ? past.reduce((s, m) => s + m.saved, 0) / past.length : null, rate = cur.inc > 0 ? Math.round(cur.saved / cur.inc * 100) : null;
+  const top = Math.max(1, ...ms.map(m => Math.abs(m.saved)));
+  const bars = `<div class="svb">${ms.map((m, i) => `<div class="svc${i === 5 ? ' now' : ''}${m.saved < 0 ? ' neg' : ''}"><i style="height:${Math.max(m.saved ? 6 : 2, Math.abs(m.saved) / top * 100).toFixed(0)}%"></i><span>${esc(new Date(m.c.e + 'T12:00').toLocaleDateString('en-ZA', {month:'short'}))}</span></div>`).join('')}</div>`;
+  return `<div class="card">${hd}<div class="pcb">${cur.saved < 0 ? `<b class="c-exp">${r(cur.saved)}</b> taken out` : `<b>${r(cur.saved)}</b> saved`}</div>
+    <p class="note" style="margin:4px 0 0">${[rate != null && cur.saved > 0 ? `${rate}% of income` : '', usual != null ? `usual ${usual < 0 ? '−' : ''}${r(usual)}` : 'your usual month shows after 2 months'].filter(Boolean).join(' · ')}</p>${bars}</div>`;
 }
 function paceCard(inA, t0) {
   const p = paceWeek(inA, t0), r = n => esc(money(Math.round(n))), over = p.line && p.spent > p.line;
@@ -1215,17 +1321,19 @@ function heatCard(inA, t0) {
     <div class="hm4">${g}</div></div>`;
 }
 function homeSection(k) {
-  const t0 = today(), cy = cycle(), inA = inHomeAcct;
+  const t0 = today(), cy = cycle(), inA = t => inHomeAcct(t) && inView(t);
+  if (BIZ_SECS[k]) return BIZ_SECS[k]();
   const cyTx = all().filter(t => t.date >= cy.s && t.date <= cy.e && t.date <= t0 && spendable(t) && inA(t));
   if (k === 'accounts') { const amt = (v, cls) => `<span class="ab ${cls || (v < 0 ? 'c-exp' : 'c-inc')}"><i class="tri ${v < 0 ? 'dn' : 'up'}"></i>${esc(money(Math.abs(v)))}</span>`;
     const row = a => `<button class="acr sub${isSpendAcct(a) ? '' : ' pk'}${homeAcct === a.id ? ' on' : ''}" data-acct="${esc(a.id)}"><b>${esc(a.name)}</b><span class="ln"></span>${amt(balance(a.id), 'c-mu')}</button>`;
-    return `<div class="card acl${homeAcct !== 'all' ? ' flt' : ''}">${acctGroups().map(g => { if (!g.bank) { const x = g.items[0]; return `<div class="acg"><button class="acr bankh${homeAcct === x.id ? ' on' : ''}" data-acct="${esc(x.id)}"><b>${esc(x.name)}</b><span class="ln"></span>${amt(balance(x.id))}</button></div>`; }
+    return `<div class="card acl${homeAcct !== 'all' ? ' flt' : ''}">${acctGroups(viewAcct).map(g => { if (!g.bank) { const x = g.items[0]; return `<div class="acg"><button class="acr bankh${homeAcct === x.id ? ' on' : ''}" data-acct="${esc(x.id)}"><b>${esc(x.name)}</b><span class="ln"></span>${amt(balance(x.id))}</button></div>`; }
       const tot = g.items.reduce((s, a) => s + balance(a.id), 0), key = 'bank:' + g.bank;
       return `<div class="acg${homeAcct === key ? ' selb' : ''}" style="--bk:${bankColor(g.bank)}"><button class="acr bankh${homeAcct === key ? ' on' : ''}" data-acct="${esc(key)}"><i class="bki"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5v7h2.5v-7zm6.25 0v7h2.5v-7zm6.25 0v7h2.5v-7zM2.5 19v2.5h19V19z"/></svg></i><b>${esc(g.bank)}</b><span class="ln"></span>${amt(tot)}</button><div class="kids">${[...g.items.filter(isSpendAcct), ...g.items.filter(a => !isSpendAcct(a))].map(row).join('')}</div></div>`; }).join('')}</div>`; }
   if (k === 'budgets') { const bs = S.budgets.filter(b => !b.archived); return bs.length ? `<div class="hscroll">${bs.map(b => budgetCard(b)).join('')}<button class="addcard" data-new="budget" style="width:120px">+ Budget</button></div>` : `<button class="addcard" data-new="budget">+ Add a budget</button>`; }
+  if (k === 'savings') return savCard(inA);
   if (k === 'goals') return S.goals.length ? `<div class="hscroll">${S.goals.map(goalCard).join('')}</div>` : '';
   if (k === 'summary' || k === 'upcoming') {
-    const onK = x => S.home.some(h => h.k === x && h.on);
+    const onK = x => homeList().some(h => h.k === x && h.on);
     if (k === 'upcoming' && onK('summary')) return '';
     const parts = [];
     if (k === 'summary') { const e = cyTx.filter(t => t.type === 'expense'), i = cyTx.filter(t => t.type === 'income'), es = e.reduce((s, t) => s + t.amt, 0), is = i.reduce((s, t) => s + t.amt, 0), mx = Math.max(es, is, 1), net = is - es;
@@ -1275,7 +1383,7 @@ const schedLabel = () => { const sc = S.simpleSched || {}; if (sc.mode === 'alwa
   const dl = days.length === 7 ? 'every day' : days.join() === '0,6' || days.join() === '6,0' ? 'weekends' : days.length === 5 && !days.includes(0) && !days.includes(6) ? 'weekdays' : days.map(d => D[d]).join(', '); return dl + (sc.allDay === false && sc.from && sc.to ? ` ${sc.from}–${sc.to}` : ''); };
 function balCard(spendA, asideA, left, aside) {
   const M = n => esc(money(n)), bal = a => balance(a.id);
-  const rows = (perBankAvail) => acctGroups().map(g => { const sp = g.items.filter(isSpendAcct), as = g.items.filter(a => !isSpendAcct(a)), col = g.bank ? bankColor(g.bank) : 'var(--mute)';
+  const rows = (perBankAvail) => acctGroups(persAcct).map(g => { const sp = g.items.filter(isSpendAcct), as = g.items.filter(a => !isSpendAcct(a)), col = g.bank ? bankColor(g.bank) : 'var(--mute)';
     const avail = sp.reduce((s, a) => s + bal(a), 0), asTot = as.reduce((s, a) => s + bal(a), 0), name = g.bank || g.items[0].name;
     if (!sp.length && !g.bank) return `<div class="mr aside"><span><i class="sw" style="background:${col};border-radius:50%"></i>${esc(name)} <span class="note">· set aside</span></span><i class="ln"></i><span class="num">${M(asTot)}</span></div>`;
     const solo = sp.length === 1 && !as.length;
@@ -1302,15 +1410,16 @@ function fitSimple() {
   const more = w.querySelector('.smu .mr:first-child .num'); if (more && rows.some(r => r.style.display === 'none')) more.title = 'Some upcoming payments are hidden to fit the screen. Tap to see them all.';
 }
 function renderSimple() {
+  if (viewBiz()) return bizDash();
   const t0 = today(), cy = cycle(), dl = Math.max(1, dBetween(t0, cy.e) + 1);
-  const spendA = S.accounts.filter(isSpendAcct), asideA = S.accounts.filter(a => !isSpendAcct(a));
-  const aside = asideA.reduce((s, a) => s + balance(a.id), 0), F = freeNow(), {left, billTot, budLeft, owed, fuel, free, perDay} = F;
+  const spendA = S.accounts.filter(a => isSpendAcct(a) && persAcct(a)), asideA = S.accounts.filter(a => !isSpendAcct(a) && persAcct(a));
+  const aside = asideA.reduce((s, a) => s + balance(a.id), 0), F = freeNow(), {left, billTot, budLeft, owed, fuel, goals, free, perDay} = F;
   const frac = left <= 0 ? 0 : Math.max(0, Math.min(1, free / left));
   const gc = frac > .35 ? 'var(--inc)' : frac > .15 ? '#E0A030' : 'var(--exp)';
   const untilL = S.cycleDay === 1 ? `for ${dl} more day${dl === 1 ? '' : 's'}` : `until ${shortD(cy.e)}`;
   const up = sortTx(unpaid().filter(t => t.date >= addDays(t0, -60) && t.date <= cy.e), 1), upShow = up.slice(0, 3), upTot = up.reduce((s2, t) => s2 + signed(t), 0);
   const m = n => esc(money(Math.round(n)));
-  const brk = [['In your spending accounts', left, ''], billTot ? ['Upcoming payments', billTot, '−'] : null, budLeft ? ['Left in your budgets', budLeft, '−'] : null, fuel ? ['Fuel (projected)', fuel, '−'] : null, owed ? ['Owed back to people', owed, '−'] : null].filter(Boolean);
+  const brk = [['In your spending accounts', left, ''], billTot ? ['Upcoming payments', billTot, '−'] : null, budLeft ? ['Left in your budgets', budLeft, '−'] : null, fuel ? ['Fuel (projected)', fuel, '−'] : null, owed ? ['Owed back to people', owed, '−'] : null, goals ? ['Savings plans', goals, '−'] : null].filter(Boolean);
   return `<div class="smw">
   <div class="card smg"><button type="button" class="smedit sminfo" data-info="free" aria-label="About Free to spend" title="About Free to spend">${INFO_ICON}</button><button class="smedit" data-act="freeinc" aria-label="Choose what counts in Free to spend" title="Choose what counts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <div class="gw" style="--gf:${frac.toFixed(3)}"><svg viewBox="0 6 200 104" role="img" aria-label="${Math.round(frac * 100)}% of your spending money is free to spend"><path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="var(--card2)" stroke-width="16" stroke-linecap="round" pathLength="100"/>${frac > 0 ? `<path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="${gc}" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/>` : ''}</svg>
@@ -1324,7 +1433,7 @@ function renderSimple() {
   </div>`;
 }
 function renderHome() {
-  const on = S.home.filter(x => x.on).map(x => x.k), left = on.filter(k => k !== 'transactions');
+  const on = homeList().filter(x => x.on).map(x => x.k), left = on.filter(k => k !== 'transactions');
   const mig = (IS_PHONE || IS_WEB) && mode !== 'db' && !S.migDone && !all().length ? `<div class="card" style="display:grid;gap:10px;margin-bottom:12px"><div><b>Coming from Claude mode?</b><div class="note">Restore the backup you saved there to bring your data across.</div></div><div class="two"><button type="button" class="btn" data-act="migrestore">Restore</button><button type="button" class="btn t" data-act="migno">Not now</button></div></div>` : '';
   // While Home is filtered to a bank or account, a bar stays at the top saying so, with Show all
   const fa = homeAcct === 'all' ? null : homeAcct.startsWith('bank:') ? {n:homeAcct.slice(5), c:bankColor(homeAcct.slice(5))} : (a => a && {n:a.name, c:a.bank ? bankColor(a.bank) : 'var(--acct)'})(S.accounts.find(x => x.id === homeAcct));
@@ -1347,7 +1456,7 @@ function renderTransactions() {
   const ms = all().map(t => txPk(t.date)).sort(); let first = ms[0] && ms[0] < txPk(addUnits(t0, 'month', -11)) ? ms[0] : txPk(addUnits(t0, 'month', -11)); const last = txPk(addUnits(t0, 'month', 3));
   if (txPk(addUnits(t0, 'month', -36)) > first) first = txPk(addUnits(t0, 'month', -36));
   const months = []; for (let m = first; m <= last; m = mk(addUnits(m + '-01', 'month', 1))) months.push(m);
-  let list = txQ || txCat ? all() : all().filter(t => txPk(t.date) === txMonth);
+  let list = (txQ || txCat ? all() : all().filter(t => txPk(t.date) === txMonth)).filter(inView);
   if (txQ) { const q = txQ.toLowerCase(); list = list.filter(t => (t.title + ' ' + (t.note || '') + ' ' + cat(t.cat).name + ' ' + acct(t.acct).name).toLowerCase().includes(q) || String(t.amt).includes(q)); }
   if (txCat) list = list.filter(t => t.cat === txCat);
   sortTx(list); const c = list.filter(spendable), e = sumBy(c, 'expense'), i = sumBy(c, 'income');
@@ -1377,9 +1486,9 @@ function renderBudget(id) {
   <div class="card"><div class="sec" style="margin-top:0">Categories<button data-limits="${esc(b.id)}">${Object.keys(lims).length ? 'Edit limits' : 'Add category limits'}</button></div>${Object.keys(lims).length ? '' : '<p class="note" style="margin:0 0 6px">Give categories their own amount inside this budget, e.g. Groceries R3 000 and Eating out R800.</p>'}<div class="pl">${rows || '<p class="note">No spending in this period.</p>'}</div></div>
   <div><div class="sec">Transactions</div>${sp.list.length ? grouped(sortTx(sp.list)) : '<p class="note">None yet.</p>'}</div></div>`;
 }
-function renderGoals() { return hdr('Goals', true, `<button class="ib" data-new="goal" aria-label="Add goal">${IC.plus}</button>`) + `<div class="list">${S.goals.map(goalCard).join('')}<button class="addcard" data-new="goal">+ Add goal</button></div><p class="note" style="margin-top:12px">Add transactions to a goal from the Add transaction page, or with the button on a goal.</p>`; }
-function renderGoal(id) { const g = goal(id); if (!g) return hdr('Goal', true) + '<p class="empty">This goal was deleted.</p>'; const l = sortTx(all().filter(t => t.goal === id));
-  return hdr(g.name, true, `<button class="ib" data-edit-goal="${esc(id)}" aria-label="Edit goal">${IC.edit}</button>`) + `<div class="col">${goalCard(g).replace('data-goal=', 'data-goalx=')}<button class="btn" data-addgoal="${esc(id)}">Add transaction to this goal</button><div>${l.length ? grouped(l) : '<p class="note">No transactions yet.</p>'}</div></div>`; }
+function renderGoals() { return hdr('Goals', true, `${infoBtn('goals', 'About goals and savings plans')}<button class="ib" data-new="goal" aria-label="Add goal">${IC.plus}</button>`) + `<div class="list">${S.goals.map(goalCard).join('')}<button class="addcard" data-new="goal">+ Add goal</button></div><p class="note" style="margin-top:12px">Link a goal to a savings pocket, or tag transactions to it from the Add transaction page. Edit a goal to give it a savings plan.</p>`; }
+function renderGoal(id) { const g = goal(id); if (!g) return hdr('Goal', true) + '<p class="empty">This goal was deleted.</p>'; const l = sortTx(all().filter(t => goalPocket(g) ? (t.acct || defAcct().id) === g.acct : t.goal === id));
+  return hdr(g.name, true, `<button class="ib" data-edit-goal="${esc(id)}" aria-label="Edit goal">${IC.edit}</button>`) + `<div class="col">${goalCard(g).replace('data-goal=', 'data-goalx=')}${(ps => goalPocket(g) ? `<button class="btn" data-goalsave="${esc(id)}">${ps && ps.due > 0 ? `Move ${esc(money(Math.round(ps.due)))} to ${esc(acct(g.acct).name)}` : `Move money to ${esc(acct(g.acct).name)}`}</button>` : `<button class="btn" data-addgoal="${esc(id)}">${ps && ps.due > 0 ? `Add ${esc(money(Math.round(ps.due)))} to this goal` : 'Add transaction to this goal'}</button>`)(planState(g))}<div>${l.length ? grouped(l) : '<p class="note">No transactions yet.</p>'}</div></div>`; }
 function renderSubs() {
   const nexts = {}; for (const t of all()) if (t.kind === 'subscription' && t.paid === false) { const s = t.series || t.id; if (!nexts[s] || t.date < nexts[s].date) nexts[s] = t; }
   const list = Object.values(nexts).sort((a, b) => a.date.localeCompare(b.date));
@@ -1596,7 +1705,7 @@ function renderMore() {
   const T = [['dashboard','⏱️','Dashboard','Your month on one screen'],['home','🏠','Home','Accounts and this month'],['transactions','🧾','Transactions','Everything you\'ve logged'],['budgets','💰','Budgets',S.budgets.length + ' budgets'],['stats','📈','Stats','Trends & comparisons'],
     ['assistant','✨','Assistant', aiReady ? (aiKey() && !window.claude?.use ? 'Ask ' + (aiKey().p === 'gemini' ? 'Gemini' : 'Claude') + ' anything' : 'Ask Claude anything') : 'Add Gemini or Claude'],
     ['goals','🎯','Goals',S.goals.length + ' goals'],['subscriptions','🔁','Subscriptions','Recurring costs'],['scheduled','🗓️','Scheduled','Upcoming & overdue'],['loans','🤝','Lent & borrowed','Money owed'],['accounts','🏦','Accounts',S.accounts.length + ' accounts'],['categories','🏷️','Categories',S.cats.length + ' categories'],['allspending','📊','All spending','Month by month']]
-    .filter(([k]) => !onBar(k)).concat([['prefs','⚙️','Settings','Theme, layout, backups and more']]);
+    .filter(([k]) => !onBar(k)).concat(bizOn() ? [['clients','👥','Clients',pl(S.clients.length, 'client', 'clients')]] : []).concat([['guides','🧭','Guides','How every feature works'], ['prefs','⚙️','Settings','Theme, layout, backups and more']]);
   if (canSync()) T.push(['!feedback','💬','Send feedback','Ideas & problems']); if (isOwner()) T.push(['inbox','📥','Feedback inbox', IB.items ? (ibOpen() ? ibOpen() + ' new' : 'Nothing new') : 'From your friends']);
   const fbNote = mode === 'db' ? `<p class="note" style="margin-top:16px">Sending feedback to Vern isn't available in Claude mode. To send feedback, use ZARly without Claude.</p>` : '';
   return hdr('More') + `<div class="tiles">${T.map(([p, e, n, s]) => `<button class="tile" ${p[0] === '!' ? `data-act="${p.slice(1)}"` : `data-go="${p}"`}><span>${e}</span><b>${esc(n)}</b><small>${esc(s)}</small></button>`).join('')}</div>${fbNote}`;
@@ -1607,6 +1716,20 @@ const OPT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const INFO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
 const infoBtn = (key, label) => `<button type="button" class="cardopt" data-info="${key}" aria-label="${esc(label)}" title="${esc(label)}">${INFO_ICON}</button>`;
 const INFO = {
+  bizprofit:['Profit', `<p>Business income minus business costs this money month, so far. <b>Margin</b> is the share of income you keep.</p><p><b>Usual</b> is your average profit over the last 6 full money months with business activity. The bars show the last 6 months.</p><p><b>Business money</b> is everything in a business account, plus transactions you tagged Business. Transfers, loans and categories left out of spending totals don't count.</p>`],
+  invoices:['Unpaid invoices', `<p>Business income you're still waiting for: transactions added as <b>Income</b>, type <b>Upcoming</b>, as Business. Overdue ones are past their date.</p><p>Tap <b>Received</b> when the money arrives; it then counts towards profit.</p>`],
+  tax:['Tax set-aside', `<p>Your chosen percentage of business income received this tax year (1 March to the end of February), against what's gone into your tax pocket.</p><p><b>Set aside</b> counts money into the pocket, minus transfers back out. Payments from the pocket to SARS show as <b>paid to SARS</b> and don't reduce what you've set aside.</p><p>ZARly doesn't calculate your tax. The percentage is yours to choose, in Settings › Business. Provisional tax is due at the end of August and the end of February.</p>`],
+  salary:['Your salary', `<p>A set amount from your business account to your personal account each money month. It keeps your personal budget steady while business income goes up and down.</p><p>It counts transfers between those two accounts this money month. Set the accounts and amount in Settings › Business.</p>`],
+  clients:['Clients', `<p>Business income for each client this tax year (1 March to the end of February), as a share of all client income. Tap a client for their transactions and what's unpaid.</p><p>Tag income with a client on the Add transaction page. Manage clients in More › Clients.</p>`],
+  bizins:['Business insights', `<p>Things worth knowing about your business this money month: profit against your usual month, how much of each rand you keep, a lean month, overdue invoices, relying on one client, costs that jumped, and tax still to set aside.</p><p>They use your business money only, and need a month or two of history.</p>`],
+  savings:['Savings', `<p>What went into your <b>savings pockets</b> this money month: money in, minus money taken out. Interest paid into a pocket counts too.</p>
+    <p><b>% of income</b> compares that with your income this month in your other accounts (transfers between your own accounts aren't income).</p>
+    <p><b>Usual</b> is the average of your last 6 full money months that had pocket activity. The bars show the last 6 months, this one last.</p>
+    <p>Which accounts are pockets: More › Accounts, account type <b>Savings pocket</b>. When Home is filtered to one bank or account, this card follows it.</p>`],
+  goals:['Goals and savings plans', `<p>A goal's progress is either the balance of a <b>savings pocket</b> you link to it, or the transactions you tag to it.</p>
+    <p>A <b>savings plan</b> says how much to put away each money month (or week): a set amount, or worked out from the target and date. The goal then shows how much is in this period, and whether you're on track, behind or ahead. With a set amount, missed money shows as behind and extra counts towards later periods.</p>
+    <p>What a plan still needs this period is held back in <b>Free to spend</b> (switch it off in Free to spend's options). <b>Savings plan reminders</b> live in Settings › Notifications.</p>
+    <p>Tap a goal, then <b>Move money</b> to transfer into its pocket. Edit a goal to link a pocket or set a plan.</p>`],
   pace:['Spending pace', `<p>Your everyday spending this week (Monday to Sunday), compared with your <b>usual week</b>: the average of your last 8 full weeks, with outliers left out. Set a weekly target in the card's options to compare with that instead.</p>
     <p><b>What counts:</b> every expense, in every category, except:</p><ul>
     <li>Repeating payments with no end date, like subscriptions, rent or insurance (you can include them in the card's options). Payments with an end date, like Payflex, do count.</li>
@@ -1616,12 +1739,12 @@ const INFO = {
     <li>Other accounts, when Home is filtered to one bank or account: tap it in the Accounts card on Home to filter, tap again to show all.</li></ul>
     <p>The bar turns red once you go over.</p>`],
   heatmap:['Spending heat map', `<p>Your last 4 weeks, one square per day, ending with today (outlined).</p><p><b>White</b> means nothing was spent that day. The darker a square, the more you spent, up to your biggest day in these 4 weeks.</p><p>Tap a day to see what you spent and on what.</p><p>Counts the same spending as your other totals, bills included.</p>`],
-  free:['Free to spend', `<p>What you can still spend until payday. It starts with what's in your spending accounts and takes off what's still to come this money month: upcoming payments, what's left in your budgets, projected fuel and money you owe back.</p><p>Savings pockets are never counted. Choose what counts with the sliders button.</p>`],
+  free:['Free to spend', `<p>What you can still spend until payday. It starts with what's in your spending accounts and takes off what's still to come this money month: upcoming payments, what's left in your budgets, projected fuel, money you owe back and what your savings plans still need.</p><p>Savings pockets are never counted. Choose what counts with the sliders button.</p>`],
   outliers:['Exclude outliers', `<p>Outliers are unusually big or small amounts, or whole months, that would skew your averages, like a car repair or a bonus.</p>
     <p><b>Previous periods:</b> leaves them out of the averages your spending is compared with.<br><b>Current period:</b> also leaves this period's outliers out of the comparison.</p>
     <p>Balances and totals always count everything. Tap <b>View all</b> to see and change what's left out.</p>`]
 };
-function infoSheet(k) { const x = INFO[k]; if (x) openSheet(`<h2>${esc(x[0])}</h2><div class="info">${x[1]}</div><button type="button" class="btn w" data-cancel style="margin-top:12px">Got it</button>`, null); }
+function infoSheet(k) { const x = INFO[k], gid = INFO_GUIDE[k]; if (x) openSheet(`<h2>${esc(x[0])}</h2><div class="info">${x[1]}</div>${gid ? `<button type="button" class="btn t w" data-ginfo style="margin-top:12px">Read the full guide</button>` : ''}<button type="button" class="btn w" data-cancel style="margin-top:${gid ? 8 : 12}px">Got it</button>`, null, e => { if (gid && e.target.closest('[data-ginfo]')) { closeSheet(); go('guide', gid); } }); }
 const optBtn = (act, label) => `<button type="button" class="cardopt" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}">${OPT_ICON}</button>`;
 // Spending pace options from the card: the same settings as Settings › Insights (and the alert from Settings › Notifications)
 function paceForm() { const o = paceOpt();
@@ -1643,10 +1766,11 @@ const PREF_GROUPS = () => [
   ['layout', '🧩', 'Layout', 'Start page, home page, bottom bar'],
   ['money', '🗓️', 'Money month', 'Payday, Free to spend, paying due items'],
   ['insights', '📈', 'Insights', 'Spending pace, outlier compensation'],
+  ['business', '💼', 'Business', bizOn() ? 'Clients, tax set-aside, salary' : 'Add business features'],
   ['notify', '🔔', 'Notifications', canNotify() ? 'Reminders and insight messages' : needsHomeScreen() ? 'Add ZARly to your Home Screen first' : 'Only in the ZARly phone apps'],
   aiReady || !window.claude?.use ? ['assistant', '✨', 'Assistant', window.claude?.use ? 'Floating button' : aiKey() ? 'Your ' + (aiKey().p === 'gemini' ? 'Gemini' : 'Claude') + ' key' : 'Add an AI key'] : null,
   ['data', '☁️', canSync() ? 'Sync & backup' : 'Backup', (canSync() ? 'Sync, ' : '') + 'backups, import and export'],
-  ['about', 'ℹ️', 'About', (updInfo() ? 'App updates, ' : '') + "what's new, app tour"]
+  ['about', 'ℹ️', 'About', (updInfo() ? 'App updates, ' : '') + "what's new, app tour, guides"]
 ].filter(Boolean);
 function renderPrefs() {
   const G = PREF_GROUPS(), g = G.find(x => x[0] === route.a);
@@ -1663,6 +1787,7 @@ function renderPrefs() {
     money: () => `<label class="note">Month starts on day<select id="p-cycle">${Array.from({length:28}, (_, i) => `<option value="${i + 1}"${S.cycleDay === i + 1 ? ' selected' : ''}>${i + 1}${i === 0 ? ' (calendar month)' : ''}</option>`).join('')}</select></label>
   <div class="list"><button class="row" data-act="freeinc"><span class="grow"><b>What counts in Free to spend</b><small>Choose the accounts and items the Dashboard uses</small></span>›</button></div>
   <label class="tog row"><span class="grow"><b>Automatically pay due transactions</b><small>Marks upcoming, repetitive and subscription transactions as paid on their date.</small></span><input type="checkbox" id="p-auto"${S.autopay ? ' checked' : ''}></label>`,
+    business: bizSettings,
     insights: () => `${paceSettings()}<div class="oupref"><label class="tog row"><span class="grow"><b>Outlier compensation</b><small>${ouOn() ? 'Spots outliers and leaves them out of averages' : 'Off: raw averages, no outlier prompts'}</small></span><input type="checkbox" id="p-outlon"${ouOn() ? ' checked' : ''}></label>${ouOn() ? `<label class="note">How strict<select id="p-outl">${[['off', 'Manual only: nothing flagged'], ['gentle', 'Gentle: clear outliers only'], ['strict', 'Strict: catch more']].map(([k, n]) => `<option value="${k}"${ouLevel() === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>${ouLevel() === 'off' ? '' : `<label class="tog row"><span class="grow"><b>Leave out without asking</b><small>Off: ZARly asks before leaving anything out</small></span><input type="checkbox" id="p-outlauto"${S.outlAuto ? ' checked' : ''}></label>`}<div class="ouhd">Exclude outliers</div><label class="tog row ouper"><span class="grow"><b>Previous periods</b></span><input type="checkbox" id="p-outlprev"${ouPrevOff() ? '' : ' checked'}></label><label class="tog row ouper"><span class="grow"><b>Current period</b></span><input type="checkbox" id="p-outlcur"${S.outlCur ? ' checked' : ''}></label><button type="button" class="ounote" data-act="outl">View all outliers ›</button>` : ''}</div>`,
     notify: () => `${notifCard()}
   ${paceAlertRow()}
@@ -1678,13 +1803,13 @@ function renderPrefs() {
   ${!IS_PHONE && window.claude?.use ? '<p class="note" style="margin:0">In Claude</p>' : ''}
   ${updCard()}
   ${apkShareCard()}
-  <div class="list"><button class="row" data-act="whatsnew"><span class="grow"><b>What's new</b><small>Changes in recent updates</small></span>›</button><button class="row" data-go="tour"><span class="grow"><b>App tour</b><small>How everything works</small></span>›</button></div>`
+  <div class="list"><button class="row" data-act="whatsnew"><span class="grow"><b>What's new</b><small>Changes in recent updates</small></span>›</button><button class="row" data-go="tour"><span class="grow"><b>App tour</b><small>A quick look at the basics</small></span>›</button><button class="row" data-go="guides"><span class="grow"><b>Guides</b><small>An in-depth guide for every feature</small></span>›</button></div>`
   }[g[0]];
   return hdr(g[2], true) + `<div class="col" style="max-width:640px">${body()}</div>`;
 }
 function renderEditNav() { const n = S.nav.filter(x => x.on || x.k === 'more').length;
   return hdr('Edit bottom bar', true) + `<div class="list" data-sort="nav" style="max-width:640px">${S.nav.map((x, i) => `<div class="row" data-sid="${x.k}"><input type="checkbox" data-non="${i}"${x.on || x.k === 'more' ? ' checked' : ''}${x.k === 'more' || (!x.on && n >= 6) ? ' disabled' : ''} aria-label="Show ${NAV_NAMES[x.k]}"><span class="bki" style="--bk:var(--ink);width:34px;height:34px">${NAV_ICONS[x.k]}</span><span class="grow"><b>${NAV_NAMES[x.k]}</b>${x.k === 'more' ? '<small>Always on: pages that aren\'t in the bar are in More</small>' : ''}</span><span class="grip" role="button" tabindex="0" aria-label="Drag to reorder ${NAV_NAMES[x.k]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span></div>`).join('')}</div><p class="note" style="margin-top:12px">Pick up to 6 tabs, including More (${n} chosen), and drag ≡ to set their order.</p>`; }
-function renderEditHome() { return hdr('Edit home', true) + `<div class="list" data-sort="home" style="max-width:640px">${S.home.map((h, i) => `<div class="row" data-sid="${h.k}"><input type="checkbox" data-hon="${i}"${h.on ? ' checked' : ''} aria-label="Show ${esc(HOME_KEYS[h.k])}" style="width:24px;min-height:24px;accent-color:var(--acc)"><span class="grow"><b>${esc(HOME_KEYS[h.k])}</b></span><span class="grip" role="button" tabindex="0" aria-label="Drag to reorder ${esc(HOME_KEYS[h.k])}" title="Drag to reorder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span></div>`).join('')}</div><p class="note" style="margin-top:12px">Tick to show a section; drag ≡ to reorder.</p>`; }
+function renderEditHome() { const bz = bizOn() && route.a === 'biz', L = bz ? S.homeBiz : S.home; return hdr('Edit home', true) + (bizOn() ? `<div class="vsw" style="max-width:640px"><button data-go="edithome" class="${bz ? '' : 'on'}">Personal</button><button data-go="edithome" data-a="biz" class="${bz ? 'on' : ''}">Business</button></div>` : '') + `<div class="list" data-sort="${bz ? 'homebiz' : 'home'}" style="max-width:640px">${L.map((h, i) => `<div class="row" data-sid="${h.k}"><input type="checkbox" data-hon="${i}"${bz ? ' data-hbiz="1"' : ''}${h.on ? ' checked' : ''} aria-label="Show ${esc(HOME_KEYS[h.k])}" style="width:24px;min-height:24px;accent-color:var(--acc)"><span class="grow"><b>${esc(HOME_KEYS[h.k])}</b></span><span class="grip" role="button" tabindex="0" aria-label="Drag to reorder ${esc(HOME_KEYS[h.k])}" title="Drag to reorder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span></div>`).join('')}</div><p class="note" style="margin-top:12px">Tick to show a section; drag ≡ to reorder.</p>`; }
 let imp = null;
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 function renderImport() {
@@ -1697,6 +1822,8 @@ let rq = false, chartRO = null, pageHtml = null, pageFirst = null;
 function render() {
   // Spending pace is off for friends; the owner gets it switched on once (S.paceOwn), and can still turn it off in Edit home page
   if (isOwner() && !S.paceOwn) setTimeout(() => { if (S.paceOwn) return; const h = S.home.find(x => x.k === 'pace'); if (h) h.on = true; S.paceOwn = true; touchS(); }, 0);
+  // Same for the Savings card (S.savOwn)
+  if (isOwner() && !S.savOwn && !DEMO) setTimeout(() => { if (S.savOwn || DEMO) return; const h = S.home.find(x => x.k === 'savings'); if (h) h.on = true; S.savOwn = true; touchS(); }, 0);
   if (!rq) { rq = true; requestAnimationFrame(doRender); }
 }
 function doRender() {
@@ -1711,7 +1838,7 @@ function doRender() {
   $('#aifab').hidden = !aiReady || !S.aiBubble || !['home','transactions','budgets','budget','goal','stats','more','goals','accounts','subscriptions','scheduled'].includes(p) || !!txSel;
   if (drag) { pendingRender = true; return; }
   const ae = document.activeElement; if (ae && $('#page').contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.type !== 'checkbox' && ae.type !== 'radio') { pendingRender = true; return; }
-  const R = {dashboard:renderSimple, home:renderHome, transactions:renderTransactions, budgets:renderBudgets, stats:renderStats, more:renderMore, budget:() => renderBudget(route.a), goals:renderGoals, goal:() => renderGoal(route.a), subscriptions:renderSubs, scheduled:renderScheduled, loans:renderLoans, accounts:renderAccounts, categories:renderCats, allspending:renderAllSpending, prefs:renderPrefs, inbox:renderInbox, edithome:renderEditHome, editnav:renderEditNav, import:renderImport}[p];
+  const R = {dashboard:() => viewSw() + renderSimple(), home:() => viewSw() + renderHome(), transactions:() => viewSw() + renderTransactions(), budgets:renderBudgets, stats:() => viewSw() + renderStats(), more:renderMore, budget:() => renderBudget(route.a), goals:renderGoals, goal:() => renderGoal(route.a), clients:renderClients, client:() => renderClient(route.a), guides:renderGuides, guide:() => renderGuide(route.a), subscriptions:renderSubs, scheduled:renderScheduled, loans:renderLoans, accounts:renderAccounts, categories:renderCats, allspending:renderAllSpending, prefs:renderPrefs, inbox:renderInbox, edithome:renderEditHome, editnav:renderEditNav, import:renderImport}[p];
   // Fixes, 3 Dec: the page is only rebuilt when its HTML changed. Sync re-renders every minute; rebuilding an identical page
   // made the Dashboard un-fit for a frame, redrew charts and reset the Lighter fade, which showed as an occasional flicker.
   const h = R ? R() : null, pg0 = $('#page');
@@ -1841,7 +1968,7 @@ function longPress(el, fn) { let tm = null, fired = false;
   el.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
   el.addEventListener('contextmenu', e => e.preventDefault()); }
 // transfers are a linked pair: money out of one account and into another, in a no-spend category
-function transferCat() { let c = S.cats.find(x => x.noSpend && /transfer/i.test(x.name)) || S.cats.find(x => x.noSpend && /balance correction/i.test(x.name));
+function transferCat() { let c = S.cats.find(x => x.noSpend && !x.corr && /transfer/i.test(x.name));
   if (!c) { c = {id:newId('c'), name:'Transfer', emoji:'🔄', color:'#78909C', income:false, noSpend:true}; S.cats.push(c); touchS(); } return c.id; }
 const xferPair = t => t && t.xfer ? all().filter(x => x.xfer === t.xfer) : [];
 function openAdd(t, preset = {}) {
@@ -1852,12 +1979,13 @@ function openAdd(t, preset = {}) {
   A = t ? {id:t.id, type:t.type, expr:String(t.amt), cat:t.cat, title:t.title || '', date:t.date, acct:t.acct || defAcct().id, kind:t.kind || 'default', repN:t.rep?.n || 1, repU:t.rep?.unit || 'month', goal:t.goal || '', note:t.note || '', orig:t, touched:true}
     : {type:'expense', expr:'', cat:'', title:'', date:route.p === 'transactions' && txMonth && txMonth !== txPk(t0) ? txPer(txMonth).s : t0, acct:homeAcct !== 'all' && !homeAcct.startsWith('bank:') ? homeAcct : defAcct().id, kind:'default', repN:1, repU:'month', goal:'', note:'', touched:false, ...preset};
   A.calc = (() => { try { return !!localStorage.getItem('vf-calc'); } catch { return false; } })();
+  if (t) { A.biz = !!t.biz; A.client = t.client || ''; } else { if (A.biz === undefined) A.biz = viewBiz(); A.client = A.client || ''; if (viewBiz() && !isBizAcct(acct(A.acct))) { const ba = S.accounts.find(isBizAcct); if (ba) A.acct = ba.id; } }
   drawAdd(); $('#add').hidden = false; document.body.style.overflow = 'hidden'; if (!t && !A.calc) setTimeout(() => $('#a-amt')?.focus(), 60);
 }
 const amtW = () => { const i = $('#a-amt'); if (i) i.style.width = Math.max(1, (i.value || i.placeholder).length) * 0.62 + 0.2 + 'em'; };
 function closeAdd() { $('#add').hidden = true; A = null; document.body.style.overflow = ''; }
 function drawAdd() {
-  const cats = S.cats.filter(c => !!c.income === (A.type === 'income'));
+  const cats = S.cats.filter(c => c.corr || !!c.income === (A.type === 'income'));
   if (A.kind === 'lent') A.type = 'expense'; if (A.kind === 'borrowed') A.type = 'income';
   const titles = [...new Set(sortTx(all()).map(t => t.title).filter(Boolean))].slice(0, 300);
   const v = evalExpr(A.expr), hasOp = /[+\-×÷]/.test(A.expr.slice(1));
@@ -1877,6 +2005,7 @@ function drawAdd() {
   <label class="note">Title<input id="a-title" value="${esc(A.title)}" placeholder="e.g. Checkers" autocomplete="off"></label><div class="chips" id="a-sugg"></div>
   <div class="two"><label class="note">Date<input type="date" id="a-date" value="${esc(A.date)}"></label><label class="note">Account<select id="a-acct">${S.accounts.map(a => `<option value="${esc(a.id)}"${a.id === A.acct ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label></div>
   <div class="two"><label class="note">Type<select id="a-kind">${Object.entries(KINDS).map(([k, n]) => `<option value="${k}"${k === A.kind ? ' selected' : ''}>${n}</option>`).join('')}</select></label><label class="note">Goal<select id="a-goal"><option value="">None</option>${S.goals.map(g => `<option value="${esc(g.id)}"${g.id === A.goal ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label></div>
+  ${bizOn() ? (() => { const ab = isBizAcct(acct(A.acct)), on = ab || A.biz; return `<div class="two"><label class="note">Personal or business<select id="a-biz"${ab ? ' disabled' : ''}><option value=""${on ? '' : ' selected'}>Personal</option><option value="1"${on ? ' selected' : ''}>Business</option></select></label>${on ? `<label class="note">Client<select id="a-client"><option value="">None</option>${S.clients.map(c => `<option value="${esc(c.id)}"${c.id === A.client ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="__new">+ New client</option></select></label>` : '<span></span>'}</div>`; })() : ''}
   ${A.type === 'expense' || A.type === 'income' ? ouField() : ''}
   ${REPEAT.has(A.kind) ? `<div class="two"><label class="note">Repeat every<input id="a-repn" inputmode="numeric" value="${A.repN}"></label><label class="note">&nbsp;<select id="a-repu">${Object.keys(UNITS).map(u => `<option value="${u}"${u === A.repU ? ' selected' : ''}>${u}${A.repN > 1 ? 's' : ''}</option>`).join('')}</select></label></div>` : ''}
   ${SCHED.has(A.kind) ? `<p class="note" style="margin:0">${A.date > today() ? 'This will show as upcoming until its date.' : S.autopay ? 'Dated today or earlier, so it will be marked as paid' + (REPEAT.has(A.kind) ? ' and the next one scheduled.' : '.') : 'It will show as overdue until you tap Pay.'}</p>` : ''}
@@ -1885,7 +2014,7 @@ function drawAdd() {
   <button class="btn w" data-addsave>${A.id ? 'Save changes' : 'Add transaction'}</button></div></div>`}`;
   amtW();
 }
-function readAddFields() { if (!A) return; const g = id => $('#' + id); if (A.type === 'transfer') { if (g('a-from')) { A.from = g('a-from').value; A.to = g('a-to') ? g('a-to').value : ''; A.date = g('a-date').value || today(); A.note = g('a-note').value; } return; } if (g('a-title')) { A.title = g('a-title').value; A.date = g('a-date').value || today(); A.acct = g('a-acct').value; A.kind = g('a-kind').value; A.goal = g('a-goal').value; A.note = g('a-note').value; if (g('a-repn')) { A.repN = Math.max(1, parseInt(g('a-repn').value) || 1); A.repU = g('a-repu').value; } } }
+function readAddFields() { if (!A) return; const g = id => $('#' + id); if (A.type === 'transfer') { if (g('a-from')) { A.from = g('a-from').value; A.to = g('a-to') ? g('a-to').value : ''; A.date = g('a-date').value || today(); A.note = g('a-note').value; } return; } if (g('a-title')) { A.title = g('a-title').value; A.date = g('a-date').value || today(); A.acct = g('a-acct').value; A.kind = g('a-kind').value; A.goal = g('a-goal').value; A.note = g('a-note').value; if (g('a-biz') && !g('a-biz').disabled) A.biz = g('a-biz').value === '1'; if (g('a-client')) A.client = g('a-client').value === '__new' ? '' : g('a-client').value; if (g('a-repn')) { A.repN = Math.max(1, parseInt(g('a-repn').value) || 1); A.repU = g('a-repu').value; } } }
 function addKey(k) { if (k === 'C') A.expr = ''; else if (k === '⌫') A.expr = A.expr.slice(0, -1); else { const op = /[÷×−+]/.test(k), kk = k === '−' ? '-' : k; const lastOp = /[+\-×÷]$/.test(A.expr);
   if (op) { if (!A.expr) return; A.expr = lastOp ? A.expr.slice(0, -1) + kk : A.expr + kk; } else { const seg = A.expr.split(/[+\-×÷]/).pop(); if (k === '.' && seg.includes('.')) return; if (/\.\d\d$/.test(seg)) return; if (A.expr.length > 40) return; A.expr += kk; } }
   readAddFields(); drawAdd(); }
@@ -1902,10 +2031,11 @@ function saveTransfer(amt) {
 function saveAdd() {
   readAddFields(); const amt = evalExpr(A.expr); if (!amt) { toast('Enter an amount first'); return; }
   if (A.type === 'transfer') return saveTransfer(amt);
-  const cats = S.cats.filter(c => !!c.income === (A.type === 'income')); const catId = A.cat && S.cats.some(c => c.id === A.cat) ? A.cat : (cats[0]?.id || S.cats[0].id);
+  const cats = S.cats.filter(c => c.corr || !!c.income === (A.type === 'income')); const catId = A.cat && S.cats.some(c => c.id === A.cat) ? A.cat : (cats[0]?.id || S.cats[0].id);
   const base = A.orig || {id:newId(), created:Date.now()};
   const t = {...base, amt, type:A.type, cat:catId, title:A.title.trim().slice(0, 100), note:A.note.trim().slice(0, 500), date:validDate(A.date) ? A.date : today(), acct:A.acct, kind:A.kind, goal:A.goal || null};
   if (A.avg !== undefined) { if (A.avg) t.avg = A.avg; else delete t.avg; }
+  if (bizOn()) { const ab = isBizAcct(acct(t.acct)); if (A.biz && !ab) t.biz = true; else delete t.biz; if ((A.biz || ab) && client(A.client)) t.client = A.client; else delete t.client; }
   if (REPEAT.has(t.kind)) t.rep = {n:A.repN, unit:A.repU, ...(A.orig?.rep?.until ? {until:A.orig.rep.until} : {})}; else delete t.rep;
   if (SCHED.has(t.kind)) { if (!A.orig || !SCHED.has(A.orig.kind)) t.paid = false; t.series = t.series || t.id; } else { t.paid = true; delete t.series; }
   if (isLoan(t)) t.settled = !!t.settled; else delete t.settled;
@@ -1932,7 +2062,7 @@ $('#addp').addEventListener('input', e => { if (e.target.id === 'a-amt' && A && 
   const seen = new Set(), hits = []; for (const t of sortTx(all())) { const ti = (t.title || '').trim(); if (!ti || seen.has(ti.toLowerCase())) continue; seen.add(ti.toLowerCase()); if (ti.toLowerCase().includes(q) && ti.toLowerCase() !== q) { hits.push(t); if (hits.length >= 5) break; } }
   box.innerHTML = hits.map(t => `<button type="button" class="chip" data-sugg="${esc(t.id)}">${esc(cat(t.cat).emoji || '')} ${esc(t.title)}</button>`).join(''); });
 $('#addp').addEventListener('change', e => { if (e.target.id === 'a-avg' && A) A.avg = e.target.value; });
-$('#addp').addEventListener('change', e => { if (!A) return; if (e.target.id === 'a-from') { readAddFields(); drawAdd(); return; } if (e.target.id === 'a-kind' || e.target.id === 'a-repn' || e.target.id === 'a-date') { readAddFields(); drawAdd(); }
+$('#addp').addEventListener('change', e => { if (!A) return; if (e.target.id === 'a-from') { readAddFields(); drawAdd(); return; } if (e.target.id === 'a-client' && e.target.value === '__new') { readAddFields(); clientForm(null, id => { if (A) { A.client = id; drawAdd(); } }); return; } if (e.target.id === 'a-kind' || e.target.id === 'a-repn' || e.target.id === 'a-date' || e.target.id === 'a-biz' || e.target.id === 'a-acct') { readAddFields(); drawAdd(); }
   if (e.target.id === 'a-title' && !A.touched) { const t = sortTx(all()).find(x => x.title && x.title.toLowerCase() === e.target.value.trim().toLowerCase()); if (t) { readAddFields(); A.cat = t.cat; A.type = cat(t.cat).income ? 'income' : 'expense'; drawAdd(); } } });
 document.addEventListener('keydown', e => {
   if (!$('#sheet').hidden && e.key === 'Escape') { closeSheet(); return; }
@@ -1990,11 +2120,28 @@ function limitsForm(b) {
 }
 function goalForm(g) {
   const x = g || {name:'', target:'', emoji:'🎯', color:PALETTE[(S.goals.length + 6) % PALETTE.length], end:''};
-  openSheet(`<h2>${g ? 'Edit goal' : 'New goal'}</h2><div class="two"><label>Icon<input name="emoji" value="${esc(x.emoji)}" maxlength="4"></label><label>Name<input name="name" required value="${esc(x.name)}" placeholder="e.g. New car"></label></div><label>Target amount<input name="target" inputmode="decimal" value="${esc(x.target || '')}" placeholder="0.00"></label><label>Target date (optional)<input type="date" name="end" value="${esc(x.end || '')}"></label><div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${acts(g ? 'Delete' : '')}`, (fd, act) => {
+  const pk = S.accounts.filter(a => !isSpendAcct(a)), pl = x.plan || {}, pm = pl.mode || '';
+  const extra = `<label>Savings pocket<select name="acct"><option value="">None: count transactions I tag to this goal</option>${pk.map(a => `<option value="${esc(a.id)}"${x.acct === a.id ? ' selected' : ''}>${esc(a.name)}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}</select></label>${pk.length ? '' : '<p class="note" style="margin:-4px 0 0">No savings pockets yet. Set an account\'s type to Savings pocket in More › Accounts to link it here.</p>'}
+    <div class="sec" style="margin:4px 0 0">Savings plan</div>
+    <label>Plan<select name="pmode"><option value=""${!pm ? ' selected' : ''}>No plan</option><option value="fixed"${pm === 'fixed' ? ' selected' : ''}>A set amount</option><option value="date"${pm === 'date' ? ' selected' : ''}>Work it out from the target date</option></select></label>
+    <div class="two" id="gplan"><label id="gpamt">Amount<input name="pamt" inputmode="decimal" value="${esc(pl.amt || '')}" placeholder="0.00"></label><label>How often<select name="pper"><option value="month"${pl.per !== 'week' ? ' selected' : ''}>Every money month</option><option value="week"${pl.per === 'week' ? ' selected' : ''}>Every week</option></select></label></div>
+    <p class="note" id="gpnote" style="margin:-4px 0 0"></p>`;
+  openSheet(`<h2>${g ? 'Edit goal' : 'New goal'}</h2><div class="two"><label>Icon<input name="emoji" value="${esc(x.emoji)}" maxlength="4"></label><label>Name<input name="name" required value="${esc(x.name)}" placeholder="e.g. New car"></label></div><label>Target amount<input name="target" inputmode="decimal" value="${esc(x.target || '')}" placeholder="0.00"></label><label>Target date (optional)<input type="date" name="end" value="${esc(x.end || '')}"></label>${extra}<div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${acts(g ? 'Delete' : '')}`, (fd, act) => {
     if (act === 'delete') { S.goals = S.goals.filter(y => y.id !== g.id); all().filter(t => t.goal === g.id).forEach(t => putTx({...t, goal:null})); touchS(); go('goals'); return; }
     const ng = {...(g || {id:newId('g')}), name:String(fd.get('name')).trim().slice(0, 60), target:amtVal(fd.get('target')) || 0, emoji:String(fd.get('emoji') || '🎯').slice(0, 4), end:validDate(fd.get('end')) ? fd.get('end') : '', color:okColor(fd.get('color'))};
+    ng.acct = pk.some(a => a.id === fd.get('acct')) ? fd.get('acct') : '';
+    const mode = fd.get('pmode'), per = fd.get('pper') === 'week' ? 'week' : 'month', pa = amtVal(fd.get('pamt')) || 0;
+    if (mode === 'date' && (!ng.target || !ng.end)) { toast('Set a target amount and date to work out the plan'); return false; }
+    if (mode === 'fixed' && !pa) { toast('Enter how much to save each time'); return false; }
+    if (!mode) delete ng.plan;
+    else { const old = g?.plan, same = old && old.mode === mode && old.per === per && (mode === 'date' || +old.amt === pa);
+      ng.plan = {mode, per, amt:mode === 'fixed' ? pa : 0, start:same ? old.start : planPer(per).s}; }
     const i = S.goals.findIndex(y => y.id === ng.id); if (i >= 0) S.goals[i] = ng; else S.goals.push(ng); touchS();
   });
+  const sh = () => { const m = $('#sheetf [name=pmode]')?.value, gp = $('#gplan'), n = $('#gpnote'); if (!gp) return;
+    gp.hidden = !m; $('#gpamt').hidden = m !== 'fixed';
+    n.textContent = m === 'date' ? 'Each money month (or week) shows what you still need to put away to reach your target by its date.' : m === 'fixed' ? 'Missed amounts show as behind, and extra counts towards later periods.' : ''; n.hidden = !m; };
+  $('#sheetf [name=pmode]')?.addEventListener('change', sh); sh();
 }
 function bankForm(name) {
   openSheet(`<h2>${esc(name)}</h2><label>Bank name<input name="bname" required value="${esc(name)}"></label><div><div class="sec" style="margin-left:0">Colour</div>${pal('color', bankColor(name))}</div>${acts('')}`, fd => {
@@ -2004,9 +2151,9 @@ function bankForm(name) {
 }
 function accountForm(a) {
   const x = a || {name:'', color:PALETTE[(S.accounts.length * 3 + 6) % PALETTE.length], start:0};
-  openSheet(`<h2>${a ? 'Edit account' : 'New account'}</h2><label>Name<input name="name" required value="${esc(x.name)}" placeholder="e.g. Credit card"></label><div class="two"><label>Bank<select name="banksel" id="banksel">${(() => { const banks = [...new Set(S.accounts.map(y => (y.bank || '').trim()).filter(Boolean))]; const cur = (x.bank || '').trim(); return `<option value=""${cur ? '' : ' selected'}>No bank</option>` + banks.map(b => `<option value="${esc(b)}"${b === cur ? ' selected' : ''}>${esc(b)}</option>`).join('') + `<option value="__new">New bank…</option>`; })()}</select></label><label>Type<select name="type">${Object.entries(ACCT_TYPES).map(([k, n]) => `<option value="${k}"${(x.type || 'main') === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div><label id="banknew" hidden>New bank name<input name="banknew" placeholder="e.g. GoTyme" autocomplete="off"></label><label>Starting balance<input name="start" inputmode="decimal" value="${esc(x.start || '')}" placeholder="0.00"></label><label class="tog row"><span class="grow"><b>Spending money</b><small>Counts toward what's available to spend. Turn off for money set aside for a purpose.</small></span><input type="checkbox" name="spend"${!a || isSpendAcct(a) ? (a || (x.type || 'main') !== 'savings' ? ' checked' : '') : ''}></label><label class="tog row"><span class="grow"><b>Default account</b><small>New transactions go here unless you pick another.</small></span><input type="checkbox" name="isdef"${a && a.id === defAcct().id ? ' checked' : ''}></label>${a && S.accounts.length > 1 ? `<label>If deleted, move its transactions to<select name="moveto">${S.accounts.filter(y => y.id !== a.id).map(y => `<option value="${esc(y.id)}">${esc(y.name)}</option>`).join('')}</select></label>` : ''}${acts(a && S.accounts.length > 1 ? 'Delete' : '')}`, (fd, act) => {
+  openSheet(`<h2>${a ? 'Edit account' : 'New account'}</h2><label>Name<input name="name" required value="${esc(x.name)}" placeholder="e.g. Credit card"></label><div class="two"><label>Bank<select name="banksel" id="banksel">${(() => { const banks = [...new Set(S.accounts.map(y => (y.bank || '').trim()).filter(Boolean))]; const cur = (x.bank || '').trim(); return `<option value=""${cur ? '' : ' selected'}>No bank</option>` + banks.map(b => `<option value="${esc(b)}"${b === cur ? ' selected' : ''}>${esc(b)}</option>`).join('') + `<option value="__new">New bank…</option>`; })()}</select></label><label>Type<select name="type">${Object.entries(ACCT_TYPES).map(([k, n]) => `<option value="${k}"${(x.type || 'main') === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div><label id="banknew" hidden>New bank name<input name="banknew" placeholder="e.g. GoTyme" autocomplete="off"></label><label>Starting balance<input name="start" inputmode="decimal" value="${esc(x.start || '')}" placeholder="0.00"></label><label class="tog row"><span class="grow"><b>Spending money</b><small>Counts toward what's available to spend. Turn off for money set aside for a purpose.</small></span><input type="checkbox" name="spend"${!a || isSpendAcct(a) ? (a || (x.type || 'main') !== 'savings' ? ' checked' : '') : ''}></label>${bizOn() ? `<label class="tog row"><span class="grow"><b>Business account</b><small>Everything in it counts as business money, and shows in the Business view.</small></span><input type="checkbox" name="biz"${a?.biz || (!a && viewBiz()) ? ' checked' : ''}></label>` : ''}<label class="tog row"><span class="grow"><b>Default account</b><small>New transactions go here unless you pick another.</small></span><input type="checkbox" name="isdef"${a && a.id === defAcct().id ? ' checked' : ''}></label>${a && S.accounts.length > 1 ? `<label>If deleted, move its transactions to<select name="moveto">${S.accounts.filter(y => y.id !== a.id).map(y => `<option value="${esc(y.id)}">${esc(y.name)}</option>`).join('')}</select></label>` : ''}${acts(a && S.accounts.length > 1 ? 'Delete' : '')}`, (fd, act) => {
     if (act === 'delete') { const to = fd.get('moveto'); all().filter(t => (t.acct || defAcct().id) === a.id).forEach(t => putTx({...t, acct:to})); S.accounts = S.accounts.filter(y => y.id !== a.id); if (homeAcct === a.id) homeAcct = 'all'; touchS(); return; }
-    const na = {...(a || {id:newId('a')}), name:String(fd.get('name')).trim().slice(0, 40), start:amtVal(fd.get('start')) || 0, bank:String((fd.get('banksel') === '__new' ? fd.get('banknew') : fd.get('banksel')) || '').trim().slice(0, 40), type:ACCT_TYPES[fd.get('type')] ? fd.get('type') : 'main', spend:fd.get('spend') === 'on'};
+    const na = {...(a || {id:newId('a')}), name:String(fd.get('name')).trim().slice(0, 40), start:amtVal(fd.get('start')) || 0, bank:String((fd.get('banksel') === '__new' ? fd.get('banknew') : fd.get('banksel')) || '').trim().slice(0, 40), type:ACCT_TYPES[fd.get('type')] ? fd.get('type') : 'main', spend:fd.get('spend') === 'on'}; if (bizOn()) { if (fd.get('biz') === 'on') na.biz = true; else delete na.biz; }
     if (fd.get('isdef') === 'on') S.defaultAcct = na.id; else if (S.defaultAcct === na.id) S.defaultAcct = '';
     const i = S.accounts.findIndex(y => y.id === na.id); if (i >= 0) S.accounts[i] = na; else S.accounts.push(na); touchS();
   });
@@ -2014,10 +2161,11 @@ function accountForm(a) {
 function catForm(c, income) {
   const x = c || {name:'', emoji:'🏷️', color:PALETTE[(S.cats.length * 5) % PALETTE.length], income:!!income};
   openSheet(`<h2>${c ? 'Edit category' : 'New category'}</h2><div class="two"><label>Icon<input name="emoji" id="c-emoji" value="${esc(x.emoji)}" maxlength="4"></label><label>Name<input name="name" required value="${esc(x.name)}"></label></div><div class="emj">${EMOJI.map(e => `<button type="button" data-emj="${e}">${e}</button>`).join('')}</div>
-  <div class="seg"><button type="button" data-cinc="0" class="${x.income ? '' : 'on'}">Expense</button><button type="button" data-cinc="1" class="${x.income ? 'on' : ''}">Income</button></div><input type="hidden" name="income" id="c-inc" value="${x.income ? 1 : 0}">
-  <label class="tog row"><span class="grow"><b>Leave out of spending totals</b><small>For transfers and balance corrections. Still counts toward account balances.</small></span><input type="checkbox" name="nospend"${x.noSpend ? ' checked' : ''}></label><div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${c ? `<label>If deleted, move its transactions to<select name="moveto">${S.cats.filter(y => y.id !== c.id).map(y => `<option value="${esc(y.id)}">${esc(y.emoji)} ${esc(y.name)}</option>`).join('')}</select></label>` : ''}${acts(c ? 'Delete' : '')}`, (fd, act) => {
+  ${x.corr ? `<p class="note" style="margin:0">Built in. Use it for money in or out that only fixes an account's balance: it changes the balance and never counts as income, spending or saving. It can't be deleted.</p><input type="hidden" name="income" value="0">` : `<div class="seg"><button type="button" data-cinc="0" class="${x.income ? '' : 'on'}">Expense</button><button type="button" data-cinc="1" class="${x.income ? 'on' : ''}">Income</button></div><input type="hidden" name="income" id="c-inc" value="${x.income ? 1 : 0}">
+  <label class="tog row"><span class="grow"><b>Leave out of spending totals</b><small>For transfers and the like. Still counts toward account balances.</small></span><input type="checkbox" name="nospend"${x.noSpend ? ' checked' : ''}></label>`}<div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${c && !c.corr ? `<label>If deleted, move its transactions to<select name="moveto">${S.cats.filter(y => y.id !== c.id).map(y => `<option value="${esc(y.id)}">${esc(y.emoji)} ${esc(y.name)}</option>`).join('')}</select></label>` : ''}${acts(c && !c.corr ? 'Delete' : '')}`, (fd, act) => {
+    if (act === 'delete' && c?.corr) return;
     if (act === 'delete') { const to = fd.get('moveto'); all().filter(t => t.cat === c.id).forEach(t => putTx({...t, cat:to})); S.cats = S.cats.filter(y => y.id !== c.id); S.budgets.forEach(b => { if (b.cats) b.cats = b.cats.filter(k => k !== c.id); }); touchS(); return; }
-    const nc = {...(c || {id:newId('c')}), name:String(fd.get('name')).trim().slice(0, 40), emoji:String(fd.get('emoji') || '🏷️').slice(0, 4), color:okColor(fd.get('color')), income:fd.get('income') === '1', noSpend:fd.get('nospend') === 'on'};
+    const nc = {...(c || {id:newId('c')}), name:String(fd.get('name')).trim().slice(0, 40), emoji:String(fd.get('emoji') || '🏷️').slice(0, 4), color:okColor(fd.get('color')), income:fd.get('income') === '1', noSpend:fd.get('nospend') === 'on'}; if (c?.corr) { nc.corr = true; nc.noSpend = true; nc.income = false; }
     const i = S.cats.findIndex(y => y.id === nc.id); if (i >= 0) S.cats[i] = nc; else S.cats.push(nc); touchS();
     if (A && !c) { A.cat = nc.id; A.type = nc.income ? 'income' : 'expense'; A.touched = true; drawAdd(); }
   }, e => { const b = e.target.closest('[data-emj]'); if (b) $('#c-emoji').value = b.dataset.emj; const s = e.target.closest('[data-cinc]'); if (s) { $('#c-inc').value = s.dataset.cinc; $$('[data-cinc]').forEach(x => x.classList.toggle('on', x === s)); } });
@@ -2025,12 +2173,31 @@ function catForm(c, income) {
 
 /* ---------- page events ---------- */
 let wipeArm = 0;
+// Press and hold a transaction on the Transactions page to start selecting, with that one ticked (held again in select mode: tick or untick).
+// Moving more than a few pixels (scrolling) cancels it, and the tap that ends a hold doesn't also open or toggle the row.
+(() => { let tm = null, x0 = 0, y0 = 0, swallow = false;
+  const stop = () => { clearTimeout(tm); tm = null; };
+  $('#page').addEventListener('pointerdown', e => { const r = e.target.closest('.tx[data-tx]'); stop(); swallow = false;
+    if (!r || route.p !== 'transactions' || (e.pointerType === 'mouse' && e.button !== 0)) return; x0 = e.clientX; y0 = e.clientY;
+    tm = setTimeout(() => { tm = null; const id = r.dataset.tx; if (!TX.get(id)) return; swallow = true; try { navigator.vibrate?.(15); } catch {}
+      if (!txSel) txSel = new Set([id]); else txSel.has(id) ? txSel.delete(id) : txSel.add(id); render(); }, 480); });
+  $('#page').addEventListener('pointermove', e => { if (tm && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+  ['pointerup', 'pointercancel'].forEach(ev => $('#page').addEventListener(ev, stop));
+  addEventListener('scroll', stop, {passive:true});
+  $('#page').addEventListener('click', e => { if (swallow) { swallow = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  $('#page').addEventListener('contextmenu', e => { if (e.target.closest('.tx[data-tx]')) e.preventDefault(); }); })();
 $('#page').addEventListener('click', async e => {
   const b = e.target.closest('button, [data-tx]'); if (!b) return; const d = b.dataset;
   if (d.pay) { const t = TX.get(d.pay); if (t) { const made = payTx(t); toast('Marked as paid', () => unpayTx(TX.get(t.id) || t, made)); } return; }
   if (d.skip) { const t = TX.get(d.skip); if (t) { const made = skipTx(t); toast('Skipped', () => { made.forEach(id => { const x = TX.get(id); if (x && x.paid === false) delTx(id); }); putTx(t); }); } return; }
   if (d.tx) { const t = TX.get(d.tx); if (!t) return; if (txSel) { txSel.has(t.id) ? txSel.delete(t.id) : txSel.add(t.id); render(); } else openAdd(t); return; }
   if (d.info) { infoSheet(d.info); return; }
+  if (d.gshow) { showGuide(d.gshow); return; }
+  if (d.view) { bizView = d.view === 'b'; try { localStorage.setItem('vf-view', bizView ? 'b' : 'p'); } catch {} homeAcct = 'all'; txSel = null; render(); return; }
+  if (d.editclient) { clientForm(client(d.editclient)); return; }
+  if (b.hasAttribute('data-taxsave')) { const x = taxState(); if (x.a) openAdd(null, {type:'transfer', from:bizFrom().id, to:x.a.id, expr:x.due ? String(x.due) : ''}); return; }
+  if (b.hasAttribute('data-salsave')) { const x = salaryState(); if (x?.from && x.to) openAdd(null, {type:'transfer', from:x.from.id, to:x.to.id, expr:x.due ? String(Math.round(x.due)) : ''}); return; }
+  if (d.ggo) { goGuide(d.ggo); return; }
   if (d.hd) { const tx = all().filter(t => t.date === d.hd && t.type === 'expense' && spendable(t) && inHomeAcct(t)); toast(parse(d.hd).toLocaleDateString('en-ZA', {weekday:'short', day:'numeric', month:'short'}) + ': ' + (tx.length ? money(Math.round(sumAmt(tx))) + ' · ' + tx.sort((a, b) => b.amt - a.amt).slice(0, 2).map(t => t.title || cat(t.cat).name).join(', ') + (tx.length > 2 ? ' +' + (tx.length - 2) : '') : 'nothing spent')); return; }
   if (d.go) return go(d.go, d.a || null);
   if ('back' in d) return back();
@@ -2040,11 +2207,14 @@ $('#page').addEventListener('click', async e => {
   if (d.editBudget || d.budgetedit) return budgetForm(S.budgets.find(x => x.id === (d.editBudget || d.budgetedit)));
   if (d.limits) return limitsForm(S.budgets.find(x => x.id === d.limits));
   if (d.editGoal || d.goalx) return goalForm(goal(d.editGoal || d.goalx));
-  if (d.addgoal) return openAdd(null, {goal:d.addgoal});
+  if (d.addgoal) { const ps = goal(d.addgoal) && planState(goal(d.addgoal)); return openAdd(null, {goal:d.addgoal, ...(ps && ps.due > 0 ? {expr:String(Math.round(ps.due))} : {})}); }
+  if (d.goalsave) { const g = goal(d.goalsave); if (!g) return; const ps = planState(g), from = S.accounts.find(a => a.id === S.defaultAcct && isSpendAcct(a)) || S.accounts.find(isSpendAcct) || defAcct();
+    return openAdd(null, {type:'transfer', from:from.id, to:g.acct, expr:ps && ps.due > 0 ? String(Math.round(ps.due)) : ''}); }
   if (d.editAccount) return accountForm(acct(d.editAccount));
   if (d.editBank) return bankForm(d.editBank);
   if (d.editCat) return catForm(cat(d.editCat));
-  if (d.new === 'budget') return budgetForm(); if (d.new === 'goal') return goalForm(); if (d.new === 'account') return accountForm(); if (d.new === 'cat') return catForm();
+  if (d.new === 'budget') return budgetForm(); if (d.new === 'client') return clientForm(null);
+  if (d.new === 'goal') return goalForm(); if (d.new === 'account') return accountForm(); if (d.new === 'cat') return catForm();
   if (d.off) { route.off += +d.off; render(); return; }
   if (d.soff) { statOff = Math.min(0, statOff + +d.soff); render(); return; }
   if (d.month) { txMonth = d.month; render(); return; }
@@ -2138,7 +2308,7 @@ $('#page').addEventListener('change', e => {
   else if (t.id === 'p-ssfrom' || t.id === 'p-ssto') { if (/^\d\d:\d\d$/.test(t.value)) { S.simpleSched[t.id === 'p-ssfrom' ? 'from' : 'to'] = t.value; touchS(); } }
   else if (t.id === 'p-ssw') { S.simpleSwitch = t.checked; touchS(); }
   else if (t.id === 'p-bubble') { S.aiBubble = t.checked; touchS(); }
-  else if (t.dataset.hon != null) { S.home[+t.dataset.hon].on = t.checked; touchS(); }
+  else if (t.dataset.hon != null) { (t.dataset.hbiz ? S.homeBiz : S.home)[+t.dataset.hon].on = t.checked; touchS(); }
 });
 $('#nav').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault();  go(a.dataset.p); });
 { const setNavH = () => { document.documentElement.style.setProperty('--navh', (innerWidth >= 900 ? 0 : $('#nav').offsetHeight) + 'px'); document.documentElement.style.setProperty('--vh', innerHeight + 'px'); if (route.p === 'home' && isSimple()) requestAnimationFrame(fitSimple); }; setNavH(); try { new ResizeObserver(setNavH).observe($('#nav')); } catch {} addEventListener('resize', setNavH); }
@@ -2398,7 +2568,7 @@ function tools(log) {
         if (typeof i.income === 'boolean') c.income = i.income; if (typeof i.exclude_from_spending === 'boolean') c.noSpend = i.exclude_from_spending;
         touchS(); log(`Updated category ${c.emoji} ${c.name}`, restoreS(prev, ['cats'])); return 'ok'; }},
     {name:'delete_category', description:'Delete a category, moving its transactions to another category.', inputSchema:{type:'object', properties:{category:{type:'string'}, move_to:{type:'string'}}, required:['category','move_to']},
-      execute(i) { const c = findCat(i.category), to = findCat(i.move_to); if (!c || !to) throw new Error('unknown category; existing: ' + catList()); if (c.id === to.id) throw new Error('move_to must be a different category');
+      execute(i) { const c = findCat(i.category), to = findCat(i.move_to); if (!c || !to) throw new Error('unknown category; existing: ' + catList()); if (c.id === to.id) throw new Error('move_to must be a different category'); if (c.corr) throw new Error('Balance correction is built in and cannot be deleted');
         const prev = snapS(), olds = all().filter(t => t.cat === c.id); olds.forEach(t => putTx({...t, cat:to.id})); S.cats = S.cats.filter(x => x.id !== c.id); S.budgets.forEach(b => { if (b.cats) b.cats = b.cats.filter(k => k !== c.id); }); touchS();
         log(`Deleted category ${c.name} (${olds.length} moved to ${to.name})`, () => { restoreS(prev, ['cats','budgets'])(); olds.forEach(putTx); }); return {moved:olds.length}; }},
     {name:'update_bank', description:'Change a bank group: its colour (hex) and/or rename it.', inputSchema:{type:'object', properties:{bank:{type:'string'}, color:{type:'string'}, rename:{type:'string'}}, required:['bank']},
@@ -2537,14 +2707,14 @@ function demoData() {
   const t0 = today(), cy = cycle(), d = n => addDays(t0, n), id = () => newId('demo'), base = defaults();
   const S2 = norm({...base, currency:S.currency, accent:S.accent, theme:S.theme, home:S.home, nav:S.nav, aiBubble:S.aiBubble, simpleSwitch:S.simpleSwitch, cycleDay:S.cycleDay, toured:true,
     simpleSched:{...base.simpleSched, mode:'off'}, defaultAcct:'dm_card',
-    accounts:[{id:'dm_card', name:'Debit Card', bank:'GoTyme', type:'main', start:0}, {id:'dm_hol', name:'Holiday', bank:'GoTyme', type:'savings', spend:false, start:0}, {id:'dm_emg', name:'Emergency', bank:'GoTyme', type:'savings', spend:false, start:0}, {id:'dm_cap', name:'Card', bank:'Capitec', type:'main', start:0}],
-    banks:{GoTyme:{color:'#00A3AD'}, Capitec:{color:'#E53935'}},
-    cats:[...base.cats, {id:'dm_xfer', name:'Transfer', emoji:'🔄', color:'#78909C', income:false, noSpend:true}],
+    biz:{on:false, taxAcct:'dm_tax', taxPct:25, salary:{on:true, amt:9000, from:'dm_biz', to:'dm_card'}}, clients:[{id:'dm_c1', name:'Studio Nine', color:'#7E57C2'}, {id:'dm_c2', name:'Rietvlei School', color:'#26A69A'}, {id:'dm_c3', name:'Mia’s Café', color:'#FF7043'}],
+    homeBiz:DEF_HOME_BIZ.map(([k, on]) => ({k, on:!!on})),
+    accounts:[{id:'dm_biz', name:'Business', bank:'FNB', type:'main', start:5000, biz:true}, {id:'dm_tax', name:'Tax', bank:'FNB', type:'savings', spend:false, start:0, biz:true}, {id:'dm_card', name:'Debit Card', bank:'GoTyme', type:'main', start:1500}, {id:'dm_hol', name:'Holiday', bank:'GoTyme', type:'savings', spend:false, start:3000}, {id:'dm_emg', name:'Emergency', bank:'GoTyme', type:'savings', spend:false, start:4000}, {id:'dm_cap', name:'Card', bank:'Capitec', type:'main', start:2500}],
+    banks:{GoTyme:{color:'#00A3AD'}, Capitec:{color:'#E53935'}, FNB:{color:'#F9A825'}},
+    cats:[...base.cats, {id:'dm_xfer', name:'Transfer', emoji:'🔄', color:'#78909C', income:false, noSpend:true}, {id:'dm_sup', name:'Supplies', emoji:'📦', color:'#8D6E63', income:false}, {id:'dm_soft', name:'Software', emoji:'💻', color:'#5C6BC0', income:false}],
     budgets:[{id:'dm_b1', name:'Food', amt:4500, unit:'month', n:1, start:cy.s, cats:['groceries', 'dining'], color:'#4CAF50', limits:{groceries:3200, dining:1000}}, {id:'dm_b2', name:'Fun money', amt:1500, unit:'month', n:1, start:cy.s, cats:['entertainment', 'shopping'], color:'#2196F3'}],
-    goals:[{id:'dm_g1', name:'Cape Town trip', emoji:'🏖️', target:8000, color:'#FF9800', end:addDays(t0, 120)}]});
+    goals:[{id:'dm_g1', name:'Cape Town trip', emoji:'🏖️', target:8000, color:'#FF9800', end:addDays(t0, 120), acct:'dm_hol', plan:{mode:'fixed', per:'month', amt:1500, start:cycle(-1).s}}]});
   const tx = [], add = (o) => tx.push({id:id(), created:Date.now() - tx.length * 1000, paid:true, kind:'default', acct:'dm_card', type:'expense', ...o});
-  add({amt:1500, type:'income', cat:'income', title:'Opening balance', date:addDays(cy.s, -40)}); add({amt:3000, type:'income', cat:'income', title:'Opening balance', date:addDays(cy.s, -40), acct:'dm_hol'});
-  add({amt:4000, type:'income', cat:'income', title:'Opening balance', date:addDays(cy.s, -40), acct:'dm_emg'}); add({amt:2500, type:'income', cat:'income', title:'Opening balance', date:addDays(cy.s, -40), acct:'dm_cap'});
   for (const off of [-1, 0]) { const ps = cycle(off).s; if (ps > t0) continue;
     add({amt:16500, type:'income', cat:'income', title:'Salary', date:ps}); add({amt:6500, cat:'bills', title:'Rent', date:addDays(ps, 1)});
     add({amt:1000, cat:'dm_xfer', title:'Transfer to Holiday', date:addDays(ps, 1), xfer:'dmx' + off}); add({amt:1000, type:'income', cat:'dm_xfer', title:'Transfer from Debit Card', date:addDays(ps, 1), acct:'dm_hol', xfer:'dmx' + off}); }
@@ -2553,26 +2723,46 @@ function demoData() {
   add({amt:600, cat:'gifts', title:'Borrowed from Thabo', date:d(-9), kind:'borrowed', type:'income', settled:false});
   for (const [ti, a, dd, c] of [['Netflix', 199, 1, 'entertainment'], ['Phone contract', 429, 2, 'bills'], ['Gym', 350, 9, 'bills']]) add({amt:a, cat:c, title:ti, date:dd < 9 && d(dd) > cy.e ? cy.e : d(dd), kind:'subscription', paid:false, rep:{n:1, unit:'month'}});
   add({amt:2400, type:'income', cat:'income', title:'Freelance invoice', date:d(2) > cy.e ? cy.e : d(2), kind:'upcoming', paid:false});
+  // business: client income, costs, tax and salary transfers over the last few money months
+  for (const off of [-4, -3, -2, -1, 0]) { const ps = cycle(off).s, k = off + 5; if (ps > t0) continue; const dt = n => { const x = addDays(ps, n); return x > t0 ? t0 : x; };
+    add({amt:[9500, 12000, 8000, 14500, 6500][k - 1], type:'income', cat:'income', title:'Website project', client:'dm_c1', date:dt(4), acct:'dm_biz'});
+    add({amt:[4200, 3800, 4600, 2900, 3100][k - 1], type:'income', cat:'income', title:'Logo and posters', client:'dm_c2', date:dt(12), acct:'dm_biz'});
+    if (k % 2) add({amt:2500, type:'income', cat:'income', title:'Menu design', client:'dm_c3', date:dt(18), acct:'dm_biz'});
+    add({amt:[640, 720, 580, 690, 1650][k - 1], cat:'dm_sup', title:'Printing', date:dt(6), acct:'dm_biz'}); add({amt:450, cat:'dm_soft', title:'Design software', date:dt(2), acct:'dm_biz'}); add({amt:280, cat:'bills', title:'Data and airtime', date:dt(3), acct:'dm_biz'});
+    if (off < 0) { add({amt:9000, cat:'dm_xfer', title:'Transfer to Debit Card', date:dt(1), acct:'dm_biz', xfer:'dms' + k}); add({amt:9000, type:'income', cat:'dm_xfer', title:'Transfer from Business', date:dt(1), acct:'dm_card', xfer:'dms' + k});
+      add({amt:2500, cat:'dm_xfer', title:'Transfer to Tax', date:dt(14), acct:'dm_biz', xfer:'dmt' + k}); add({amt:2500, type:'income', cat:'dm_xfer', title:'Transfer from Business', date:dt(14), acct:'dm_tax', xfer:'dmt' + k}); }
+    else { add({amt:4000, cat:'dm_xfer', title:'Transfer to Debit Card', date:dt(1), acct:'dm_biz', xfer:'dms' + k}); add({amt:4000, type:'income', cat:'dm_xfer', title:'Transfer from Business', date:dt(1), acct:'dm_card', xfer:'dms' + k}); } }
+  add({amt:4800, type:'income', cat:'income', title:'Brand refresh', client:'dm_c1', date:d(-6), acct:'dm_biz', kind:'upcoming', paid:false});
+  add({amt:3200, type:'income', cat:'income', title:'Term 1 posters', client:'dm_c2', date:d(9), acct:'dm_biz', kind:'upcoming', paid:false});
   tx.forEach(t => { if (t.kind === 'subscription') t.series = t.id; });
   return {S:S2, tx:tx.filter(valid)};
 }
-function demoOn() { if (DEMO) return; DEMO = {S, TX, ov:simpleOv, route}; const dd = demoData(); S = dd.S; TX = new Map(dd.tx.map(t => [t.id, t])); simpleOv = null; fmtr = null; }
+let demoBiz = false;
+function demoOn() { if (DEMO) return; const realBiz = bizOn(); DEMO = {S, TX, ov:simpleOv, route}; const dd = demoData(); S = dd.S; S.biz.on = realBiz || demoBiz; if (S.biz.on && realBiz && Array.isArray(DEMO.S.homeBiz)) S.homeBiz = DEMO.S.homeBiz; if (!S.biz.on) { const bz = new Set(S.accounts.filter(x => x.biz).map(x => x.id)); S.accounts = S.accounts.filter(x => !x.biz); S.clients = []; dd.tx = dd.tx.filter(t => !bz.has(t.acct) && !/^dm[st]/.test(t.xfer || '')); } TX = new Map(dd.tx.map(t => [t.id, t])); simpleOv = null; fmtr = null; }
 function demoOff() { if (!DEMO) return; const was = DEMO; DEMO = null; S = was.S; TX = was.TX; simpleOv = was.ov; fmtr = null; applyTheme(); if (was.snap) onSnap(was.snap); }
 const TOUR = [
-  {id:'welcome', t:'Welcome to ZARly', b:"Here's a quick tour. It uses made-up example money, so none of these numbers are yours. Your own data comes back when it ends, and you can replay it from Settings › About › App tour."},
+  {id:'welcome', t:'Welcome to ZARly', b:"Here's a quick look at the basics. It uses made-up example money, so none of these numbers are yours. Your own data comes back when it ends."},
   {id:'accounts', go:'home', t:'Your accounts', b:'Your banks with their accounts and balances. Set them up in More › Accounts.', sel:'.acl'},
   {id:'acctfilter', v:45, go:'home', t:'Bank/account filtering', b:'Tap a bank or an account to filter Home to just that money: the month summary, insights, Spending pace and the heat map all follow it. A bar at the top shows what you\'re filtering; tap Show all, or the bank or account again, to see everything.', sel:'.acl'},
   {id:'month', go:'home', t:'This month at a glance', b:'Money in vs money out for your money month, next to the payments coming up. Tap either one for the detail.', sel:'.duo:has(.s2)'},
   {id:'insights', go:'home', t:'Smart insights', b:'Highlights about your spending compared with last month. Tap through for the full Stats.', sel:'.ins'},
   {id:'pace', v:45, go:'home', home:'pace', t:'Spending pace', b:'Your everyday spending this week against your usual week, or a weekly target you set. Bills that repeat with no end date are left out unless you change that. Add it to Home in Settings › Layout › Home page.', sel:'.card:has([data-info="pace"])'},
   {id:'info', v:45, go:'home', home:'pace', t:'What a card counts', b:'Tap (i) on a card for a plain explanation of what it counts and where to change it. The sliders open that card\'s options.', sel:'.card [data-info="pace"]'},
+  {id:'savings', v:48, go:'home', home:'savings', t:'Savings', b:'What went into your savings pockets this money month, as a share of your income, with your last 6 months. Add it to Home in Settings › Layout › Home page.', sel:'.card:has([data-info="savings"])'},
+  {id:'goalplan', v:48, go:'goals', t:'Goals and savings plans', b:'Link a goal to a savings pocket so its progress is the pocket\'s balance. Give it a savings plan to see how much is in this month, and whether you\'re on track, behind or ahead. What a plan still needs is held back in Free to spend.', sel:'.bud2:has(.gpl)'},
+  {id:'bizswitch', v:49, biz:true, when:bizOn, go:'home', view:'p', t:'Personal and business', b:'Switch between your personal money and your business here. Each side counts only its own money, and Home has a layout for each.', sel:'.vsw'},
+  {id:'bizdash', v:49, biz:true, when:bizOn, go:'dashboard', view:'b', t:'Business dashboard', b:'Profit this month, unpaid invoices, business insights, tax set-aside, your salary and a chart of your clients, all on one screen.', sel:'.bizd'},
+  {id:'bizins', v:49, biz:true, when:bizOn, go:'dashboard', view:'b', t:'Business insights', b:'Profit against your usual month, lean months, overdue invoices, relying on one client, costs that jumped and tax still to set aside.', sel:'.card:has([data-info="bizins"])'},
+  {id:'tax', v:49, biz:true, when:bizOn, go:'dashboard', view:'b', t:'Tax set-aside', b:'Your chosen share of business income, against what\'s in your tax pocket, with the next provisional tax deadline. Set it up in Settings › Business.', sel:'.card:has([data-info="tax"])'},
+  {id:'salary', v:49, biz:true, when:bizOn, go:'dashboard', view:'b', t:'Your salary', b:'Pay yourself the same amount each month from the business, so lean months don\'t hit your personal budget.', sel:'.card:has([data-info="salary"])'},
+  {id:'clients', v:49, biz:true, when:bizOn, go:'clients', t:'Clients', b:'Each client\'s share of your income this tax year. Tag business income with a client when you add it.', sel:'.card:has([data-info="clients"])'},
   {id:'heatmap', v:45, go:'home', home:'heatmap', t:'Spending heat map', b:'Your last 4 weeks as a calendar: white means nothing spent, darker means more. Tap a day to see what you spent. Add it to Home in Settings › Layout › Home page.', sel:'.hmw'},
   {id:'add', go:'home', t:'Add a transaction', b:'Tap + to log spending or income; tap the calculator if you need to do a sum. Choose Transfer to move money between your own accounts.', sel:'#fab'},
   {id:'ai', go:'home', when:() => aiReady && S.aiBubble, t:'Your assistant', b:'Tap ✨ to ask the assistant. Say "spent R85 on coffee", attach a receipt or statement, set up a budget, or ask how your month is going.', sel:'#aifab'},
   {id:'dash', go:'dashboard', t:'Dashboard', b:'Your month on one screen. Tap the gauge in the bottom bar any time.', sel:'#nav a[data-p=dashboard]'},
   {id:'free', go:'dashboard', t:'Free to spend', b:"What's in your spending accounts, minus upcoming payments and what's left in your budgets. The gauge shows how much is still free, and the daily amount keeps you on track until payday. Tap the sliders to choose what counts.", sel:'.smg'},
   {id:'avail', go:'dashboard', t:'Available vs set aside', b:"Money in savings pockets isn't counted as available. Mark an account as a pocket in More › Accounts.", sel:'.sma'},
-  {id:'tx', go:'transactions', t:'Transactions', b:'Every transaction by month. Search, filter by category, or select several to change or delete them together.', sel:'#months'},
+  {id:'tx', go:'transactions', t:'Transactions', b:'Every transaction by month. Search, filter by category, or press and hold one to select several and change or delete them together.', sel:'#months'},
   {id:'budgets', go:'budgets', t:'Budgets', b:'Budgets for a month, a week or a trip. Inside a budget you can give categories their own limits, like Groceries R3 200 and Dining R1 000.', sel:'.bud2'},
   {id:'stats', go:'stats', t:'Stats', b:'Spending habits, comparisons with last month and last year, and averages over time.', sel:'.months'},
   {id:'more', go:'more', t:'Everything else', b:'Every page that isn\'t on your bottom bar, plus Settings, lives here.', sel:'.tiles'},
@@ -2581,15 +2771,334 @@ const TOUR = [
   {id:'sync', go:'prefs', a:'data', when:() => canSync() && !syOn(), t:'Sync across devices', b:'Optional: sign in with any email to back up your data and use it on more than one phone.', sel:'#syEmail'},
   {id:'backup', go:'prefs', a:'data', t:'Backups', b:'Save everything to one file, and restore it in either version of the app.', sel:'[data-act="backup"]'},
   {id:'prefs', go:'prefs', a:'money', t:'Make it yours', b:'Set the day your money month starts (payday) here. Theme and colours are in Settings › Appearance, and Import from Cashew is in Settings › Backup.', sel:'#p-cycle'},
-  {id:'done', go:'home', t:"You're all set", b:'Your own data is back. Replay this tour any time from Settings › About › App tour.'}
+  {id:'done', go:'more', t:'Stuck? There\'s a guide', b:'Every feature has its own guide in More › Guides, with Show me and Take me there buttons. Replay this tour any time from Settings › About › App tour.', sel:'[data-go="guides"]'}
 ];
-let tourI = -1, tourShown = false, tourDir = 1;
+let tourI = -1, tourShown = false, tourDir = 1, tourCore = false;
+// The app tour shows only the basics; every other step is used by Show me in Guides and in What's new
+const TOUR_CORE = ['welcome', 'accounts', 'month', 'add', 'free', 'budgets', 'done'];
 const visibleEl = sel => { const el = sel && $(sel); if (!el) return null; const r = el.getBoundingClientRect(); return r.width && r.height && getComputedStyle(el).visibility !== 'hidden' ? el : null; };
-function tourView(st) { const want = st.go || route.p;
+function tourView(st) { if ('view' in st) bizView = st.view === 'b'; const want = st.go || route.p;
   if (st.home && DEMO) { const h = S.home.find(x => x.k === st.home); if (h && !h.on) { h.on = true; if (route.p === want) render(); } }
   if (route.p !== want || st.go) { route = {p:want, a:st.a || null, off:0}; render(); window.scrollTo(0, 0); } }
-function startTour() { tourSet = null; tourI = 0; tourDir = 1; demoOn(); route = {p:'home', a:null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 120); }
-function endTour() { $('#tour').hidden = true; tourI = -1; demoOff(); route = {p:'home', a:null, off:0}; if (location.hash.slice(1) !== 'home') history.replaceState(null, '', '#home'); render(); const ids = tourList().map(x => x.id), seen = tourSeen(); tourSet = null; S.tourSeen = [...new Set([...seen, ...ids])]; S.toured = true; touchS(); }
+function startTour() { tourRet = null; tourCore = true; tourSet = TOUR.filter(x => TOUR_CORE.includes(x.id)); tourI = 0; tourDir = 1; demoOn(); route = {p:'home', a:null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 120); }
+function endTour() { $('#tour').hidden = true; tourI = -1; demoOff(); demoBiz = false; try { bizView = localStorage.getItem('vf-view') === 'b'; } catch {} const back = tourRet; tourRet = null; route = back ? {...back, off:0} : {p:'home', a:null, off:0}; if (!back && location.hash.slice(1) !== 'home') history.replaceState(null, '', '#home'); render(); const ids = (tourCore ? TOUR : tourList()).map(x => x.id), seen = tourSeen(); tourSet = null; tourCore = false; S.tourSeen = [...new Set([...seen, ...ids])]; S.toured = true; touchS(); }
+/* ---------- Business features (Settings › Business) ----------
+   Off until someone switches on "Add business features". Then:
+   - business money = a business account's (a.biz), or a transaction tagged Business (t.biz); t.client tags a client
+   - a Personal | Business switch on Home, Dashboard, Transactions and Stats (bizView); every total follows it (spendable → inView)
+   - Home has a second layout (S.homeBiz); the Dashboard becomes the business dashboard
+   - S.biz = {on, taxAcct, taxPct, salary:{on, amt, from, to}}; S.clients = [{id, name, color}] */
+const BIZ_DEF = {on:false, taxAcct:'', taxPct:0, salary:{on:false, amt:0, from:'', to:''}};
+const DEF_HOME_BIZ = [['accounts',1],['bizprofit',1],['invoices',1],['bizins',1],['tax',1],['salary',1],['clients',1],['summary',0],['upcoming',1],['pie',0],['graph',0],['heatmap',0],['transactions',1]];
+const BIZ_KEYS = {bizprofit:'Profit', invoices:'Unpaid invoices', bizins:'Business insights', tax:'Tax set-aside', salary:'Your salary', clients:'Clients'};
+const homeList = () => viewBiz() ? S.homeBiz : S.home;
+const client = id => S.clients.find(c => c.id === id);
+const bizTx = t => spendBase(t) && isBiz(t);
+const withPersonal = f => { const k = bizView; bizView = false; try { return f(); } finally { bizView = k; } };
+function taxYear(d = today()) { const y = +d.slice(0, 4), m = +d.slice(5, 7), sy = m >= 3 ? y : y - 1; return {s:sy + '-03-01', e:ymd(new Date(sy + 1, 2, 0)), y:sy + 1}; }
+function bizMonth(off) {
+  const c = cycle(off), t0 = today(); let inc = 0, cost = 0, n = 0;
+  for (const t of all()) if (bizTx(t) && t.date >= c.s && t.date <= c.e && t.date <= t0) { n++; if (t.type === 'income') inc += t.amt; else cost += t.amt; }
+  return {c, inc, cost, profit:inc - cost, n};
+}
+function bizUsual(key = 'profit') { const ms = [1, 2, 3, 4, 5, 6].map(i => bizMonth(-i)).filter(m => m.n); return ms.length >= 2 ? ms.reduce((s, m) => s + m[key], 0) / ms.length : null; }
+function clientTotals(s0, e0) {
+  const by = new Map(), t0 = today();
+  for (const t of all()) if (bizTx(t) && t.type === 'income' && t.date >= s0 && t.date <= e0 && t.date <= t0) { const k = client(t.client) ? t.client : ''; by.set(k, (by.get(k) || 0) + t.amt); }
+  return [...by].map(([k, v]) => ({id:k, name:k ? client(k).name : 'No client', color:k ? client(k).color : '#9e9e9e', v})).sort((a, b) => b.v - a.v);
+}
+const invoices = () => sortTx(unpaid().filter(t => t.type === 'income' && isBiz(t)), 1);
+function taxState() {
+  const B = S.biz, a = S.accounts.find(x => x.id === B.taxAcct), pct = +B.taxPct || 0, ty = taxYear(), t0 = today();
+  let inc = 0, aside = 0, paid = 0;
+  for (const t of all()) { if (!counted(t) || isOpening(t) || t.date < ty.s || t.date > t0) continue;
+    if (bizTx(t) && t.type === 'income') inc += t.amt;
+    if (a && (t.acct || defAcct().id) === a.id) { if (t.type === 'income') aside += t.amt; else if (t.xfer) aside -= t.amt; else paid += t.amt; } }
+  const target = Math.round(inc * pct / 100), due = Math.max(0, target - aside);
+  const dl = [ty.s.slice(0, 4) + '-08-31', ty.e].find(d => d >= t0) || taxYear(addDays(ty.e, 1)).s.slice(0, 4) + '-08-31';
+  return {a, pct, ty, inc, aside, paid, target, due, next:dl, days:dBetween(t0, dl), ready:!!a && pct > 0};
+}
+function salaryState() {
+  const s = S.biz.salary; if (!s?.on || !(+s.amt > 0)) return null;
+  const c = cycle(), from = S.accounts.find(a => a.id === s.from), to = S.accounts.find(a => a.id === s.to); if (!from || !to) return {amt:+s.amt, paid:0, due:+s.amt, c, from, to, bad:true};
+  let paid = 0; for (const t of all()) if (t.xfer && t.type === 'income' && (t.acct || defAcct().id) === to.id && t.date >= c.s && t.date <= c.e && xferPair(t).some(x => x.type === 'expense' && (x.acct || defAcct().id) === from.id)) paid += t.amt;
+  return {amt:+s.amt, paid, due:Math.max(0, +s.amt - paid), c, from, to};
+}
+const bizFrom = () => S.accounts.find(a => isBizAcct(a) && isSpendAcct(a)) || S.accounts.find(isBizAcct) || defAcct();
+const R0 = n => esc(money(Math.round(Math.abs(n))));
+const cardHd = (t, note, info) => `<div class="sec" style="margin-top:0">${esc(t)}<span class="opth">${note ? `<span class="note">${esc(note)}</span>` : ''}${info ? infoBtn(info, 'About ' + t) : ''}</span></div>`;
+function bizProfitCard() {
+  const ms = [-5, -4, -3, -2, -1, 0].map(bizMonth), cur = ms[5], u = bizUsual(), top = Math.max(1, ...ms.map(m => Math.abs(m.profit)));
+  const mg = cur.inc > 0 ? Math.round(cur.profit / cur.inc * 100) : null;
+  return `<div class="card">${cardHd('Profit', 'This month', 'bizprofit')}<div class="pcb"><b class="${cur.profit < 0 ? 'c-exp' : ''}">${cur.profit < 0 ? '−' : ''}${R0(cur.profit)}</b> ${cur.profit < 0 ? 'loss' : 'profit'}</div>
+    <p class="note" style="margin:4px 0 0">${[`Income <b class="c-inc">${R0(cur.inc)}</b>`, `costs <b class="c-exp">${R0(cur.cost)}</b>`, mg != null ? `margin ${mg}%` : '', u != null ? `usual ${u < 0 ? '−' : ''}${R0(u)}` : ''].filter(Boolean).join(' · ')}</p>
+    <div class="svb">${ms.map((m, i) => `<div class="svc${i === 5 ? ' now' : ''}${m.profit < 0 ? ' neg' : ''}"><i style="height:${Math.max(m.profit ? 6 : 2, Math.abs(m.profit) / top * 100).toFixed(0)}%"></i><span>${esc(new Date(m.c.e + 'T12:00').toLocaleDateString('en-ZA', {month:'short'}))}</span></div>`).join('')}</div></div>`;
+}
+function invoicesCard() {
+  const l = invoices(), t0 = today(), tot = sumAmt(l), od = l.filter(t => t.date < t0), odT = sumAmt(od);
+  if (!l.length) return `<div class="card">${cardHd('Unpaid invoices', '', 'invoices')}<p class="note" style="margin:0">Nothing outstanding. Log work you've invoiced as <b>Income</b> with the type <b>Upcoming</b>, as Business, and it shows here until you mark it received.</p></div>`;
+  return `<div class="card">${cardHd('Unpaid invoices', '', 'invoices')}<div class="pcb"><b>${R0(tot)}</b> to come in${od.length ? ` <span class="gst bad">${R0(odT)} overdue</span>` : ''}</div>
+    <div class="invl">${l.slice(0, 5).map(t => `<div class="invr"><span class="grow"><b>${esc(client(t.client)?.name || t.title || 'Invoice')}</b><small class="${t.date < t0 ? 'c-exp' : ''}">${t.date < t0 ? 'Overdue · was due ' : 'Due '}${esc(shortD(t.date))}${client(t.client) && t.title ? ' · ' + esc(t.title) : ''}</small></span><b class="num c-inc">${R0(t.amt)}</b><button class="chip" data-pay="${esc(t.id)}">Received</button></div>`).join('')}</div>${l.length > 5 ? `<p class="note" style="margin:6px 0 0">And ${l.length - 5} more in More › Scheduled.</p>` : ''}</div>`;
+}
+function taxCard() {
+  const x = taxState();
+  if (!x.ready) return `<div class="card">${cardHd('Tax set-aside', '', 'tax')}<p class="note" style="margin:0">Put part of every business payment aside for SARS. Choose a tax pocket and a percentage in <b>Settings › Business</b>.</p><button class="btn t" data-go="prefs" data-a="business" style="margin-top:10px">Set it up</button></div>`;
+  const w = x.target ? Math.min(100, x.aside / x.target * 100) : 100;
+  return `<div class="card">${cardHd('Tax set-aside', 'Tax year to ' + shortD(x.ty.e), 'tax')}<div class="pcb"><b>${R0(x.aside)}</b> set aside of ${R0(x.target)}</div>
+    <div class="pcbar${x.due > 0 ? ' over' : ''}"><i style="width:${w.toFixed(1)}%"></i></div>
+    <p class="note" style="margin:6px 0 0">${x.pct}% of ${R0(x.inc)} business income this tax year${x.paid ? ` · paid to SARS ${R0(x.paid)}` : ''}. Next provisional tax: <b>${esc(shortD(x.next))}</b>, ${x.days === 0 ? 'today' : x.days === 1 ? 'tomorrow' : 'in ' + x.days + ' days'}.</p>
+    ${x.due > 0 ? `<button class="btn" data-taxsave style="margin-top:10px">Move ${R0(x.due)} to ${esc(x.a.name)}</button>` : ''}</div>`;
+}
+function salaryCard(home) {
+  const x = salaryState();
+  if (!x) return home ? '' : `<div class="card">${cardHd('Your salary', '', 'salary')}<p class="note" style="margin:0">Pay yourself the same amount each month from your business, so lean months don't hit your personal budget. Set it up in <b>Settings › Business</b>.</p></div>`;
+  if (x.bad) return `<div class="card">${cardHd('Your salary', '', 'salary')}<p class="note" style="margin:0">Choose which account pays you and which account it goes to in Settings › Business.</p></div>`;
+  return `<div class="card">${cardHd('Your salary', 'This month', 'salary')}<div class="pcb"><b>${R0(x.paid)}</b> of ${R0(x.amt)} paid to you</div><div class="pcbar"><i style="width:${Math.min(100, x.paid / x.amt * 100).toFixed(1)}%"></i></div>
+    ${x.due > 0 ? `<button class="btn" data-salsave style="margin-top:10px">Pay yourself ${R0(x.due)}</button>` : '<p class="note" style="margin:6px 0 0">Paid for this month.</p>'}</div>`;
+}
+function donut(rows) {
+  const tot = rows.reduce((s, r) => s + r.v, 0) || 1, R = 42, C = 2 * Math.PI * R; let off = 0;
+  return `<svg viewBox="0 0 100 100" class="donut" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--line,#ddd)" stroke-width="14"/>${rows.map(r => { const l = r.v / tot * C, s = `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${okColor(r.color)}" stroke-width="14" stroke-dasharray="${l.toFixed(2)} ${(C - l).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"/>`; off += l; return s; }).join('')}</svg>`;
+}
+function clientsCard() {
+  const ty = taxYear(), rows = clientTotals(ty.s, ty.e);
+  if (!rows.length || (rows.length === 1 && !rows[0].id)) return `<div class="card">${cardHd('Clients', 'This tax year', 'clients')}<p class="note" style="margin:0">Tag business income with a client when you add it to see who brings in your money. Add clients in More › Clients.</p></div>`;
+  const tot = rows.reduce((s, r) => s + r.v, 0), top = rows.slice(0, 5), rest = rows.slice(5), show = rest.length ? [...top, {id:'_', name:'Others', color:'#b0b0b0', v:rest.reduce((s, r) => s + r.v, 0)}] : top;
+  return `<div class="card">${cardHd('Clients', 'This tax year', 'clients')}<div class="cpie">${donut(show)}<div class="cleg">${show.map(r => `<button class="cl" ${r.id && r.id !== '_' ? `data-go="client" data-a="${esc(r.id)}"` : 'disabled'}><i style="background:${okColor(r.color)}"></i><span class="grow">${esc(r.name)}</span><b>${Math.round(r.v / tot * 100)}%</b></button>`).join('')}</div></div><p class="note" style="margin:8px 0 0">${R0(tot)} from ${rows.filter(r => r.id).length} client${rows.filter(r => r.id).length === 1 ? '' : 's'} since ${esc(shortD(ty.s))}.</p></div>`;
+}
+function bizInsights() {
+  const out = [], cur = bizMonth(0), u = bizUsual(), ui = bizUsual('inc'), t0 = today(), cy = cycle(), pastHalf = dBetween(cy.s, t0) >= dBetween(cy.s, cy.e) / 2;
+  if (u != null && cur.n) out.push(['📈', cur.profit >= u ? `Profit is ${R0(cur.profit - u)} above your usual month so far.` : `Profit is ${R0(u - cur.profit)} below your usual month so far.`]);
+  if (cur.inc > 0) out.push(['🪙', cur.profit >= 0 ? `You keep ${Math.round(cur.profit / cur.inc * 100)}c of every rand you earn this month.` : `Costs are ${R0(cur.cost - cur.inc)} more than income this month.`]);
+  if (ui != null && pastHalf && cur.inc < ui * .6) out.push(['🌧️', `Income is running low: ${R0(cur.inc)} so far against a usual ${R0(ui)}.${salaryState() ? '' : ' Paying yourself a set salary (Settings › Business) smooths months like this.'}`]);
+  const od = invoices().filter(t => t.date < t0); if (od.length) { const o = od[0]; out.push(['⏰', `${R0(sumAmt(od))} is overdue from ${od.length} invoice${od.length === 1 ? '' : 's'}. The oldest${client(o.client) ? ', from ' + esc(client(o.client).name) : ''}, was due ${esc(shortD(o.date))}.`]); }
+  const ty = taxYear(), cl = clientTotals(ty.s, ty.e).filter(r => r.id), ct = cl.reduce((s, r) => s + r.v, 0);
+  if (cl.length >= 2 && cl[0].v / ct >= .5) out.push(['🧺', `${esc(cl[0].name)} brought in ${Math.round(cl[0].v / ct * 100)}% of your client income this tax year. That's a lot riding on one client.`]);
+  const by = new Map(), prev = new Map();
+  for (const t of all()) { if (!bizTx(t) || t.type !== 'expense' || t.date > t0) continue; if (t.date >= cy.s) by.set(t.cat, (by.get(t.cat) || 0) + t.amt); else if (t.date >= cycle(-3).s) prev.set(t.cat, (prev.get(t.cat) || 0) + t.amt / 3); }
+  const up = [...by].map(([c, v]) => [c, v, prev.get(c) || 0]).filter(([, v, p]) => p > 0 && v > p * 1.5 && v - p > 300).sort((a, b) => (b[1] - b[2]) - (a[1] - a[2]))[0];
+  if (up) out.push(['🔺', `${esc(cat(up[0]).name)} costs are ${Math.round((up[1] / up[2] - 1) * 100)}% above your usual month.`]);
+  const x = taxState(); if (x.ready && x.due > 0) out.push(['🧾', `Put ${R0(x.due)} more in ${esc(x.a.name)} to stay at ${x.pct}% for tax.`]);
+  return out;
+}
+function bizInsCard() {
+  const l = bizInsights();
+  return `<div class="card">${cardHd('Business insights', '', 'bizins')}${l.length ? `<div class="bins">${l.slice(0, 5).map(([e, t]) => `<p><span>${e}</span><span>${t}</span></p>`).join('')}</div>` : '<p class="note" style="margin:0">Insights show up once you have a month or two of business income and costs.</p>'}</div>`;
+}
+const BIZ_SECS = {bizprofit:bizProfitCard, invoices:invoicesCard, bizins:bizInsCard, tax:taxCard, salary:() => salaryCard(true), clients:clientsCard};
+function bizDash() {
+  const cy = cycle();
+  return `<div class="col bizd"><div class="hdr"><h1>Business</h1><span class="note" style="margin-left:auto">${esc(perL(cy))}</span></div>${bizProfitCard()}${invoicesCard()}${bizInsCard()}${taxCard()}${salaryCard(false)}${clientsCard()}</div>`;
+}
+const viewSw = () => bizOn() ? `<div class="vsw" role="group" aria-label="Personal or business"><button data-view="p" class="${bizView ? '' : 'on'}" aria-pressed="${!bizView}">Personal</button><button data-view="b" class="${bizView ? 'on' : ''}" aria-pressed="${bizView}">Business</button></div>` : '';
+/* Clients */
+function renderClients() {
+  const ty = taxYear(), tots = new Map(clientTotals(ty.s, ty.e).map(r => [r.id, r.v])), inv = invoices();
+  return hdr('Clients', true, `<button class="ib" data-new="client" aria-label="Add client">${IC.plus}</button>`) + `<div class="col" style="max-width:640px">${S.clients.length ? clientsCard() : ''}<div class="list">${S.clients.map(c => { const due = sumAmt(inv.filter(t => t.client === c.id));
+    return `<button class="row" data-go="client" data-a="${esc(c.id)}"><span class="ci" style="--c:${okColor(c.color)}">${esc((c.name || '?').trim().charAt(0).toUpperCase())}</span><span class="grow"><b>${esc(c.name)}</b><small>${R0(tots.get(c.id) || 0)} this tax year${due ? ' · ' + R0(due) + ' unpaid' : ''}</small></span>›</button>`; }).join('')}<button class="addcard" data-new="client">+ Add client</button></div>
+    <p class="note">Tag business income (and costs, if you like) with a client on the Add transaction page.</p></div>`;
+}
+function renderClient(id) {
+  const c = client(id); if (!c) return hdr('Client', true) + '<p class="empty">This client was deleted.</p>';
+  const ty = taxYear(), t0 = today(), l = sortTx(all().filter(t => t.client === id)), paid = l.filter(t => counted(t) && t.type === 'income' && t.date >= ty.s && t.date <= t0).reduce((s, t) => s + t.amt, 0);
+  const un = l.filter(t => t.paid === false && t.type === 'income'), od = un.filter(t => t.date < t0);
+  return hdr(c.name, true, `<button class="ib" data-editclient="${esc(id)}" aria-label="Edit client">${IC.edit}</button>`) + `<div class="duo" style="margin-bottom:14px"><div class="box"><small>Paid this tax year</small><b class="num c-inc">${R0(paid)}</b></div><div class="box"><small>Unpaid${od.length ? ' (' + R0(sumAmt(od)) + ' overdue)' : ''}</small><b class="num">${R0(sumAmt(un))}</b></div></div>${l.length ? grouped(l) : '<p class="empty">No transactions tagged to this client yet.</p>'}`;
+}
+function clientForm(c, cb) {
+  const x = c || {name:'', color:PALETTE[(S.clients.length + 3) % PALETTE.length]};
+  openSheet(`<h2>${c ? 'Edit client' : 'New client'}</h2><label>Name<input name="name" required value="${esc(x.name)}" placeholder="e.g. Studio Nine" autocomplete="off"></label><div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${acts(c ? 'Delete' : '')}`, (fd, act) => {
+    if (act === 'delete') { all().filter(t => t.client === c.id).forEach(t => { const n = {...t}; delete n.client; putTx(n); }); S.clients = S.clients.filter(y => y.id !== c.id); touchS(); go('clients'); return; }
+    const name = String(fd.get('name')).trim().slice(0, 60); if (!name) { toast('Give the client a name'); return false; }
+    const nc = {...(c || {id:newId('cl')}), name, color:okColor(fd.get('color'))}, i = S.clients.findIndex(y => y.id === nc.id);
+    if (i >= 0) S.clients[i] = nc; else S.clients.push(nc); touchS(); cb?.(nc.id);
+  });
+}
+/* Settings › Business */
+function bizSettings() {
+  const B = S.biz, own = S.accounts, sel = (id, v, none, f = () => true) => `<select id="${id}"><option value="">${none}</option>${own.filter(f).map(a => `<option value="${esc(a.id)}"${a.id === v ? ' selected' : ''}>${esc(a.name)}${a.bank ? ' · ' + esc(a.bank) : ''}${a.biz ? ' (business)' : ''}</option>`).join('')}</select>`;
+  return `<label class="tog row"><span class="grow"><b>Add business features</b><small>For freelance work or a small business: a Personal and Business switch on Home, Dashboard, Transactions and Stats, a business dashboard, clients, tax set-aside and a salary.</small></span><input type="checkbox" id="p-biz"${bizOn() ? ' checked' : ''}></label>
+  ${bizOn() ? `<div class="sec" style="margin:8px 0 0">Business money</div><p class="note" style="margin:0">Mark business accounts in More › Accounts (<b>Business account</b>): everything in them counts as business. In your other accounts, choose <b>Business</b> when you add a transaction.</p>
+    <div class="list"><button class="row" data-go="clients"><span class="grow"><b>Clients</b><small>${pl(S.clients.length, 'client', 'clients')}</small></span>›</button><button class="row" data-go="edithome" data-a="biz"><span class="grow"><b>Business home page</b><small>Choose and order its cards</small></span>›</button></div>
+    <div class="sec" style="margin:8px 0 0">Tax set-aside</div>
+    <div class="two"><label class="note">Tax pocket${sel('p-taxacct', B.taxAcct, 'None', a => !isSpendAcct(a) || a.biz)}</label><label class="note">% of business income<input id="p-taxpct" inputmode="decimal" value="${esc(B.taxPct || '')}" placeholder="e.g. 25"></label></div>
+    <p class="note" style="margin:0">ZARly doesn't work out your tax: ask your accountant, or check SARS's tables, for a percentage that suits you. Provisional tax is due at the end of August and the end of February. A savings pocket works well as the tax pocket.</p>
+    <div class="sec" style="margin:8px 0 0">Smoother months</div>
+    <label class="tog row"><span class="grow"><b>Pay yourself a salary</b><small>The same amount from your business to your personal account each money month, so lean months don't hit your personal budget.</small></span><input type="checkbox" id="p-salon"${B.salary.on ? ' checked' : ''}></label>
+    ${B.salary.on ? `<div class="two"><label class="note">From${sel('p-salfrom', B.salary.from, 'Choose…', a => a.biz)}</label><label class="note">To${sel('p-salto', B.salary.to, 'Choose…', a => !a.biz)}</label></div><label class="note">Amount each month<input id="p-salamt" inputmode="decimal" value="${esc(B.salary.amt || '')}" placeholder="0.00"></label>${own.some(a => a.biz) ? '' : '<p class="note c-exp" style="margin:0">Mark your business account as a Business account first (More › Accounts).</p>'}` : ''}
+    <p class="note">Reminders for provisional tax and your salary: Settings › Notifications › Business reminders.</p>` : ''}`;
+}
+document.addEventListener('change', e => { const id = e.target.id; if (!/^p-(biz|taxacct|taxpct|salon|salfrom|salto|salamt)$/.test(id)) return; const B = S.biz, v = e.target.value;
+  if (id === 'p-biz') { B.on = e.target.checked; if (B.on && !Array.isArray(S.homeBiz)) S.homeBiz = DEF_HOME_BIZ.map(([k, on]) => ({k, on:!!on})); if (B.on) toast('Business features are on. Switch between Personal and Business at the top of Home'); else bizView = false; }
+  else if (id === 'p-taxacct') B.taxAcct = v; else if (id === 'p-taxpct') B.taxPct = Math.max(0, Math.min(100, amtVal(v) || 0));
+  else if (id === 'p-salon') B.salary.on = e.target.checked; else if (id === 'p-salfrom') B.salary.from = v; else if (id === 'p-salto') B.salary.to = v; else if (id === 'p-salamt') B.salary.amt = amtVal(v) || 0;
+  touchS(); render(); });
+
+/* ---------- Guides (More › Guides): one in-depth guide per feature ----------
+   Each guide: [id, group, emoji, title, one-line summary, body HTML, tour step ids for Show me, where Take me there goes].
+   Take me there is [page, sub-page] or 'add' (opens Add transaction). New features ship with a guide here as well as a tour step. */
+const GUIDE_GROUPS = ['Getting started', 'Everyday', 'Planning', 'Insights', 'Business', 'Assistant', 'Your data and settings'];
+const GUIDES = [
+  ['accounts', 'Getting started', '🏦', 'Accounts, banks and pockets', 'Where your money lives', `<p>Every transaction belongs to an account. Set them up in <b>More › Accounts</b>.</p>
+    <ol><li>Add an account for each place you keep money: a cheque account, a credit card, cash.</li>
+    <li>Give each one a <b>bank</b> so they're grouped together, and a starting balance so the balance matches your bank.</li>
+    <li>Choose a <b>type</b>. <b>Savings pocket</b> is the important one: pockets are never counted as money you can spend.</li></ol>
+    <p><b>What counts:</b> an account's balance is its starting balance plus everything paid into it, minus everything paid out. Upcoming payments only count once they're paid.</p>
+    <p><b>Balance off?</b> Add a transaction for the difference in the built-in <b>Balance correction</b> category: Income if the bank shows more, Expense if it shows less. It changes the balance only and never counts as income, spending or saving.</p>
+    <p><b>Tips:</b> the Dashboard splits your money into <b>Available</b> and <b>Set aside</b> (your pockets). Tap a bank or account on Home to see just that money.</p>`, ['accounts', 'avail'], ['accounts']],
+  ['add', 'Getting started', '➕', 'Adding transactions', 'Spending, income and transfers', `<p>Tap <b>+</b> to log something. Type the amount, pick a category and save.</p>
+    <ol><li>Choose <b>Expense</b>, <b>Income</b> or <b>Transfer</b> at the top. A transfer moves money between your own accounts and never counts as spending.</li>
+    <li>Add a title and, if you like, a note, the date and the account.</li>
+    <li>For something that hasn't happened yet, choose a kind: <b>Upcoming</b> (once), <b>Subscription</b> or <b>Repetitive</b> (repeats every so many days, weeks, months or years, optionally until an end date).</li>
+    <li>Money you lend or borrow goes under <b>Lent</b> or <b>Borrowed</b>, so it doesn't count as spending.</li></ol>
+    <p><b>Tips:</b> tap the calculator to do a sum (like 120+85). Tag a transaction to a goal to count it towards that goal. Tap a transaction later to edit or delete it. Long-press <b>+</b> to add something you've logged before again, for today.</p>`, ['add'], 'add'],
+  ['money', 'Getting started', '🗓️', 'Your money month', 'Totals that follow payday', `<p>Most totals in ZARly run for your <b>money month</b>: from payday to the day before the next payday, instead of the calendar month.</p>
+    <ol><li>Go to <b>Settings › Money month</b>.</li><li>Set <b>Month starts on day</b> to your payday. Day 1 means the calendar month.</li></ol>
+    <p><b>What it changes:</b> Home's month summary, Free to spend, budgets that run monthly, Stats, savings plans and the Savings card.</p>
+    <p><b>Also here:</b> what counts in Free to spend, and <b>Automatically pay due transactions</b>, which marks upcoming, repetitive and subscription payments as paid on their date.</p>`, ['prefs'], ['prefs', 'money']],
+  ['categories', 'Getting started', '🏷️', 'Categories', 'Sorting what you spend', `<p>Categories sort your spending and income. Manage them in <b>More › Categories</b>.</p>
+    <ol><li>Add, rename or recolour a category, and choose its emoji.</li>
+    <li>Switch on <b>Leave out of spending totals</b> for anything that isn't really spending, like transfers.</li></ol>
+    <p><b>Balance correction</b> is built in and can't be deleted. Pick it for money in or out that only fixes an account's balance; it never counts as income, spending or saving.</p>
+    <p><b>What counts:</b> categories left out of spending totals don't count in Stats, budgets, Spending pace or the heat map.</p>
+    <p><b>Tip:</b> on the Transactions page, press and hold a transaction to select several and change their category in one go.</p>`, [], ['categories']],
+  ['home', 'Everyday', '🏠', 'Home', 'Your accounts and this month', `<p>Home shows your accounts and how this money month is going, in cards you choose.</p>
+    <ol><li>Scroll through the cards: income vs spending, upcoming payments, insights, budgets, goals and more.</li>
+    <li>Tap a card to open its detail.</li>
+    <li>Choose and order the cards in <b>Settings › Layout › Home page</b>. Some cards, like Spending pace, the heat map and Savings, start switched off.</li></ol>
+    <p><b>Tips:</b> tap <b>(i)</b> on a card for what it counts, and the sliders for its options. Tap a bank or account to filter Home to it.</p>`, ['month', 'insights', 'info'], ['home']],
+  ['filter', 'Everyday', '🔎', 'Bank/account filtering', 'See one bank or account on Home', `<p>Filter Home to one bank or account to see just that money.</p>
+    <ol><li>On Home, tap a bank or an account in the Accounts card.</li>
+    <li>The bar at the top shows what you're filtering, and the rest of the list fades.</li>
+    <li>Tap <b>Show all</b>, or the same bank or account again, to see everything.</li></ol>
+    <p><b>What follows the filter:</b> the month summary, insights, Spending pace, the heat map and the Savings card. The filter lasts until you close the app.</p>`, ['acctfilter'], ['home']],
+  ['free', 'Everyday', '⏱️', 'Dashboard and Free to spend', 'What you can still spend until payday', `<p>The Dashboard shows your month on one screen, led by <b>Free to spend</b>.</p>
+    <p><b>How it's worked out:</b> what's in your spending accounts, minus what's still to come this money month:</p>
+    <ul><li>upcoming payments due before payday</li><li>what's left in your budgets</li><li>projected fuel (your usual fuel spend, minus what you've spent so far)</li><li>money you owe back</li><li>what your savings plans still need</li></ul>
+    <p>The gauge shows how much is still free, and the daily amount spreads it over the days until payday.</p>
+    <p><b>Change it:</b> tap the sliders on the Free to spend card (or Settings › Money month) to switch any of these off. Savings pockets are never counted.</p>`, ['dash', 'free', 'avail'], ['dashboard']],
+  ['tx', 'Everyday', '🧾', 'Transactions', 'Everything you\'ve logged', `<p>The Transactions page lists everything by money month.</p>
+    <ol><li>Tap the months at the top to move between them.</li>
+    <li>Search by title, or filter by category.</li>
+    <li><b>Press and hold</b> a transaction (or tap <b>Select</b>) to choose several, then change their category or delete them together.</li></ol>
+    <p><b>Tip:</b> overdue upcoming payments are marked, so you can pay or move them.</p>`, ['tx'], ['transactions']],
+  ['upcoming', 'Everyday', '🔁', 'Upcoming payments and subscriptions', 'Bills before they happen', `<p>Log payments before they happen so Free to spend can plan for them.</p>
+    <ol><li>Add a transaction with the kind <b>Upcoming</b>, <b>Subscription</b> or <b>Repetitive</b> (see Adding transactions).</li>
+    <li><b>More › Scheduled</b> lists what's coming and what's overdue. Tap <b>Paid</b> (or <b>Received</b>) when it's happened, or <b>Skip</b>.</li>
+    <li><b>More › Subscriptions</b> shows what your subscriptions cost per month and per year.</li></ol>
+    <p><b>Automatic paying:</b> with <b>Automatically pay due transactions</b> on (Settings › Money month), they're marked paid on their date, and the next one in a series is created.</p>
+    <p><b>Reminders:</b> Settings › Notifications › Upcoming payment reminders.</p>`, [], ['scheduled']],
+  ['loans', 'Everyday', '🤝', 'Lent and borrowed', 'Money between you and others', `<p>Keep track of money you lend or borrow, without it counting as spending or income.</p>
+    <ol><li>Add a transaction with the kind <b>Lent</b> (money out) or <b>Borrowed</b> (money in).</li>
+    <li><b>More › Lent & borrowed</b> shows what's still open.</li>
+    <li>When it's settled, tap <b>Mark as collected</b> or <b>Mark as paid back</b>.</li></ol>
+    <p><b>What counts:</b> money you borrowed and haven't paid back is held back in Free to spend.</p>`, [], ['loans']],
+  ['budgets', 'Planning', '💰', 'Budgets', 'Limits for a period or a trip', `<p>A budget is an amount for some categories over a period.</p>
+    <ol><li>On the Budgets page, tap <b>+</b>.</li>
+    <li>Name it, set the amount and how often it repeats: every so many days, weeks, months or years, or a custom range for something like a trip.</li>
+    <li>Pick the categories it covers. Inside the budget you can give categories their own limits, like Groceries R3 200 and Dining R1 000.</li></ol>
+    <p><b>What counts:</b> spending in those categories during the period.</p>
+    <p><b>Tip:</b> what's left in your budgets is held back in Free to spend.</p>`, ['budgets'], ['budgets']],
+  ['goals', 'Planning', '🎯', 'Goals and savings plans', 'Save towards something', `<p>A goal is something you're saving for, with a target and optionally a date. Find them in <b>More › Goals</b>.</p>
+    <ol><li>Tap <b>+</b>, name the goal and set the target amount and date.</li>
+    <li><b>Link a savings pocket</b>: the goal's progress is then simply the pocket's balance. Without a pocket, tag transactions to the goal instead.</li>
+    <li>Choose a <b>savings plan</b>: a set amount each money month (or week), or let ZARly work out what's needed to reach the target by its date.</li></ol>
+    <p><b>Reading the card:</b> "R1 000 of R1 500 this month" is what went in this period. <b>On track</b>, <b>Behind</b> or <b>Ahead</b> compares everything since the plan started. With a set amount, missed money shows as behind until extra makes it up.</p>
+    <p><b>Moving money:</b> open the goal and tap <b>Move R… to</b> your pocket for a ready-made transfer.</p>
+    <p><b>Also:</b> what a plan still needs is held back in Free to spend, and Settings › Notifications › Savings plan reminders nudges you before the period ends.</p>`, ['goalplan'], ['goals']],
+  ['savings', 'Planning', '🐷', 'Savings card', 'What you save each month', `<p>The Savings card on Home shows what went into your savings pockets this money month.</p>
+    <ol><li>Mark your savings accounts as <b>Savings pocket</b> in More › Accounts.</li>
+    <li>Add the card to Home in Settings › Layout › Home page.</li></ol>
+    <p><b>What counts:</b> money into pockets minus money taken out, interest included. <b>% of income</b> compares that with your income in your other accounts. <b>Usual</b> is the average of your last 6 full months with pocket activity. The bars show the last 6 months.</p>`, ['savings'], ['edithome']],
+  ['stats', 'Insights', '📈', 'Stats', 'Trends and comparisons', `<p>Stats shows your spending habits over time.</p>
+    <ol><li>Pick a month at the top.</li>
+    <li>See spending by category, comparisons with last month and last year, and averages.</li></ol>
+    <p><b>Also:</b> <b>More › All spending</b> shows income and spending for each of the last 12 months.</p>
+    <p><b>Outliers:</b> one-off big amounts can be left out of averages. See the Outliers guide.</p>`, ['stats'], ['stats']],
+  ['outliers', 'Insights', '📊', 'Outliers', 'Keep one-offs out of your averages', `<p>A one-off, like a new fridge or a bonus, can make your averages misleading. ZARly can leave outliers out of them.</p>
+    <ol><li>Turn <b>Outlier compensation</b> on or off, and choose how strict it is, in <b>Settings › Insights</b>.</li>
+    <li>When ZARly spots a possible outlier, it asks before leaving it out, unless you switch on <b>Leave out without asking</b>.</li>
+    <li>On Stats, the <b>Exclude outliers</b> card has separate switches for previous periods and the current period, and <b>View all</b> lists every outlier so you can change your mind.</li></ol>
+    <p><b>Never flagged:</b> scheduled payments, regular income, and spending that repeats at similar amounts.</p>`, [], ['prefs', 'insights']],
+  ['pace', 'Insights', '🏃', 'Spending pace', 'This week against your usual week', `<p>Spending pace shows your everyday spending this week (Monday to Sunday) against your usual week, or a weekly target.</p>
+    <ol><li>Add the card to Home in Settings › Layout › Home page.</li>
+    <li>Tap its sliders to set a weekly target, include repeating payments, or switch on an alert.</li></ol>
+    <p><b>What counts:</b> every expense except repeating payments with no end date (you can include them), loans, categories left out of spending totals, and upcoming payments until they're paid. Your usual week is the average of your last 8 full weeks, with outliers left out.</p>`, ['pace'], ['edithome']],
+  ['heatmap', 'Insights', '🟩', 'Spending heat map', 'Your last 4 weeks at a glance', `<p>The heat map shows your last 4 weeks as a calendar, ending with today.</p>
+    <ol><li>Add it to Home in Settings › Layout › Home page.</li>
+    <li>White means nothing spent; the darker a day, the more you spent, up to your biggest day in these 4 weeks.</li>
+    <li>Tap a day to see what you spent on.</li></ol>`, ['heatmap'], ['edithome']],
+  ['business', 'Business', '💼', 'Business features', 'Freelance work or a small business', `<p>Keep your business money apart from your personal money. Switch it on in <b>Settings › Business › Add business features</b>.</p>
+    <ol><li>Mark the accounts your business uses as <b>Business account</b> (More › Accounts). Everything in them counts as business.</li>
+    <li>In your other accounts, choose <b>Business</b> when you add a transaction that's for the business.</li>
+    <li>Use the <b>Personal | Business</b> switch at the top of Home, Dashboard, Transactions and Stats to move between the two.</li></ol>
+    <p><b>What changes:</b> each view counts only its own money, so business costs never look like personal overspending. In Business, the Dashboard becomes your business dashboard, and Home has its own layout (Settings › Layout › Home page, Business tab).</p>
+    <p><b>Your categories:</b> use the ones you have, or add your own for the business.</p>`, ['bizswitch'], ['prefs', 'business']],
+  ['bizdash', 'Business', '📊', 'Business dashboard and insights', 'Profit, invoices, clients and more', `<p>Switch the Dashboard to <b>Business</b> to see your business on one screen.</p>
+    <ul><li><b>Profit:</b> income minus costs this money month, your margin, your usual month and the last 6 months.</li>
+    <li><b>Unpaid invoices:</b> what you're waiting for, and what's overdue.</li>
+    <li><b>Business insights:</b> profit against usual, a lean month, overdue invoices, relying on one client, costs that jumped, and tax still to set aside.</li>
+    <li><b>Tax set-aside</b>, <b>your salary</b> and a <b>clients</b> chart.</li></ul>
+    <p><b>On Home:</b> the same cards are available for your business Home page, in any order.</p>`, ['bizdash', 'bizins'], ['dashboard']],
+  ['clients', 'Business', '👥', 'Clients', 'Who pays you', `<ol><li>Add clients in <b>More › Clients</b>, or straight from the Add transaction page (Client › New client).</li>
+    <li>When you add business income, pick the client. Costs for a client can be tagged too.</li>
+    <li>The <b>clients chart</b> shows each client's share of your income this tax year. Tap a client to see what they've paid and what's unpaid.</li></ol>`, ['clients'], ['clients']],
+  ['invoices', 'Business', '🧾', 'Unpaid invoices', 'Money you\'re waiting for', `<ol><li>When you send an invoice, add it as <b>Income</b>, type <b>Upcoming</b>, as Business, with the client and the due date.</li>
+    <li>It shows under <b>Unpaid invoices</b> until you tap <b>Received</b>. Past the due date, it's marked overdue.</li></ol>
+    <p><b>Tip:</b> overdue invoices also show up in Business insights and More › Scheduled.</p>`, ['bizdash'], ['dashboard']],
+  ['tax', 'Business', '🏛️', 'Tax set-aside', 'Put money aside for SARS', `<p>Freelancers and small businesses usually pay provisional tax twice a year: by the end of August and the end of February. Setting money aside as it comes in makes those payments painless.</p>
+    <ol><li>Make a pocket for tax (More › Accounts, type Savings pocket), then choose it in <b>Settings › Business › Tax pocket</b>.</li>
+    <li>Choose the percentage of business income to put aside. Ask your accountant what fits; ZARly doesn't calculate tax.</li>
+    <li>The tax card shows what you've set aside against your percentage, and the next deadline. Tap <b>Move</b> for a ready-made transfer.</li></ol>
+    <p><b>What counts:</b> the tax year runs from 1 March. Money into the pocket counts; payments from it to SARS show separately. <b>Reminders:</b> Settings › Notifications › Business reminders.</p>`, ['tax'], ['prefs', 'business']],
+  ['salary', 'Business', '💵', 'Pay yourself a salary', 'Smoother months', `<p>When business income goes up and down, paying yourself the same amount every month keeps your personal budget steady.</p>
+    <ol><li>Switch on <b>Settings › Business › Pay yourself a salary</b>.</li><li>Choose the business account it comes from, the personal account it goes to, and the amount.</li>
+    <li>Each money month, the salary card shows what's been paid. Tap <b>Pay yourself</b> for a ready-made transfer.</li></ol>
+    <p><b>Tip:</b> in a good month, leave the extra in the business. It covers the lean months.</p>`, ['salary'], ['prefs', 'business']],
+  ['assistant', 'Assistant', '✨', 'The assistant', 'Ask in plain words', `<p>The assistant can do things in ZARly for you when you ask in plain words.</p>
+    <p><b>What it can do:</b></p><ul><li>Add transactions: "spent R85 on coffee", or attach a receipt or a bank statement.</li>
+    <li>Set up or change budgets, goals, accounts and categories.</li><li>Recategorise many transactions at once.</li>
+    <li>Rearrange your Home page or change settings like your theme.</li><li>Answer questions, like "how's my month going?"</li></ul>
+    <p><b>Setting it up:</b> in Claude mode it's built in. Otherwise it runs on your own key: <b>Settings › Assistant › Add a key</b>. A Gemini key is free (Google may use what you send to improve its products); a Claude key is pay-per-use. Your key stays on your device.</p>
+    <p><b>Where to find it:</b> More › Assistant, or the ✨ button above + (switch the button on or off in Settings › Assistant).</p>
+    <p><b>Tip:</b> check what it added. Everything it does shows up like anything you add yourself, and can be edited or deleted.</p>`, ['ai'], ['assistant']],
+  ['notify', 'Your data and settings', '🔔', 'Notifications', 'Reminders on your phone', `<p>Optional reminders, each with its own schedule, in <b>Settings › Notifications</b>.</p>
+    <ul><li><b>Reminder to log spending:</b> a nudge to add anything you missed.</li>
+    <li><b>Insight messages:</b> how much you spent, what's free to spend, and any budgets over.</li>
+    <li><b>Upcoming payment reminders:</b> before each upcoming payment or subscription.</li>
+    <li><b>Savings plan reminders:</b> before a period ends, if a goal's plan is still short.</li>
+    <li><b>Spending pace alerts:</b> when this week passes your usual week or target.</li></ul>
+    <p><b>Where they work:</b> the ZARly Android app, and the iPhone app once it's on your Home Screen. Tap <b>Send a test notification</b> to check.</p>`, ['notify'], ['prefs', 'notify']],
+  ['data', 'Your data and settings', '☁️', 'Sync and backups', 'Keep your data safe', `<p>Your data is saved on your phone and works offline. Protect it in <b>Settings › Sync & backup</b>.</p>
+    <ol><li><b>Sync:</b> sign in with any email to back up automatically and use ZARly on more than one device.</li>
+    <li><b>Back up everything</b> saves one file with all your accounts, budgets, goals, categories, settings and transactions. <b>Restore a backup</b> brings it back, in any version of the app.</li>
+    <li><b>Export as CSV</b> saves your transactions in Cashew's format, and <b>Import from Cashew</b> brings them in from the Cashew app.</li></ol>
+    <p><b>Careful:</b> Delete all data can't be undone without a backup.</p>`, ['sync', 'backup'], ['prefs', 'data']],
+  ['devices', 'Your data and settings', '📱', 'Android, iPhone and Claude mode', 'Ways to use ZARly', `<ul><li><b>Android:</b> the ZARly app, with updates, notifications and saving files.</li>
+    <li><b>iPhone:</b> open the ZARly link in Safari, tap Share (under ••• on newer iPhones), then <b>Add to Home Screen</b>. Open it from there for full screen, offline use and reminders.</li>
+    <li><b>Claude mode:</b> ZARly inside Claude, with the assistant built in. Some phone features, like notifications, aren't there. Move your data to the phone app with Settings › Backup › Move to phone mode.</li></ul>
+    <p><b>Tip:</b> sign in to sync with the same email on each device to keep them in step.</p>`, [], null],
+  ['look', 'Your data and settings', '🎨', 'Make it yours', 'Themes, start page and bottom bar', `<ol><li><b>Settings › Appearance:</b> pick a theme, light or dark, and an accent colour.</li>
+    <li><b>Settings › Layout:</b> choose the page ZARly opens on, your Home page cards, and the bottom bar.</li>
+    <li><b>Bottom bar:</b> up to 6 tabs, in any order. Anything not on the bar is in More.</li></ol>`, ['more'], ['prefs', 'appearance']],
+  ['feedback', 'Your data and settings', '💬', 'Send feedback', 'Ideas and problems', `<p>Tell Vern what you think, or report a problem: <b>More › Send feedback</b>. It goes straight to him.</p><p>Choose idea, problem or other, write what's on your mind, and add your name or contact details if you'd like a reply.</p>`, ['feedback'], null],
+];
+const guide = id => GUIDES.find(g => g[0] === id);
+// which (i) explanation links to which guide
+const INFO_GUIDE = {bizprofit:'bizdash', invoices:'invoices', tax:'tax', salary:'salary', clients:'clients', bizins:'bizdash', pace:'pace', heatmap:'heatmap', free:'free', outliers:'outliers', savings:'savings', goals:'goals'};
+const guideSteps = g => (g[6] || []).map(id => TOUR.find(x => x.id === id)).filter(st => st && (st.biz || !st.when || st.when()));
+function renderGuides() {
+  const list = GUIDES.filter(g => g[0] !== 'feedback' || canSync());
+  return hdr('Guides', true) + `<p class="note" style="margin:-4px 0 12px">Stuck? Every feature has its own guide: what it's for, how to set it up and what counts.</p>${GUIDE_GROUPS.map(gr => { const gs = list.filter(g => g[1] === gr); return gs.length ? `<div class="sec">${esc(gr)}</div><div class="list" style="margin-bottom:6px">${gs.map(g => `<button class="row" data-go="guide" data-a="${esc(g[0])}"><span class="bki" style="--bk:var(--ink);width:34px;height:34px;font-size:20px">${g[2]}</span><span class="grow"><b>${esc(g[3])}</b><small>${esc(g[4])}</small></span>›</button>`).join('')}</div>` : ''; }).join('')}`;
+}
+function renderGuide(id) {
+  const g = guide(id); if (!g) return hdr('Guide', true) + '<p class="empty">This guide has moved.</p>';
+  const show = guideSteps(g).length, there = g[7];
+  return hdr(g[3], true) + `<div class="col" style="max-width:640px"><div class="card info gdoc">${g[5]}</div>${show || there ? `<div class="two">${show ? `<button class="btn t" data-gshow="${esc(id)}">Show me</button>` : ''}${there ? `<button class="btn" data-ggo="${esc(id)}">Take me there</button>` : ''}</div>` : ''}<p class="note">${show ? 'Show me uses made-up example money; your own data comes back when it ends.' : ''}</p></div>`;
+}
+let tourRet = null;
+function showGuide(id) { const g = guide(id), n = g ? guideSteps(g) : []; if (!n.length) return; demoBiz = n.some(st => st.biz); tourRet = {p:'guide', a:id}; tourSet = n; tourCore = false; tourI = 0; tourDir = 1; demoOn(); route = {p:n[0].go || 'home', a:n[0].a || null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 160); }
+function goGuide(id) { const g = guide(id), t = g && g[7]; if (!t) return; if (t === 'add') return openAdd(); go(t[0], t[1] || null); }
+
 // Tour steps someone already knows. New features get a tour step with a new id; What's new then offers "Show me" for steps not seen yet
 const TOUR_OLD = ['welcome','accounts','month','insights','add','ai','dash','free','avail','tx','budgets','stats','more','feedback','notify','sync','backup','prefs','done'];
 let tourSet = null; // null = the full tour, otherwise just these steps
@@ -2600,7 +3109,7 @@ function tourNew() { if (!S.toured) return []; const seen = tourSeen(); return T
 // there even if the steps were seen in a test build or the first tour was skipped, matching the What's new text
 let newsTour = [];
 function tourFor(v) { const n = tourNew(); return n.length ? n : TOUR.filter(x => x.v === v && (!x.when || x.when())); }
-function startNewTour() { const n = newsTour.length ? newsTour : tourNew(); newsTour = []; if (!n.length) return; closeSheet(); tourSet = n; tourI = 0; tourDir = 1; demoOn(); route = {p:n[0].go || 'home', a:null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 160); }
+function startNewTour() { tourRet = null; tourCore = false; const n = newsTour.length ? newsTour : tourNew(); newsTour = []; if (!n.length) return; closeSheet(); tourSet = n; tourI = 0; tourDir = 1; demoOn(); route = {p:n[0].go || 'home', a:null, off:0}; render(); $('#tour').hidden = false; setTimeout(showTour, 160); }
 function showTour() {
   const st = tourList()[tourI]; if (!st) return endTour();
   if (st.when && !st.when()) { tourI += tourDir; if (tourI < 0) { tourI = 0; tourDir = 1; } return tourI >= tourList().length ? endTour() : showTour(); }
@@ -2630,6 +3139,7 @@ addEventListener('resize', () => { if (tourI >= 0) showTour(); });
 let drag = null;
 function applySort(kind, ids) {
   if (kind === 'home') S.home = ids.map(k => S.home.find(h => h.k === k)).filter(Boolean);
+  else if (kind === 'homebiz') S.homeBiz = ids.map(k => S.homeBiz.find(h => h.k === k)).filter(Boolean);
   else if (kind === 'nav') S.nav = ids.map(k => S.nav.find(n => n.k === k)).filter(Boolean);
   else if (kind === 'accts-in') { const slots = ids.map(id => S.accounts.findIndex(a => a.id === id)).sort((a, b) => a - b); const accs = ids.map(id => S.accounts.find(a => a.id === id)); slots.forEach((sl, i) => S.accounts[sl] = accs[i]); }
   else if (kind === 'accts-top') { const gs = acctGroups(), by = {}; gs.forEach(g => by[g.bank ? 'b:' + g.bank : 'a:' + g.items[0].id] = g.items); S.accounts = ids.flatMap(k => by[k] || []); }
