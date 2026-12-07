@@ -596,7 +596,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 48; // set by publish-web.sh
-const WEB_BUILD = 1; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 2; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -2750,12 +2750,12 @@ const TOUR = [
   {id:'info', v:45, go:'home', home:'pace', t:'What a card counts', b:'Tap (i) on a card for a plain explanation of what it counts and where to change it. The sliders open that card\'s options.', sel:'.card [data-info="pace"]'},
   {id:'savings', v:48, go:'home', home:'savings', t:'Savings', b:'What went into your savings pockets this money month, as a share of your income, with your last 6 months. Add it to Home in Settings › Layout › Home page.', sel:'.card:has([data-info="savings"])'},
   {id:'goalplan', v:48, go:'goals', t:'Goals and savings plans', b:'Link a goal to a savings pocket so its progress is the pocket\'s balance. Give it a savings plan to see how much is in this month, and whether you\'re on track, behind or ahead. What a plan still needs is held back in Free to spend.', sel:'.bud2:has(.gpl)'},
-  {id:'bizswitch', v:49, biz:true, when:bizOn, go:'home', view:'p', t:'Personal and business', b:'Switch between your personal money and your business here. Each side counts only its own money, and Home has a layout for each.', sel:'.vsw'},
-  {id:'bizdash', v:49, biz:true, when:bizOn, go:'dashboard', view:'b', t:'Business dashboard', b:'Profit this month, unpaid invoices, business insights, tax set-aside, your salary and a chart of your clients, all on one screen.', sel:'.bizd'},
-  {id:'bizins', v:49, biz:true, when:bizOn, go:'dashboard', view:'b', t:'Business insights', b:'Profit against your usual month, lean months, overdue invoices, relying on one client, costs that jumped and tax still to set aside.', sel:'.card:has([data-info="bizins"])'},
-  {id:'tax', v:49, biz:true, when:bizOn, go:'dashboard', view:'b', t:'Tax set-aside', b:'Your chosen share of business income, against what\'s in your tax pocket, with the next provisional tax deadline. Set it up in Settings › Business.', sel:'.card:has([data-info="tax"])'},
-  {id:'salary', v:49, biz:true, when:bizOn, go:'dashboard', view:'b', t:'Your salary', b:'Pay yourself the same amount each month from the business, so lean months don\'t hit your personal budget.', sel:'.card:has([data-info="salary"])'},
-  {id:'clients', v:49, biz:true, when:bizOn, go:'clients', t:'Clients', b:'Each client\'s share of your income this tax year. Tag business income with a client when you add it.', sel:'.card:has([data-info="clients"])'},
+  {id:'bizswitch', v:48, biz:true, when:bizOn, go:'home', view:'p', t:'Personal and business', b:'Switch between your personal money and your business here. Each side counts only its own money, and Home has a layout for each.', sel:'.vsw'},
+  {id:'bizdash', v:48, biz:true, when:bizOn, go:'dashboard', view:'b', t:'Business dashboard', b:'Profit this month, unpaid invoices, business insights, tax set-aside, your salary and a chart of your clients, all on one screen.', sel:'.bizd'},
+  {id:'bizins', v:48, biz:true, when:bizOn, go:'dashboard', view:'b', t:'Business insights', b:'Profit against your usual month, lean months, overdue invoices, relying on one client, costs that jumped and tax still to set aside.', sel:'.card:has([data-info="bizins"])'},
+  {id:'tax', v:48, biz:true, when:bizOn, go:'dashboard', view:'b', t:'Tax set-aside', b:'Your chosen share of business income, against what\'s in your tax pocket, with the next provisional tax deadline. Set it up in Settings › Business.', sel:'.card:has([data-info="tax"])'},
+  {id:'salary', v:48, biz:true, when:bizOn, go:'dashboard', view:'b', t:'Your salary', b:'Pay yourself the same amount each month from the business, so lean months don\'t hit your personal budget.', sel:'.card:has([data-info="salary"])'},
+  {id:'clients', v:48, biz:true, when:bizOn, go:'clients', t:'Clients', b:'Each client\'s share of your income this tax year. Tag business income with a client when you add it.', sel:'.card:has([data-info="clients"])'},
   {id:'heatmap', v:45, go:'home', home:'heatmap', t:'Spending heat map', b:'Your last 4 weeks as a calendar: white means nothing spent, darker means more. Tap a day to see what you spent. Add it to Home in Settings › Layout › Home page.', sel:'.hmw'},
   {id:'add', go:'home', t:'Add a transaction', b:'Tap + to log spending or income; tap the calculator if you need to do a sum. Choose Transfer to move money between your own accounts.', sel:'#fab'},
   {id:'ai', go:'home', when:() => aiReady && S.aiBubble, t:'Your assistant', b:'Tap ✨ to ask the assistant. Say "spent R85 on coffee", attach a receipt or statement, set up a budget, or ask how your month is going.', sel:'#aifab'},
