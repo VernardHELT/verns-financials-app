@@ -62,8 +62,9 @@ nav.bar svg{width:24px;height:24px}
 .card{background:var(--card);border-radius:22px;padding:16px}
 .sec{font-weight:700;font-size:18px;margin:4px 4px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .sec button,.sec a{font-weight:600;font-size:14px;color:var(--acct);background:none;border:0;text-decoration:none}
-.hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
+.hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 16px 20px;margin:-18px -16px -16px;scroll-padding-inline:16px;scrollbar-width:none} /* room so card glows aren't cut square (Vern, 13 Dec) */
 .hscroll::-webkit-scrollbar{display:none}
+.hscroll{pointer-events:none}.hscroll>*{pointer-events:auto} /* its extra room overlaps the card above: let taps through */
 .hscroll>*{scroll-snap-align:start;flex:none}
 .acc{width:170px;border-radius:20px;padding:14px;background:var(--card);border:2px solid transparent;text-align:left;display:grid;gap:2px}
 .acc.on{border-color:var(--acct)}
@@ -555,7 +556,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
-  [49, ['New Savings category for money you put into savings outside ZARly: it isn\'t counted as spending, shows as saved, and goals can now track all your savings together. Stats totals now always show what really happened; only averages leave outliers out', 'Stats now shows what isn\'t counted as spending, so you can see where the rest of your money went', 'Categories can now be left out of Spending pace only, for big fixed costs like rent, while still counting as spending', 'Stats now has an Everyday spending card: day-to-day spending without rent and bills, by day and by weekday.', 'Stats categories now show how much more or less you spent than usual, in rand.', 'A salary paid early now counts towards the month it was due.', 'The accounts card on Home now shows the total of all your accounts.', 'Explanations now sit behind ⓘ buttons, and every Stats card that needs one shows what it counts and what it\'s compared with.', 'All savings goals now count what you saved earlier in the month you set them, and Stats shows how much you saved in rand.']],
+  [49, ['New Savings category for money you put into savings outside ZARly: it isn\'t counted as spending, shows as saved, and goals can now track all your savings together. Stats totals now always show what really happened; only averages leave outliers out', 'Stats now shows what isn\'t counted as spending, so you can see where the rest of your money went', 'Categories can now be left out of Spending pace only, for big fixed costs like rent, while still counting as spending', 'Stats now has an Everyday spending card: day-to-day spending without rent and bills, by day and by weekday.', 'Stats categories now show how much more or less you spent than usual, in rand.', 'A salary paid early now counts towards the month it was due.', 'The accounts card on Home now shows the total of all your accounts.', 'Explanations now sit behind ⓘ buttons, and every Stats card that needs one shows what it counts and what it\'s compared with.', 'All savings goals now count what you saved earlier in the month you set them, and Stats shows how much you saved in rand.', 'Goals no longer need a target: leave it empty to just save a set amount every month.']],
   [48, ['Goals can now link to a savings pocket and have a savings plan, with on track, behind and ahead. What a plan still needs is held back in Free to spend. New: a Savings card shows what you saved this month (add it in Settings › Layout › Home page). New: More › Guides has a guide for every feature, and the app tour is shorter.', 'Press and hold a transaction to select several. New built-in Balance correction category: use it to fix an account\'s balance without it counting as income or spending. New for freelancers and small businesses: switch on Settings › Business to keep business money apart, with a business dashboard, clients, tax set-aside and a salary you pay yourself.']],
   [47, ['ZARly now works on iPhone too: open the link in Safari and add it to your Home Screen. Reminders included.']],
   [45, ['Fixed an occasional screen flicker', 'The spending heat map now shows your last 4 weeks as a calendar. New: Spending pace shows your everyday spending this week against your usual week or a target you set. Add it to Home in Settings › Layout › Home page. Tap (i) on a card to see what it counts, and tap a bank or account on Home to filter it. Tap Show me to see what\'s new.']],
@@ -614,7 +615,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 49; // set by publish-web.sh
-const WEB_BUILD = 13; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 14; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -1265,8 +1266,14 @@ function budgetCard(b) {
   <div class="bb"><div class="br"><span>${esc(shortD(p.s))}</span><div class="bar2">${w > 0 ? `<i style="width:${w}%"></i>` : ''}<em style="left:${Math.max(w, 0)}%"></em>${now ? `<s style="left:${tpos}%"><u>Today</u></s>` : ''}<b>${Math.round(pct)}%</b></div><span>${esc(shortD(p.e))}</span></div><p class="bf">${foot}</p>${limLine}</div></button>`;
 }
 function goalCard(g) {
-  const got = goalProgress(g), tgt = +g.target || 0, pct = tgt ? got / tgt * 100 : 0, w = Math.min(100, pct);
-  const days = g.end ? dBetween(today(), g.end) : null, ps = planState(g), M = n => esc(money(Math.round(n)));
+  const got = goalProgress(g), tgt = +g.target || 0, ps0 = planState(g), M = n => esc(money(Math.round(n)));
+  if (!tgt && ps0 && ps0.mode !== 'date') { /* monthly goal: an amount every money month (or week), no end (Vern, 13 Dec) */
+    const ps = ps0, pw = perWord(ps.per), pc = ps.amt ? ps.put / ps.amt * 100 : 100, w = Math.min(100, pc);
+    const st = ps.behind > 0 ? `<span class="gst bad">Behind ${M(ps.behind)}</span>` : ps.ahead > 0 ? `<span class="gst ok">Ahead ${M(ps.ahead)}</span>` : ps.put >= ps.amt ? '<span class="gst ok">Done this ' + pw + '</span>' : '<span class="gst">On track</span>';
+    return `<button class="bud2" data-goal="${esc(g.id)}" style="--bc:${okColor(g.color)};--kc:light-dark(color-mix(in srgb,${okColor(g.color)} 80%,#fff),color-mix(in srgb,${okColor(g.color)} 45%,#fff))"><div class="bt"><div><h3>${esc(g.emoji || '🎯')} ${esc(g.name)}</h3><div class="bl"><b class="num">${M(ps.put)}</b> of ${M(ps.amt)} this ${pw}</div></div></div>
+  <div class="bb" style="padding-top:16px"><div class="br"><div class="bar2">${w > 0 ? `<i style="width:${w}%"></i>` : ''}<em style="left:${w}%"></em><b>${Math.round(pc)}%</b></div></div><div class="gplh" style="margin-top:10px"><span>${M(got)} saved so far</span>${st}</div></div></button>`; }
+  const pct = tgt ? got / tgt * 100 : 0, w = Math.min(100, pct);
+  const days = g.end ? dBetween(today(), g.end) : null, ps = ps0;
   const foot = !tgt ? 'Tap to set a target' : got >= tgt ? 'Goal reached' : ps ? `${M(tgt - got)} to go${goalPocket(g) ? ' · in ' + esc(acct(g.acct).name) : ''}` : days != null && days > 0 ? `Save ${esc(money(Math.ceil((tgt - got) / days)))}/day for ${days} more day${days === 1 ? '' : 's'}` : `${esc(money(tgt - got))} to go`;
   const pw = ps ? perWord(ps.per) : '', st = !ps || ps.done ? '' : ps.late ? '<span class="gst bad">Target date passed</span>' : ps.behind > 0 ? `<span class="gst bad">Behind ${M(ps.behind)}</span>` : ps.ahead > 0 ? `<span class="gst ok">Ahead ${M(ps.ahead)}</span>` : ps.due === 0 ? '<span class="gst ok">On track</span>' : '<span class="gst">On track</span>';
   const plan = ps && !ps.done ? `<div class="gpl"><div class="gplh"><span><b class="num">${M(ps.put)}</b> of ${M(ps.amt)} this ${pw}</span>${st}</div><div class="pcbar"><i style="width:${ps.amt ? Math.min(100, ps.put / ps.amt * 100).toFixed(1) : 100}%"></i></div>${ps.mode === 'date' && !ps.late ? `<div class="note">${M(ps.amt)} a ${pw} gets you there by ${esc(shortD(g.end))}</div>` : ''}</div>` : '';
@@ -1368,7 +1375,7 @@ function homeSection(k) {
       return `<div class="acg${homeAcct === key ? ' selb' : ''}" style="--bk:${bankColor(g.bank)}"><button class="acr bankh${homeAcct === key ? ' on' : ''}" data-acct="${esc(key)}"><i class="bki"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5v7h2.5v-7zm6.25 0v7h2.5v-7zm6.25 0v7h2.5v-7zM2.5 19v2.5h19V19z"/></svg></i><b>${esc(g.bank)}</b><span class="ln"></span>${amt(tot)}</button><div class="kids">${[...g.items.filter(isSpendAcct), ...g.items.filter(a => !isSpendAcct(a))].map(row).join('')}</div></div>`; }).join('')}</div>`; } /* total of every account shown (Vern, 13 Dec) */
   if (k === 'budgets') { const bs = S.budgets.filter(b => !b.archived); return bs.length ? `<div class="hscroll">${bs.map(b => budgetCard(b)).join('')}<button class="addcard" data-new="budget" style="width:120px">+ Budget</button></div>` : `<button class="addcard" data-new="budget">+ Add a budget</button>`; }
   if (k === 'savings') return savCard(inA);
-  if (k === 'goals') return S.goals.length ? `<div class="hscroll">${S.goals.map(goalCard).join('')}</div>` : '';
+  if (k === 'goals') return S.goals.length ? `<div class="hscroll">${S.goals.map(goalCard).join('')}<button class="addcard" data-new="goal" style="width:120px">+ Goal</button></div>` : '';
   if (k === 'summary' || k === 'upcoming') {
     const onK = x => homeList().some(h => h.k === x && h.on);
     if (k === 'upcoming' && onK('summary')) return '';
@@ -1808,7 +1815,7 @@ const INFO = {
     <p><b>Usual</b> is the average of your last 6 full money months that had pocket activity. The bars show the last 6 months, this one last.</p>
     <p>Which accounts are pockets: More › Accounts, account type <b>Savings pocket</b>. When Home is filtered to one bank or account, this card follows it.</p>`],
   goals:['Goals and savings plans', `<p>A goal's progress is one of: the balance of a <b>savings pocket</b> you link to it; <b>All savings</b>, everything that went into your pockets or the Savings category from the start of the money month you set the goal; or the transactions you tag to it on the Add transaction page.</p>
-    <p>A <b>savings plan</b> says how much to put away each money month (or week): a set amount, or worked out from the target and date. The goal then shows how much is in this period, and whether you're on track, behind or ahead. With a set amount, missed money shows as behind and extra counts towards later periods.</p>
+    <p>A <b>savings plan</b> says how much to put away each money month (or week): a set amount, or worked out from the target and date. The goal then shows how much is in this period, and whether you're on track, behind or ahead. With a set amount, missed money shows as behind and extra counts towards later periods. Leave the target empty and the goal is simply to save that amount each money month (or week).</p>
     <p>What a plan still needs this period is held back in <b>Free to spend</b> (switch it off in Free to spend's options). <b>Savings plan reminders</b> live in Settings › Notifications.</p>
     <p>Tap a goal, then <b>Move money</b> to transfer into its pocket. Edit a goal to link a pocket or set a plan.</p>`],
   pace:['Spending pace', `<p>Your everyday spending this week (Monday to Sunday), compared with your <b>usual week</b>: the average of your last 8 full weeks, with outliers left out. Set a weekly target in the card's options to compare with that instead.</p>
@@ -2213,10 +2220,10 @@ function goalForm(g) {
   const pk = S.accounts.filter(a => !isSpendAcct(a)), pl = x.plan || {}, pm = pl.mode || '';
   const extra = `<label>Savings pocket<select name="acct"><option value="">None: count transactions I tag to this goal</option><option value="__all"${x.all ? ' selected' : ''}>All savings: pockets and the Savings category</option>${pk.map(a => `<option value="${esc(a.id)}"${x.acct === a.id ? ' selected' : ''}>${esc(a.name)}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}</select></label>${pk.length ? '' : '<p class="note" style="margin:-4px 0 0">No savings pockets yet. Set an account\'s type to Savings pocket in More › Accounts to link it here.</p>'}
     <div class="sec" style="margin:4px 0 0">Savings plan</div>
-    <label>Plan<select name="pmode"><option value=""${!pm ? ' selected' : ''}>No plan</option><option value="fixed"${pm === 'fixed' ? ' selected' : ''}>A set amount</option><option value="date"${pm === 'date' ? ' selected' : ''}>Work it out from the target date</option></select></label>
+    <label id="gpm">Plan<select name="pmode"><option value=""${!pm ? ' selected' : ''}>No plan</option><option value="fixed"${pm === 'fixed' ? ' selected' : ''}>A set amount</option><option value="date"${pm === 'date' ? ' selected' : ''}>Work it out from the target date</option></select></label>
     <div class="two" id="gplan"><label id="gpamt">Amount<input name="pamt" inputmode="decimal" value="${esc(pl.amt || '')}" placeholder="0.00"></label><label>How often<select name="pper"><option value="month"${pl.per !== 'week' ? ' selected' : ''}>Every money month</option><option value="week"${pl.per === 'week' ? ' selected' : ''}>Every week</option></select></label></div>
     <p class="note" id="gpnote" style="margin:-4px 0 0"></p>`;
-  openSheet(`<h2>${g ? 'Edit goal' : 'New goal'}</h2><div class="two"><label>Icon<input name="emoji" value="${esc(x.emoji)}" maxlength="4"></label><label>Name<input name="name" required value="${esc(x.name)}" placeholder="e.g. New car"></label></div><label>Target amount<input name="target" inputmode="decimal" value="${esc(x.target || '')}" placeholder="0.00"></label><label>Target date (optional)<input type="date" name="end" value="${esc(x.end || '')}"></label>${extra}<div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${acts(g ? 'Delete' : '')}`, (fd, act) => {
+  openSheet(`<h2>${g ? 'Edit goal' : 'New goal'}</h2><div class="two"><label>Icon<input name="emoji" value="${esc(x.emoji)}" maxlength="4"></label><label>Name<input name="name" required value="${esc(x.name)}" placeholder="e.g. New car"></label></div><label>Target amount (optional)<input name="target" inputmode="decimal" value="${esc(x.target || '')}" placeholder="0.00"></label><label>Target date (optional)<input type="date" name="end" value="${esc(x.end || '')}"></label>${extra}<div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${acts(g ? 'Delete' : '')}`, (fd, act) => {
     if (act === 'delete') { S.goals = S.goals.filter(y => y.id !== g.id); all().filter(t => t.goal === g.id).forEach(t => putTx({...t, goal:null})); touchS(); go('goals'); return; }
     const ng = {...(g || {id:newId('g')}), name:String(fd.get('name')).trim().slice(0, 60), target:amtVal(fd.get('target')) || 0, emoji:String(fd.get('emoji') || '🎯').slice(0, 4), end:validDate(fd.get('end')) ? fd.get('end') : '', color:okColor(fd.get('color'))};
     ng.acct = pk.some(a => a.id === fd.get('acct')) ? fd.get('acct') : '';
@@ -2231,7 +2238,7 @@ function goalForm(g) {
   });
   const sh = () => { const m = $('#sheetf [name=pmode]')?.value, gp = $('#gplan'), n = $('#gpnote'); if (!gp) return;
     gp.hidden = !m; $('#gpamt').hidden = m !== 'fixed';
-    n.textContent = m === 'date' ? 'Each money month (or week) shows what you still need to put away to reach your target by its date.' : m === 'fixed' ? 'Missed amounts show as behind, and extra counts towards later periods.' : ''; n.hidden = !m; };
+    n.textContent = m === 'date' ? 'Each money month (or week) shows what you still need to put away to reach your target by its date.' : m === 'fixed' ? 'Missed amounts show as behind, and extra counts towards later periods. With no target, the goal is just to save this amount each time.' : ''; n.hidden = !m; };
   $('#sheetf [name=pmode]')?.addEventListener('change', sh); sh();
 }
 function bankForm(name) {
