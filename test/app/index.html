@@ -610,7 +610,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 49; // set by publish-web.sh
-const WEB_BUILD = 8; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 9; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -672,6 +672,19 @@ const persAcct = a => !isBizAcct(a);
 const isOpening = t => !t.xfer && !/transfer/i.test(t.title || '') && (!!cat(t.cat).corr || /balance correction|opening balance|starting balance/i.test(cat(t.cat).name || ''));
 const spendBase = t => counted(t) && !isLoan(t) && !t.settle && !cat(t.cat).noSpend && !isOpening(t);
 const spendable = t => spendBase(t) && inView(t);
+// Money month of income follows its scheduled date (Vern, 13 Dec): a salary paid early counts towards the month it was due.
+// t.due is kept when a scheduled income's date is moved; regular income added by hand a few days before the month starts,
+// when its own month already has one with the same name, is treated as due on the next month's start day.
+let pdMemo = null, fdMemo = null;
+const pdate = t => { if (t.type !== 'income') return t.date; if (t.due) return t.due;
+  const k = TX.size + '|' + (S.cycleDay || 1);
+  if (pdMemo?.k !== k || pdMemo.tx !== TX) { const m = new Map(), by = {}; all().forEach(x => { const n = x.type === 'income' && !x.xfer && !x.due && (x.title || '').trim().toLowerCase(); if (n) (by[n] = by[n] || []).push(x); });
+    for (const l of Object.values(by)) { if (l.length < 2) continue; l.sort((a, b) => a.date.localeCompare(b.date));
+      l.forEach((x, i) => { const pk = txPk(x.date), ns = txPer(mk(addUnits(pk + '-01', 'month', 1))).s, gap = dBetween(x.date, ns);
+        if (gap < 1 || gap > 5) return; const own = l.some((y, j) => j !== i && txPk(y.date) === pk && y.date < x.date), next = l.some(y => y !== x && y.date >= ns && y.date <= addDays(ns, 5));
+        if (own && !next) m.set(x.id, ns); }); }
+    pdMemo = {k, m, tx:TX}; }
+  return pdMemo.m.get(t.id) || t.date; };
 const extSav = t => counted(t) && t.type === 'expense' && !!cat(t.cat).sav && !isLoan(t) && !t.settle && !isOpening(t) && inView(t); // paid to savings outside ZARly
 const signed = t => t.type === 'income' ? t.amt : -t.amt;
 const all = () => [...TX.values()];
@@ -1292,10 +1305,10 @@ function paceWeek(inA, t0) {
 }
 // Savings: what went into your savings pockets this money month (in minus out, interest included), as a share of income,
 // against your usual month (average of the last 6 full money months with pocket activity, needs 2).
-function savMonth(off, inA) {
+function savMonth(off, inA, end) {
   const c = cycle(off), pk = new Set(S.accounts.filter(a => !isSpendAcct(a) && persAcct(a)).map(a => a.id)), A = t => t.acct || defAcct().id;
   let saved = 0, inc = 0, n = 0;
-  for (const t of all()) { if (!counted(t) || t.date < c.s || t.date > c.e || !inA(t)) continue;
+  for (const t of all()) { if (!counted(t) || !inA(t)) continue; const d = pdate(t); if (d < c.s || d > (end || c.e)) continue;
     if (isOpening(t)) continue; const ex = extSav(t); if (pk.has(A(t))) { saved += signed(t); n++; } else if (t.type === 'income' && spendable(t)) inc += t.amt; if (ex) { saved += t.amt; n++; } }
   return {c, saved, inc, n};
 }
@@ -1341,7 +1354,7 @@ function heatCard(inA, t0) {
 function homeSection(k) {
   const t0 = today(), cy = cycle(), inA = t => inHomeAcct(t) && inView(t);
   if (BIZ_SECS[k]) return BIZ_SECS[k]();
-  const cyTx = all().filter(t => t.date >= cy.s && t.date <= cy.e && t.date <= t0 && spendable(t) && inA(t));
+  const cyTx = all().filter(t => pdate(t) >= cy.s && pdate(t) <= cy.e && t.date <= t0 && spendable(t) && inA(t));
   if (k === 'accounts') { const amt = (v, cls) => `<span class="ab ${cls || (v < 0 ? 'c-exp' : 'c-inc')}"><i class="tri ${v < 0 ? 'dn' : 'up'}"></i>${esc(money(Math.abs(v)))}</span>`;
     const row = a => `<button class="acr sub${isSpendAcct(a) ? '' : ' pk'}${homeAcct === a.id ? ' on' : ''}" data-acct="${esc(a.id)}"><b>${esc(a.name)}</b><span class="ln"></span>${amt(balance(a.id), 'c-mu')}</button>`;
     return `<div class="card acl${homeAcct !== 'all' ? ' flt' : ''}">${acctGroups(viewAcct).map(g => { if (!g.bank) { const x = g.items[0]; return `<div class="acg"><button class="acr bankh${homeAcct === x.id ? ' on' : ''}" data-acct="${esc(x.id)}"><b>${esc(x.name)}</b><span class="ln"></span>${amt(balance(x.id))}</button></div>`; }
@@ -1471,10 +1484,10 @@ const txPer = m => { const s = m + '-' + String(S.cycleDay || 1).padStart(2, '0'
 const txPerL = (m, long) => (S.cycleDay || 1) === 1 ? mLabel(m, long) : perL(txPer(m));
 function renderTransactions() {
   const t0 = today(); if (!txMonth) txMonth = txPk(t0);
-  const ms = all().map(t => txPk(t.date)).sort(); let first = ms[0] && ms[0] < txPk(addUnits(t0, 'month', -11)) ? ms[0] : txPk(addUnits(t0, 'month', -11)); const last = txPk(addUnits(t0, 'month', 3));
+  const ms = all().map(t => txPk(pdate(t))).sort(); let first = ms[0] && ms[0] < txPk(addUnits(t0, 'month', -11)) ? ms[0] : txPk(addUnits(t0, 'month', -11)); const last = txPk(addUnits(t0, 'month', 3));
   if (txPk(addUnits(t0, 'month', -36)) > first) first = txPk(addUnits(t0, 'month', -36));
   const months = []; for (let m = first; m <= last; m = mk(addUnits(m + '-01', 'month', 1))) months.push(m);
-  let list = (txQ || txCat ? all() : all().filter(t => txPk(t.date) === txMonth)).filter(inView);
+  let list = (txQ || txCat ? all() : all().filter(t => txPk(pdate(t)) === txMonth)).filter(inView);
   if (txQ) { const q = txQ.toLowerCase(); list = list.filter(t => (t.title + ' ' + (t.note || '') + ' ' + cat(t.cat).name + ' ' + acct(t.acct).name).toLowerCase().includes(q) || String(t.amt).includes(q)); }
   if (txCat) list = list.filter(t => t.cat === txCat);
   sortTx(list); const c = list.filter(spendable), e = sumBy(c, 'expense'), i = sumBy(c, 'income');
@@ -1533,9 +1546,9 @@ function renderAllSpending() { const t0 = today(), rows = []; for (let i = 0; i 
 /* ---------- stats ---------- */
 let statOff = 0;
 const sumAmt = a => a.reduce((s, t) => s + t.amt, 0);
-function monthStats(off, maxDays) { const p = cycle(off), t0 = today(); let end = p.e < t0 ? p.e : t0; if (maxDays && addDays(p.s, maxDays - 1) < end) end = addDays(p.s, maxDays - 1); const tx = all().filter(t => t.date >= p.s && t.date <= end && spendable(t)), e = tx.filter(t => t.type === 'expense'), i = tx.filter(t => t.type === 'income');
+function monthStats(off, maxDays) { const p = cycle(off), t0 = today(); let end = p.e < t0 ? p.e : t0; if (maxDays && addDays(p.s, maxDays - 1) < end) end = addDays(p.s, maxDays - 1); const tx = all().filter(t => { const d = pdate(t); return d >= p.s && d <= end && spendable(t); }), e = tx.filter(t => t.type === 'expense'), i = tx.filter(t => t.type === 'income');
   const ss = sumAmt(all().filter(t => t.date >= p.s && t.date <= end && extSav(t))); // to savings outside ZARly: not spending, but it's gone, so Net counts it
-  const es = sumAmt(e), is = sumAmt(i); return {off, p, end, len:dBetween(p.s, p.e) + 1, days:p.s > t0 ? 0 : dBetween(p.s, end) + 1, tx, e, i, es, is, ss, net:is - es - ss, rate:is ? (is - es) / is : null, done:p.e < t0}; }
+  const es = sumAmt(e), is = sumAmt(i), saved = savMonth(off, inView, end).saved; /* Saved = what went to savings (pockets + Savings category), as on the Savings card; not income minus spending (Vern, 13 Dec) */ return {off, p, end, len:dBetween(p.s, p.e) + 1, days:p.s > t0 ? 0 : dBetween(p.s, end) + 1, tx, e, i, es, is, ss, saved, net:is - es - ss, rate:is ? saved / is : null, done:p.e < t0}; }
 /* ---------- outliers (spending, income and periods), left out of averages ---------- */
 // Outliers (far above what their category usually brings or costs) and outlier whole periods skew averages.
 // Detected items are only flagged: the user decides (or turns on S.outlAuto to leave them out without asking).
@@ -1555,7 +1568,7 @@ function ouScan() {
   const byCat = {}, byTitle = {}; sp.forEach(t => { if (!SCHED.has(t.kind)) (byCat[t.cat] = byCat[t.cat] || []).push(t.amt); if (t.type === 'income') { const k = (t.title || '').trim().toLowerCase(); if (k) byTitle[k] = (byTitle[k] || 0) + 1; } });
   const cm = {}; for (const [c, a] of Object.entries(byCat)) cm[c] = {n:a.length, med:med(a)};
   const first = sp.reduce((m, t) => t.date < m ? t.date : m, t0), pers = [];
-  for (let k = 1; k <= 36; k++) { const p = cycle(-k); if (addDays(p.s, 3) < first) break; const e = sp.filter(t => t.date >= p.s && t.date <= p.e); pers.push({p, e:e.filter(t => t.type === 'expense'), i:e.filter(t => t.type === 'income')}); }
+  for (let k = 1; k <= 36; k++) { const p = cycle(-k); if (addDays(p.s, 3) < first) break; const e = sp.filter(t => pdate(t) >= p.s && pdate(t) <= p.e); pers.push({p, e:e.filter(t => t.type === 'expense'), i:e.filter(t => t.type === 'income')}); }
   const typE = pers.length >= 3 ? med(pers.map(x => sumAmt(x.e))) : 0, typI = pers.length >= 3 ? med(pers.map(x => sumAmt(x.i))) : 0;
   const tx = new Map(), out = new Set(), pend = new Set(), flag = new Set(); // flag: left out or waiting for a decision
   // not outliers: spending repeats (3+ similar amounts in the same category within a year, e.g. a regular big food order;
@@ -1585,7 +1598,7 @@ function ouScan() {
 }
 // A month's stats with left-out items taken out; skip:true when the whole period is left out
 function ouClean(m, o) { if (o.outMo.has(m.p.s)) return {...m, skip:true}; const keep = t => !o.out.has(t.id), e = m.e.filter(keep), i = m.i.filter(keep);
-  if (e.length === m.e.length && i.length === m.i.length) return m; const es = sumAmt(e), is = sumAmt(i); return {...m, e, i, tx:m.tx.filter(keep), es, is, net:is - es - (m.ss || 0), rate:is ? (is - es) / is : null}; }
+  if (e.length === m.e.length && i.length === m.i.length) return m; const es = sumAmt(e), is = sumAmt(i); return {...m, e, i, tx:m.tx.filter(keep), es, is, net:is - es - (m.ss || 0), rate:is ? (m.saved || 0) / is : null}; }
 const ouNote = (always) => { const o = ouScan(), n = o.n, q = o.pend.size; if (!ouOn()) return ''; if (ouPrevOff()) return `<button type="button" class="ounote" data-ouraw="0">counting everything ›</button>`;
   return n || q || always ? `<button type="button" class="ounote" data-act="outl">${q ? `${q} possible outlier${q === 1 ? '' : 's'} to check` : n ? `excl. ${n} outlier${n === 1 ? '' : 's'}` : 'outliers'} ›</button>` : ''; };
 // Top of Stats: a prompt when a possible outlier needs a decision, and the with/without view switch
@@ -1721,7 +1734,7 @@ function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) 
     wavg[busiest] ? `You spend most on <b>${WD[busiest]}s</b> (about ${esc(money(Math.round(wavg[busiest])))} a day); ${Math.round(wkendShare * 100)}% of spending is on weekends.` : ''
   ].filter(Boolean);
   if (onlyInsights) return highlights.filter(h => !/projection appears/.test(h));
-  statInf = {first, part, days:cur.days, avgSp, nHave, ou:ouOn() && !ouPrevOff() ? OU.n : 0};
+  statInf = {first, part, days:cur.days, avgSp, nHave, ou:ouOn() && !ouPrevOff() ? OU.n : 0, used:McA.slice(1, 7).filter(inAvg).map(m => [perL(m.p), m.es, m.is])};
   return hdr('Stats', false, infoBtn('stats', 'About Stats')) + `<div class="months" style="justify-content:space-between"><button data-soff="-1">‹</button><button class="on">${esc(perL(cur.p))}${cur.done ? '' : ' · so far'}</button><button data-soff="1"${statOff >= 0 ? ' disabled style="opacity:.3"' : ''}>›</button></div>${ouBar(OU)}
   <div class="col">
   <div class="card"><div class="sec" style="margin-top:0">Highlights</div><ul class="hl">${highlights.map(h => `<li>${h}</li>`).join('')}</ul></div>
@@ -1762,7 +1775,7 @@ const INFO = {
   more:['More', `<p>Sending feedback to Vern isn't available in Claude mode. To send feedback, use ZARly without Claude.</p>`],
   bizset:['Business', `<p><b>Business money:</b> mark business accounts in More › Accounts (<b>Business account</b>): everything in them counts as business. In your other accounts, choose <b>Business</b> when you add a transaction.</p><p><b>Tax set-aside:</b> ZARly doesn't work out your tax: ask your accountant, or check SARS's tables, for a percentage that suits you. Provisional tax is due at the end of August and the end of February. A savings pocket works well as the tax pocket.</p><p>Reminders for provisional tax and your salary: Settings › Notifications › Business reminders.</p>`],
   dataset:['Backup', () => `<p>${IS_PHONE || IS_WEB ? (syOn() ? 'Saved on this phone and works offline; changes sync to your account when you are online.' : 'Saved on this phone only and works offline. Turn on sync above, or back it up now and then with Export as CSV (restore it with Import from Cashew).') + ' Long-press the app icon and choose Switch mode to use your Claude account instead.' : mode === 'db' ? 'Your data is saved privately to your Claude account and syncs across your devices. Only you can see it.' : esc(status || 'Saved in this browser only.')}</p>`],
-  stats:['About Stats', () => { const f = statInf.first, n = statInf.ou; return `<p>Transfers between your accounts, balance corrections and lent or borrowed money are left out.</p><p>Money paid to savings (the Savings category) isn't spending, but Net counts it because it's gone.</p><p><b>vs usual</b> compares with your average over the last 6 complete periods.</p><p>Periods follow your month start (day ${S.cycleDay}).${statInf.part ? ` This period isn't over, so comparisons use the same first ${statInf.days} day${statInf.days === 1 ? '' : 's'} of each earlier period.` : ''}</p><p>"—" means there's no data to compare yet${f ? `; your data starts ${esc(shortD(f))} ${f.slice(0, 4)}` : ''}.</p><p>Cards and totals count everything. ${ouOn() && !ouPrevOff() ? ` Only averages ("vs usual") leave outliers out${n ? `: ${n} right now` : ''}.` : ''}</p>`; }],
+  stats:['About Stats', () => { const f = statInf.first, n = statInf.ou; return `<p>Transfers between your accounts, balance corrections and lent or borrowed money are left out.</p><p>Money paid to savings (the Savings category) isn't spending, but Net counts it because it's gone.</p><p><b>vs usual</b> compares with your average over the last 6 complete periods${statInf.part ? `, counting only their first ${statInf.days} day${statInf.days === 1 ? '' : 's'}` : ''}.${statInf.used?.length ? ` Right now that's:` : ' There are none yet.'}</p>${statInf.used?.length ? `<table style="width:100%;margin:-4px 0 10px"><tr><th style="text-align:left"></th><th style="text-align:right">Spent</th><th style="text-align:right">In</th></tr>${statInf.used.map(([l, e, i]) => `<tr><td>${esc(l)}</td><td class="num" style="text-align:right">${esc(money(Math.round(e)))}</td><td class="num" style="text-align:right">${esc(money(Math.round(i)))}</td></tr>`).join('')}</table>` : ''}<p><b>Saved</b> is the share of income that went into your savings pockets or the Savings category, as on the Savings card.</p><p>Periods follow your month start (day ${S.cycleDay}).${statInf.part ? ` This period isn't over, so comparisons use the same first ${statInf.days} day${statInf.days === 1 ? '' : 's'} of each earlier period.` : ''}</p><p>"—" means there's no data to compare yet${f ? `; your data starts ${esc(shortD(f))} ${f.slice(0, 4)}` : ''}.</p><p>Cards and totals count everything. ${ouOn() && !ouPrevOff() ? ` Only averages ("vs usual") leave outliers out${n ? `: ${n} right now` : ''}.` : ''}</p>`; }],
   stchart:['Last 12 periods', () => `<p>Money in and out for each period.</p>${statInf.avgSp ? `<p><b>Dashed line:</b> average spending over the complete periods before this one (${esc(money(Math.round(statInf.avgSp)))})${ouOn() && !ouPrevOff() ? ', with outliers left out' : ''}.</p>` : ''}<p>A faded bar is a period left out of averages as an outlier.</p>`],
   sthabits:['Everyday spending', `<p>Day-to-day spending only: the same as Spending pace. Categories set to <b>Leave out of Spending pace</b> (like rent or a bond) are left out, and so are repeating bills if Spending pace leaves them out.</p><p><b>A day:</b> everyday spending this period divided by its days so far, against your usual: the average over the last 6 complete periods.</p><p><b>No-spend days:</b> days with no everyday spending.</p><p><b>Typical buy:</b> the middle amount of your everyday buys this period, so one big buy doesn't skew it.</p><p><b>By weekday:</b> what you usually spend on each day of the week, over the last 6 periods. The busiest day is darker.</p>`],
   stcats:['Categories', () => `<p>Your biggest categories this period. <b>Last</b> is the previous period${statInf.part ? ' up to the same day' : ''}.</p><p><b>Usual</b> is your average over the last 6 complete periods${statInf.part ? `, counting only their first ${statInf.days} day${statInf.days === 1 ? '' : 's'} so it matches this period so far` : ''}${ouOn() && !ouPrevOff() ? ', with outliers left out' : ''}. <b>Difference</b> is how far this period is above or below that. "—" means no difference, or nothing to compare with yet.</p>`],
@@ -1870,7 +1883,7 @@ function renderImport() {
 
 /* ---------- render ---------- */
 let rq = false, chartRO = null, pageHtml = null, pageFirst = null;
-function render() {
+function render() { pdMemo = null; fdMemo = null; /* data may have changed */
   // Spending pace is off for friends; the owner gets it switched on once (S.paceOwn), and can still turn it off in Edit home page
   if (isOwner() && !S.paceOwn) setTimeout(() => { if (S.paceOwn) return; const h = S.home.find(x => x.k === 'pace'); if (h) h.on = true; S.paceOwn = true; touchS(); }, 0);
   // Same for the Savings card (S.savOwn)
@@ -2086,6 +2099,7 @@ function saveAdd() {
   const base = A.orig || {id:newId(), created:Date.now()};
   const t = {...base, amt, type:A.type, cat:catId, title:A.title.trim().slice(0, 100), note:A.note.trim().slice(0, 500), date:validDate(A.date) ? A.date : today(), acct:A.acct, kind:A.kind, goal:A.goal || null};
   if (A.avg !== undefined) { if (A.avg) t.avg = A.avg; else delete t.avg; }
+  if (t.type === 'income' && A.orig && SCHED.has(A.orig.kind) && t.date !== A.orig.date) t.due = A.orig.due || A.orig.date; else if (t.type !== 'income' || (t.due && t.date === t.due)) delete t.due; /* paid early or late: still counts towards its scheduled money month */
   if (bizOn()) { const ab = isBizAcct(acct(t.acct)); if (A.biz && !ab) t.biz = true; else delete t.biz; if ((A.biz || ab) && client(A.client)) t.client = A.client; else delete t.client; }
   if (REPEAT.has(t.kind)) t.rep = {n:A.repN, unit:A.repU, ...(A.orig?.rep?.until ? {until:A.orig.rep.until} : {})}; else delete t.rep;
   if (SCHED.has(t.kind)) { if (!A.orig || !SCHED.has(A.orig.kind)) t.paid = false; t.series = t.series || t.id; } else { t.paid = true; delete t.series; }
@@ -2854,10 +2868,10 @@ const withPersonal = f => { const k = bizView; bizView = false; try { return f()
 function taxYear(d = today()) { const y = +d.slice(0, 4), m = +d.slice(5, 7), sy = m >= 3 ? y : y - 1; return {s:sy + '-03-01', e:ymd(new Date(sy + 1, 2, 0)), y:sy + 1}; }
 function bizMonth(off) {
   const c = cycle(off), t0 = today(); let inc = 0, cost = 0, n = 0;
-  for (const t of all()) if (bizTx(t) && t.date >= c.s && t.date <= c.e && t.date <= t0) { n++; if (t.type === 'income') inc += t.amt; else cost += t.amt; }
+  for (const t of all()) if (bizTx(t) && pdate(t) >= c.s && pdate(t) <= c.e && t.date <= t0) { n++; if (t.type === 'income') inc += t.amt; else cost += t.amt; }
   return {c, inc, cost, profit:inc - cost, n};
 }
-let fdMemo = null; const dataFrom = () => { const k = TX.size + '|' + (S.cycleDay || 1); if (fdMemo?.k !== k) fdMemo = {k, d:all().filter(t => (t.type === 'expense' || t.type === 'income') && spendable(t)).reduce((m, t) => !m || t.date < m ? t.date : m, '')}; return fdMemo.d; };
+const dataFrom = () => { const k = TX.size + '|' + (S.cycleDay || 1); if (fdMemo?.k !== k) fdMemo = {k, d:all().filter(t => (t.type === 'expense' || t.type === 'income') && spendable(t)).reduce((m, t) => !m || t.date < m ? t.date : m, '')}; return fdMemo.d; };
 const covered = d => { const f = dataFrom(); return !!f && addDays(d, 3) >= f; }; // only periods your data covers from (about) their start count in usuals (Vern, 13 Dec)
 function bizUsual(key = 'profit') { const ms = [1, 2, 3, 4, 5, 6].map(i => bizMonth(-i)).filter(m => m.n && covered(m.c.s)); return ms.length >= 2 ? ms.reduce((s, m) => s + m[key], 0) / ms.length : null; }
 function clientTotals(s0, e0) {
