@@ -311,7 +311,13 @@ textarea{resize:vertical}
 .mch>s{position:absolute;left:0;right:0;border-top:2px dashed var(--mute);opacity:.6;pointer-events:none}
 .mini{background:var(--card2);border-radius:14px;padding:10px 12px;display:grid}
 .mini small{color:var(--mute);font-size:13px;font-weight:600}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.trio .mini{padding:10px}.trio .mini small+b+small{font-size:12px;font-weight:500}
+.evh{display:flex;align-items:baseline;gap:8px}.evh b{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.evh span{color:var(--mute);font-weight:600}
+.evc{font-size:14px;font-weight:700;margin-top:2px}.evc .note{font-weight:500}
+.evs{display:grid;grid-template-columns:1fr 1fr;margin:14px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.evs>div{display:grid;gap:2px;padding:10px 0}.evs>div+div{border-left:1px solid var(--line);padding-left:14px}
+.evs b{font-size:20px;font-weight:800}.evs b small{font-size:14px;color:var(--mute);font-weight:600}.evs span{font-size:13px;color:var(--mute)}
+.evw{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px;font-size:15px;font-weight:700}
+.evd .wk{height:120px}.evd .wk>div>span{flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
 .mini b{font-size:18px;font-weight:800}
 .wk{display:flex;gap:6px;height:130px}
 .wk>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
@@ -319,6 +325,7 @@ textarea{resize:vertical}
 .wk i{width:70%;border-radius:6px 6px 2px 2px;background:var(--acct);opacity:.55;min-height:2px}
 .wk .on i{opacity:1}
 .wk b{font-size:11px;font-weight:700;color:var(--mute);white-space:nowrap}
+.evd .wk i{width:62%}
 .wk .on b{color:var(--ink)}
 .wk em{font-style:normal;font-size:12px;color:var(--mute)}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
@@ -543,7 +550,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
-  [49, ['New Savings category for money you put into savings outside ZARly: it isn\'t counted as spending, shows as saved, and goals can now track all your savings together. Stats totals now always show what really happened; only averages leave outliers out', 'Stats now shows what isn\'t counted as spending, so you can see where the rest of your money went', 'Categories can now be left out of Spending pace only, for big fixed costs like rent, while still counting as spending', 'Explanations on Stats and other pages now sit behind the ⓘ buttons, so pages are tidier.', 'Stats now has an Everyday spending card: day-to-day spending without rent and bills, by day and by weekday.']],
+  [49, ['New Savings category for money you put into savings outside ZARly: it isn\'t counted as spending, shows as saved, and goals can now track all your savings together. Stats totals now always show what really happened; only averages leave outliers out', 'Stats now shows what isn\'t counted as spending, so you can see where the rest of your money went', 'Categories can now be left out of Spending pace only, for big fixed costs like rent, while still counting as spending', 'Explanations on Stats and other pages now sit behind the ⓘ buttons, so pages are tidier.', 'Stats now has an Everyday spending card: day-to-day spending without rent and bills, by day and by weekday.', 'Stats categories now show how much more or less you spent than usual, in rand.']],
   [48, ['Goals can now link to a savings pocket and have a savings plan, with on track, behind and ahead. What a plan still needs is held back in Free to spend. New: a Savings card shows what you saved this month (add it in Settings › Layout › Home page). New: More › Guides has a guide for every feature, and the app tour is shorter.', 'Press and hold a transaction to select several. New built-in Balance correction category: use it to fix an account\'s balance without it counting as income or spending. New for freelancers and small businesses: switch on Settings › Business to keep business money apart, with a business dashboard, clients, tax set-aside and a salary you pay yourself.']],
   [47, ['ZARly now works on iPhone too: open the link in Safari and add it to your Home Screen. Reminders included.']],
   [45, ['Fixed an occasional screen flicker', 'The spending heat map now shows your last 4 weeks as a calendar. New: Spending pace shows your everyday spending this week against your usual week or a target you set. Add it to Home in Settings › Layout › Home page. Tap (i) on a card to see what it counts, and tap a bank or account on Home to filter it. Tap Show me to see what\'s new.']],
@@ -602,7 +609,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 49; // set by publish-web.sh
-const WEB_BUILD = 5; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 6; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -1556,7 +1563,8 @@ function ouScan() {
   const pool = {}; sp.forEach(t => (pool[t.type + '|' + t.cat] = pool[t.type + '|' + t.cat] || []).push(t));
   const nm = t => (t.title || '').trim().toLowerCase(), kept = sp.filter(t => t.avg === 'in'), day = d => Date.parse(d) / 864e5;
   const usual = t => { const near = a => a >= t.amt / 1.35 && a <= t.amt * 1.35, d = day(t.date);
-    return t.type === 'expense' && (pool[t.type + '|' + t.cat] || []).filter(x => x !== t && near(x.amt) && Math.abs(day(x.date) - d) <= 365).length >= 3
+    const sim = (pool[t.type + '|' + t.cat] || []).filter(x => x !== t && near(x.amt));
+    return t.type === 'expense' && (sim.filter(x => Math.abs(day(x.date) - d) <= 365).length >= 3 || sim.some(x => { const g = Math.abs(day(x.date) - d); return g >= 20 && g <= 40; })) // monthly, like rent or tithe (13 Dec)
       || kept.some(k => k !== t && k.type === t.type && k.cat === t.cat && nm(k) === nm(t) && near(k.amt)); };
   sp.forEach(t => { let why = null; const inc = t.type === 'income', typ = inc ? typI : typE;
     // regular income (same title 3+ times, e.g. salary) is never flagged
@@ -1627,6 +1635,9 @@ function outlForm() {
 function ouField() { if (!ouOn()) return ''; const v = A.avg ?? A.orig?.avg ?? '', x = A.orig ? ouScan().tx.get(A.orig.id) : null;
   const autoL = x?.auto ? (x.pend ? 'Ask me: possible outlier, still counted' : 'Auto: outlier, left out') : 'Auto';
   return `<label class="note">Count in averages<select id="a-avg"><option value=""${v === '' ? ' selected' : ''}>${autoL}</option><option value="in"${v === 'in' ? ' selected' : ''}>Always</option><option value="out"${v === 'out' ? ' selected' : ''}>Never (an outlier)</option></select></label>`; }
+// difference in rand, red when spending more (13 Dec: percentages blew up on small or monthly categories)
+const randCh = d => { d = Math.round(d); if (Math.abs(d) < 1) return '<span class="dl">—</span>'; const up = d > 0; return `<span class="dl ${up ? 'c-exp' : 'c-inc'}"><i class="tri ${up ? 'up' : 'dn'}" style="border-bottom-color:var(--${up ? 'exp' : 'inc'});border-top-color:var(--${up ? 'exp' : 'inc'})"></i>${up ? '+' : '−'}${esc(money(Math.abs(d)))}</span>`; };
+const moneyK = v => money(Math.round(v)).replace(/\s/g, ''); // short weekday labels
 const pctCh = (a, b) => b ? (a - b) / Math.abs(b) : null;
 const perL = p => S.cycleDay === 1 && p.s.slice(0, 7) === p.e.slice(0, 7) ? mLabel(p.s.slice(0, 7), true) : `${shortD(p.s)} – ${shortD(p.e)}${p.e.slice(0, 4) !== today().slice(0, 4) ? ' ' + p.e.slice(0, 4) : ''}`;
 const perS = p => S.cycleDay === 1 ? mLabel(p.s.slice(0, 7)) : mLabel(p.e.slice(0, 7));
@@ -1649,7 +1660,8 @@ function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) 
   // Cards, comparisons, chart bars, merchants and year to date show real totals; only averages leave outliers out (Vern, 13 Dec).
   // A whole period left out of averages is only faded in the chart.
   const Mv = M.map((m, k) => (k ? !ouPrevOff() : !!S.outlCur) && ouClean(m, OU).skip ? {...m, skip:true} : m);
-  const has = m => m.p.e >= first, cur = M[0], prev = Mc[1], ly = Mc[12], prevFull = M[1];
+  const has = m => addDays(m.p.s, 3) >= first, // only periods your data covers from (about) their start: a half-logged first period made averages too low (13 Dec: Housing usual R367)
+    cur = M[0], prev = Mc[1], ly = Mc[12], prevFull = M[1];
   // Not counted as spending (13 Dec): money out this period that Spending leaves out, so the gap to the bank is visible
   statNC = all().filter(t => t.type === 'expense' && t.date >= cur.p.s && t.date <= cur.end && inView(t) && !spendBase(t) && !(counted(t) && cat(t.cat).sav));
   const ncT = statNC.reduce((a, t) => a + t.amt, 0);
@@ -1682,7 +1694,7 @@ function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) 
   H.forEach(m => { for (let d = 0; d < m.days; d++) { const ds = addDays(m.p.s, d); if (ds < first) continue; wn[parse(ds).getDay()]++; } ev(m).forEach(t => wd[parse(t.date).getDay()] += t.amt); });
   const wavg = wd.map((v, i) => wn[i] ? v / wn[i] : 0), wmx = Math.max(...wavg, 1), order = [1, 2, 3, 4, 5, 6, 0], WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const busiest = order.reduce((a, b) => wavg[b] > wavg[a] ? b : a, 1), wkendShare = (wd[0] + wd[6]) / (wd.reduce((a, b) => a + b, 0) || 1);
-  const curE = ev(cur), curEs = sumAmt(curE), spendDays = new Set(curE.map(t => t.date)), noSpend = cur.days - spendDays.size;
+  const curE = ev(cur), curEs = sumAmt(curE), perDay = cur.days ? Math.round(curEs / cur.days) : 0, spendDays = new Set(curE.map(t => t.date)), noSpend = cur.days - spendDays.size;
   const usualDay = avgOf(6, m => m.days ? sumAmt(ev(m)) / m.days : 0, McA), med = (a => a.length ? (a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : 0)(curE.map(t => t.amt).sort((a, b) => a - b));
   const big = cur.e.slice().sort((a, b) => b.amt - a.amt)[0];
   // merchants over last 3 months incl. current
@@ -1713,11 +1725,13 @@ function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) 
     <div class="mch">${avgSp ? `<s style="bottom:calc(22px + ${avgSp / cmx * 100}% * (1 - 22 / 160))" title="12-period average spending"></s>` : ''}${ch.map(m => `<div class="${m.off === statOff ? 'on' : ''}"${m.skip ? ' style="opacity:.4"' : ''} title="${esc(perL(m.p))}: in ${esc(money(m.is))}, out ${esc(money(m.es))}${m.skip ? ' (left out of averages as an outlier)' : ''}"><span><i style="height:${m.is / cmx * 100}%;background:var(--inc)"></i><i style="height:${m.es / cmx * 100}%;background:var(--exp)"></i></span><em>${esc(perS(m.p).slice(0, 3))}</em></div>`).join('')}</div>
 </div>
   <div class="card"><div class="sec" style="margin-top:0">Averages<span class="opth"><span class="note">${ouNote(true)}</span>${infoBtn('stavg', 'About averages')}</span></div><div class="scroll"><table><thead><tr><th></th>${[3, 6, 12].map(n => `<th>${n} mo${nHave < n ? '*' : ''}</th>`).join('')}</tr></thead><tbody>${avgRow('Spending', m => m.es)}${avgRow('Income', m => m.is)}${avgRow('Net', m => m.net)}${avgRow('Saved', m => m.rate ?? 0, v => Math.round(v * 100) + '%')}${avgRow('Per day', m => m.days ? m.es / m.days : 0)}${avgRow('Transactions', m => m.e.length, v => Math.round(v))}</tbody></table></div></div>
-  <div class="card"><div class="sec" style="margin-top:0">Categories</div><div class="scroll"><table><thead><tr><th>Category</th><th>Now</th><th class="nl">Last</th><th>${part ? 'Avg, same days' : '6-mo avg'}</th><th>vs avg</th></tr></thead><tbody>${crow.map(([k, v]) => `<tr><td><span class="tcat">${esc(cat(k).emoji || '')} ${esc(cat(k).name)}</span></td><td class="num">${esc(money(Math.round(v.cur)))}</td><td class="num nl">${esc(money(Math.round(v.prev)))}</td><td class="num">${esc(money(Math.round(v.avg)))}</td><td>${chip(pctCh(v.cur, v.avg), false)}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="card"><div class="sec" style="margin-top:0">Everyday spending<span class="opth"><span class="note">this period</span>${infoBtn('sthabits', 'About everyday spending')}</span></div>
-    <div class="trio"><div class="mini"><small>Per day</small><b class="num">${esc(money(cur.days ? Math.round(curEs / cur.days) : 0))}</b>${usualDay != null ? `<small class="num">usual ${esc(money(Math.round(usualDay)))}</small>` : ''}</div><div class="mini"><small>No-spend days</small><b class="num">${noSpend}</b><small>of ${cur.days}</small></div><div class="mini"><small>Typical buy</small><b class="num">${esc(money(Math.round(med)))}</b><small>${pl(curE.length, 'buy', 'buys')}</small></div></div>
-    <div class="sec" style="margin:14px 0 8px;font-size:15px">By weekday <span class="note">average, last 6 periods</span></div>
-    <div class="wk">${order.map(i => `<div class="${i === busiest ? 'on' : ''}"><b class="num">${esc(money(Math.round(wavg[i])).replace(/\s/g, ''))}</b><span><i style="height:${wavg[i] / wmx * 100}%"></i></span><em>${WD[i]}</em></div>`).join('')}</div></div>
+  <div class="card"><div class="sec" style="margin-top:0">Categories<span class="opth">${infoBtn('stcats', 'About categories')}</span></div><div class="scroll"><table class="ctab"><thead><tr><th>Category</th><th>Now</th><th class="nl">Last</th><th>Usual</th><th>Difference</th></tr></thead><tbody>${crow.map(([k, v]) => `<tr><td><span class="tcat">${esc(cat(k).emoji || '')} ${esc(cat(k).name)}</span></td><td class="num">${esc(money(Math.round(v.cur)))}</td><td class="num nl">${esc(money(Math.round(v.prev)))}</td><td class="num">${v.avg >= 1 ? esc(money(Math.round(v.avg))) : '—'}</td><td>${v.avg >= 1 ? randCh(v.cura - v.avg) : '<span class="dl">—</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card evd"><div class="sec" style="margin-top:0">Everyday spending<span class="opth"><span class="note">this period</span>${infoBtn('sthabits', 'About everyday spending')}</span></div>
+    <div class="evh"><b class="num">${esc(money(perDay))}</b><span>a day</span></div>
+    ${usualDay ? `<div class="evc ${perDay - usualDay > 0 ? 'c-exp' : 'c-inc'}">${Math.abs(Math.round(perDay - usualDay)) < 1 ? 'Same as usual' : `${esc(money(Math.abs(Math.round(perDay - usualDay))))} ${perDay > usualDay ? 'more' : 'less'} than usual`} <span class="note">(usual ${esc(money(Math.round(usualDay)))} a day)</span></div>` : ''}
+    <div class="evs"><div><b class="num">${noSpend}<small> of ${cur.days}</small></b><span>no-spend days</span></div><div><b class="num">${esc(money(Math.round(med)))}</b><span>typical buy · ${pl(curE.length, 'buy', 'buys')}</span></div></div>
+    <div class="evw"><span>Average a day, by weekday</span><span class="note">last 6 periods</span></div>
+    <div class="wk">${order.map(i => `<div class="${i === busiest ? 'on' : ''}"><span><b class="num">${esc(moneyK(wavg[i]))}</b><i style="height:${wavg[i] / wmx * 100}%"></i></span><em>${WD[i]}</em></div>`).join('')}</div></div>
   <div class="card"><div class="sec" style="margin-top:0">Where your money goes <span class="note">last 3 periods</span></div>
     <div class="two2"><div><div class="note" style="margin-bottom:6px">Most spent</div>${topAmt.map(m => `<div class="mr"><span>${esc(cat(m.cat).emoji || '')} ${esc(m.name)}</span><b class="num">${esc(money(Math.round(m.amt)))}</b></div>`).join('')}</div><div><div class="note" style="margin-bottom:6px">Most often</div>${topN.map(m => `<div class="mr"><span>${esc(cat(m.cat).emoji || '')} ${esc(m.name)}</span><b class="num">${m.n}×</b></div>`).join('')}</div></div></div>
   <div class="duo"><div class="card"><div class="sec" style="margin-top:0;font-size:16px">Income sources</div>${Object.entries(inc).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="mr"><span>${esc(cat(k).emoji || '')} ${esc(cat(k).name)}</span><b class="num">${esc(money(v))}</b></div>`).join('') || '<p class="note">None this period.</p>'}</div>
@@ -1745,7 +1759,8 @@ const INFO = {
   dataset:['Backup', () => `<p>${IS_PHONE || IS_WEB ? (syOn() ? 'Saved on this phone and works offline; changes sync to your account when you are online.' : 'Saved on this phone only and works offline. Turn on sync above, or back it up now and then with Export as CSV (restore it with Import from Cashew).') + ' Long-press the app icon and choose Switch mode to use your Claude account instead.' : mode === 'db' ? 'Your data is saved privately to your Claude account and syncs across your devices. Only you can see it.' : esc(status || 'Saved in this browser only.')}</p>`],
   stats:['About Stats', () => { const f = statInf.first, n = statInf.ou; return `<p>Transfers between your accounts, balance corrections and lent or borrowed money are left out.</p><p>Money paid to savings (the Savings category) isn't spending, but Net counts it because it's gone.</p><p>Periods follow your month start (day ${S.cycleDay}).${statInf.part ? ` This period isn't over, so comparisons use the same first ${statInf.days} day${statInf.days === 1 ? '' : 's'} of each earlier period.` : ''}</p><p>"—" means there's no data to compare yet${f ? `; your data starts ${esc(shortD(f))} ${f.slice(0, 4)}` : ''}.</p><p>Cards and totals count everything. ${ouOn() && !ouPrevOff() ? ` Only averages ("vs 6-month avg", "usual") leave outliers out${n ? `: ${n} right now` : ''}.` : ''}</p>`; }],
   stchart:['Last 12 periods', () => `<p>Money in and out for each period.</p>${statInf.avgSp ? `<p><b>Dashed line:</b> average spending over the complete periods before this one (${esc(money(Math.round(statInf.avgSp)))})${ouOn() && !ouPrevOff() ? ', with outliers left out' : ''}.</p>` : ''}<p>A faded bar is a period left out of averages as an outlier.</p>`],
-  sthabits:['Everyday spending', `<p>Day-to-day spending only: the same as Spending pace. Categories set to <b>Leave out of Spending pace</b> (like rent or a bond) are left out, and so are repeating bills if Spending pace leaves them out.</p><p><b>Per day:</b> everyday spending this period divided by its days so far. <b>Usual</b> is your average over the last 6 complete periods.</p><p><b>No-spend days:</b> days with no everyday spending.</p><p><b>Typical buy:</b> the middle amount of your everyday buys this period, so one big buy doesn't skew it.</p><p><b>By weekday:</b> your average everyday spend on each day of the week over the last 6 periods. The busiest day is darker.</p>`],
+  sthabits:['Everyday spending', `<p>Day-to-day spending only: the same as Spending pace. Categories set to <b>Leave out of Spending pace</b> (like rent or a bond) are left out, and so are repeating bills if Spending pace leaves them out.</p><p><b>A day:</b> everyday spending this period divided by its days so far, against your usual: the average over the last 6 complete periods.</p><p><b>No-spend days:</b> days with no everyday spending.</p><p><b>Typical buy:</b> the middle amount of your everyday buys this period, so one big buy doesn't skew it.</p><p><b>By weekday:</b> what you usually spend on each day of the week, over the last 6 periods. The busiest day is darker.</p>`],
+  stcats:['Categories', () => `<p>Your biggest categories this period. <b>Last</b> is the previous period${statInf.part ? ' up to the same day' : ''}.</p><p><b>Usual</b> is your average over the last 6 complete periods${statInf.part ? `, counting only their first ${statInf.days} day${statInf.days === 1 ? '' : 's'} so it matches this period so far` : ''}${ouOn() && !ouPrevOff() ? ', with outliers left out' : ''}. <b>Difference</b> is how far this period is above or below that. "—" means no difference, or nothing to compare with yet.</p>`],
   stavg:['Averages', () => `<p>Averages over the last 3, 6 and 12 complete periods before this one.${ouOn() && !ouPrevOff() ? ' Outliers are left out.' : ''}</p>${statInf.nHave < 12 ? `<p><b>*</b> Only ${statInf.nHave} complete period${statInf.nHave === 1 ? '' : 's'} of data so far, so these use what's there.</p>` : ''}`],
   bizprofit:['Profit', `<p>Business income minus business costs this money month, so far. <b>Margin</b> is the share of income you keep.</p><p><b>Usual</b> is your average profit over the last 6 full money months with business activity. The bars show the last 6 months.</p><p><b>Business money</b> is everything in a business account, plus transactions you tagged Business. Transfers, loans and categories left out of spending totals don't count.</p>`],
   invoices:['Unpaid invoices', `<p>Business income you're still waiting for: transactions added as <b>Income</b>, type <b>Upcoming</b>, as Business. Overdue ones are past their date.</p><p>Tap <b>Received</b> when the money arrives; it then counts towards profit.</p>`],
