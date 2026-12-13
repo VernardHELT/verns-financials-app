@@ -541,7 +541,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
-  [49, ['New Savings category for money you put into savings outside ZARly: it isn\'t counted as spending, shows as saved, and goals can now track all your savings together. Stats totals now always show what really happened; only averages leave outliers out', 'Stats now shows what isn\'t counted as spending, so you can see where the rest of your money went']],
+  [49, ['New Savings category for money you put into savings outside ZARly: it isn\'t counted as spending, shows as saved, and goals can now track all your savings together. Stats totals now always show what really happened; only averages leave outliers out', 'Stats now shows what isn\'t counted as spending, so you can see where the rest of your money went', 'Categories can now be left out of Spending pace only, for big fixed costs like rent, while still counting as spending']],
   [48, ['Goals can now link to a savings pocket and have a savings plan, with on track, behind and ahead. What a plan still needs is held back in Free to spend. New: a Savings card shows what you saved this month (add it in Settings › Layout › Home page). New: More › Guides has a guide for every feature, and the app tour is shorter.', 'Press and hold a transaction to select several. New built-in Balance correction category: use it to fix an account\'s balance without it counting as income or spending. New for freelancers and small businesses: switch on Settings › Business to keep business money apart, with a business dashboard, clients, tax set-aside and a salary you pay yourself.']],
   [47, ['ZARly now works on iPhone too: open the link in Safari and add it to your Home Screen. Reminders included.']],
   [45, ['Fixed an occasional screen flicker', 'The spending heat map now shows your last 4 weeks as a calendar. New: Spending pace shows your everyday spending this week against your usual week or a target you set. Add it to Home in Settings › Layout › Home page. Tap (i) on a card to see what it counts, and tap a bank or account on Home to filter it. Tap Show me to see what\'s new.']],
@@ -600,7 +600,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 49; // set by publish-web.sh
-const WEB_BUILD = 2; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 3; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -1275,7 +1275,7 @@ function spendByDay(inA, from, to) { const by = {}; all().forEach(t => { if (t.t
 const paceOpt = () => ({bills:true, target:0, notify:false, ...(S.pace || {})});
 function paceWeek(inA, t0) {
   const o = paceOpt(), m0 = monOf(t0), from = addDays(m0, -56), O = ouOn() && !ouPrevOff() ? ouScan().out : new Set();
-  const every = t => t.type === 'expense' && t.paid !== false && !isLoan(t) && spendable(t) && inA(t) && !(o.bills && REPEAT.has(t.kind) && !t.rep?.until);
+  const every = t => t.type === 'expense' && t.paid !== false && !isLoan(t) && spendable(t) && inA(t) && !cat(t.cat).noPace && !(o.bills && REPEAT.has(t.kind) && !t.rep?.until); // noPace: category left out of everyday spending (e.g. housing)
   const tx = all().filter(t => t.date >= from && t.date <= t0 && every(t)), first = tx.reduce((m, t) => t.date < m ? t.date : m, t0);
   const spent = sumAmt(tx.filter(t => t.date >= m0)), weeks = [];
   for (let w = 1; w <= 8; w++) { const s2 = addDays(m0, -7 * w), e = addDays(s2, 6); if (e < first) break; weeks.push(sumAmt(tx.filter(t => t.date >= s2 && t.date <= e && !O.has(t.id)))); }
@@ -1759,7 +1759,7 @@ const INFO = {
     <p><b>What counts:</b> every expense, in every category, except:</p><ul>
     <li>Repeating payments with no end date, like subscriptions, rent or insurance (you can include them in the card's options). Payments with an end date, like Payflex, do count.</li>
     <li>Money you lent or borrowed, and loan repayments.</li>
-    <li>Categories set to <b>Leave out of spending totals</b>: tap a category in Categories to change it.</li>
+    <li>Categories set to <b>Leave out of Spending pace</b> (for big fixed costs like rent) or <b>Leave out of spending totals</b>: tap a category in Categories to change it.</li>
     <li>Upcoming payments, until they're marked paid.</li>
     <li>Other accounts, when Home is filtered to one bank or account: tap it in the Accounts card on Home to filter, tap again to show all.</li></ul>
     <p>The bar turns red once you go over.</p>`],
@@ -2188,11 +2188,12 @@ function catForm(c, income) {
   const x = c || {name:'', emoji:'🏷️', color:PALETTE[(S.cats.length * 5) % PALETTE.length], income:!!income};
   openSheet(`<h2>${c ? 'Edit category' : 'New category'}</h2><div class="two"><label>Icon<input name="emoji" id="c-emoji" value="${esc(x.emoji)}" maxlength="4"></label><label>Name<input name="name" required value="${esc(x.name)}"></label></div><div class="emj">${EMOJI.map(e => `<button type="button" data-emj="${e}">${e}</button>`).join('')}</div>
   ${x.corr ? `<p class="note" style="margin:0">Built in. Use it for money in or out that only fixes an account's balance: it changes the balance and never counts as income, spending or saving. It can't be deleted.</p><input type="hidden" name="income" value="0">` : `<div class="seg"><button type="button" data-cinc="0" class="${x.income ? '' : 'on'}">Expense</button><button type="button" data-cinc="1" class="${x.income ? 'on' : ''}">Income</button></div><input type="hidden" name="income" id="c-inc" value="${x.income ? 1 : 0}">
-  <label class="tog row"><span class="grow"><b>Leave out of spending totals</b><small>For transfers and the like. Still counts toward account balances.</small></span><input type="checkbox" name="nospend"${x.noSpend ? ' checked' : ''}></label>
+  <label class="tog row"><span class="grow"><b>Leave out of spending totals</b><small>For transfers and the like: not spending anywhere (Stats, budgets, pace). Still counts toward account balances.</small></span><input type="checkbox" name="nospend"${x.noSpend ? ' checked' : ''}></label>
+  <label class="tog row"><span class="grow"><b>Leave out of Spending pace</b><small>Still counts as spending everywhere else. For big fixed costs like rent or a bond that aren't day-to-day spending.</small></span><input type="checkbox" name="nopace"${x.noPace ? ' checked' : ''}></label>
   <label class="tog row"><span class="grow"><b>This is savings</b><small>Money paid to savings outside ZARly. Not spending; counts as saved and toward All savings goals, and lowers Net.</small></span><input type="checkbox" name="sav"${x.sav ? ' checked' : ''}></label>`}<div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${c && !c.corr ? `<label>If deleted, move its transactions to<select name="moveto">${S.cats.filter(y => y.id !== c.id).map(y => `<option value="${esc(y.id)}">${esc(y.emoji)} ${esc(y.name)}</option>`).join('')}</select></label>` : ''}${acts(c && !c.corr ? 'Delete' : '')}`, (fd, act) => {
     if (act === 'delete' && c?.corr) return;
     if (act === 'delete') { const to = fd.get('moveto'); all().filter(t => t.cat === c.id).forEach(t => putTx({...t, cat:to})); S.cats = S.cats.filter(y => y.id !== c.id); S.budgets.forEach(b => { if (b.cats) b.cats = b.cats.filter(k => k !== c.id); }); touchS(); return; }
-    const nc = {...(c || {id:newId('c')}), name:String(fd.get('name')).trim().slice(0, 40), emoji:String(fd.get('emoji') || '🏷️').slice(0, 4), color:okColor(fd.get('color')), income:fd.get('income') === '1', noSpend:fd.get('nospend') === 'on' || (fd.get('sav') === 'on' && fd.get('income') !== '1'), sav:fd.get('sav') === 'on' && fd.get('income') !== '1'}; if (!nc.sav) delete nc.sav; if (c?.corr) { nc.corr = true; nc.noSpend = true; nc.income = false; }
+    const nc = {...(c || {id:newId('c')}), name:String(fd.get('name')).trim().slice(0, 40), emoji:String(fd.get('emoji') || '🏷️').slice(0, 4), color:okColor(fd.get('color')), income:fd.get('income') === '1', noSpend:fd.get('nospend') === 'on' || (fd.get('sav') === 'on' && fd.get('income') !== '1'), sav:fd.get('sav') === 'on' && fd.get('income') !== '1', noPace:fd.get('nopace') === 'on'}; if (!nc.sav) delete nc.sav; if (!nc.noPace) delete nc.noPace; if (c?.corr) { nc.corr = true; nc.noSpend = true; nc.income = false; }
     const i = S.cats.findIndex(y => y.id === nc.id); if (i >= 0) S.cats[i] = nc; else S.cats.push(nc); touchS();
     if (A && !c) { A.cat = nc.id; A.type = nc.income ? 'income' : 'expense'; A.touched = true; drawAdd(); }
   }, e => { const b = e.target.closest('[data-emj]'); if (b) $('#c-emoji').value = b.dataset.emj; const s = e.target.closest('[data-cinc]'); if (s) { $('#c-inc').value = s.dataset.cinc; $$('[data-cinc]').forEach(x => x.classList.toggle('on', x === s)); } });
@@ -3051,7 +3052,7 @@ const GUIDES = [
   ['pace', 'Insights', '🏃', 'Spending pace', 'This week against your usual week', `<p>Spending pace shows your everyday spending this week (Monday to Sunday) against your usual week, or a weekly target.</p>
     <ol><li>Add the card to Home in Settings › Layout › Home page.</li>
     <li>Tap its sliders to set a weekly target, include repeating payments, or switch on an alert.</li></ol>
-    <p><b>What counts:</b> every expense except repeating payments with no end date (you can include them), loans, categories left out of spending totals, and upcoming payments until they're paid. Your usual week is the average of your last 8 full weeks, with outliers left out.</p>`, ['pace'], ['edithome']],
+    <p><b>What counts:</b> every expense except repeating payments with no end date (you can include them), loans, categories left out of Spending pace or of spending totals, and upcoming payments until they're paid. Your usual week is the average of your last 8 full weeks, with outliers left out.</p>`, ['pace'], ['edithome']],
   ['heatmap', 'Insights', '🟩', 'Spending heat map', 'Your last 4 weeks at a glance', `<p>The heat map shows your last 4 weeks as a calendar, ending with today.</p>
     <ol><li>Add it to Home in Settings › Layout › Home page.</li>
     <li>White means nothing spent; the darker a day, the more you spent, up to your biggest day in these 4 weeks.</li>
