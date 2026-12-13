@@ -541,7 +541,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
-  [49, ['New Savings category for money you put into savings outside ZARly: it isn\'t counted as spending, shows as saved, and goals can now track all your savings together. Stats totals now always show what really happened; only averages leave outliers out']],
+  [49, ['New Savings category for money you put into savings outside ZARly: it isn\'t counted as spending, shows as saved, and goals can now track all your savings together. Stats totals now always show what really happened; only averages leave outliers out', 'Stats now shows what isn\'t counted as spending, so you can see where the rest of your money went']],
   [48, ['Goals can now link to a savings pocket and have a savings plan, with on track, behind and ahead. What a plan still needs is held back in Free to spend. New: a Savings card shows what you saved this month (add it in Settings › Layout › Home page). New: More › Guides has a guide for every feature, and the app tour is shorter.', 'Press and hold a transaction to select several. New built-in Balance correction category: use it to fix an account\'s balance without it counting as income or spending. New for freelancers and small businesses: switch on Settings › Business to keep business money apart, with a business dashboard, clients, tax set-aside and a salary you pay yourself.']],
   [47, ['ZARly now works on iPhone too: open the link in Safari and add it to your Home Screen. Reminders included.']],
   [45, ['Fixed an occasional screen flicker', 'The spending heat map now shows your last 4 weeks as a calendar. New: Spending pace shows your everyday spending this week against your usual week or a target you set. Add it to Home in Settings › Layout › Home page. Tap (i) on a card to see what it counts, and tap a bank or account on Home to filter it. Tap Show me to see what\'s new.']],
@@ -600,7 +600,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 49; // set by publish-web.sh
-const WEB_BUILD = 1; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 2; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -1631,6 +1631,15 @@ const pctCh = (a, b) => b ? (a - b) / Math.abs(b) : null;
 const perL = p => S.cycleDay === 1 && p.s.slice(0, 7) === p.e.slice(0, 7) ? mLabel(p.s.slice(0, 7), true) : `${shortD(p.s)} – ${shortD(p.e)}${p.e.slice(0, 4) !== today().slice(0, 4) ? ' ' + p.e.slice(0, 4) : ''}`;
 const perS = p => S.cycleDay === 1 ? mLabel(p.s.slice(0, 7)) : mLabel(p.e.slice(0, 7));
 function chip(v, good) { if (v == null || !isFinite(v)) return '<span class="dl">—</span>'; const up = v > 0, ok = Math.abs(v) < .005 ? null : (up === good); const pc = Math.abs(Math.round(v * 100)); return `<span class="dl ${ok == null ? '' : ok ? 'c-inc' : 'c-exp'}"><i class="tri ${up ? 'up' : 'dn'}" style="${ok == null ? '' : ok ? 'border-bottom-color:var(--inc);border-top-color:var(--inc)' : 'border-bottom-color:var(--exp);border-top-color:var(--exp)'}"></i>${pc > 999 ? '999+' : pc}%</span>`; }
+let statNC = [];
+function notCountedSheet() {
+  const G = [['Unpaid', 'Not marked as paid yet, so not counted until it is.', t => !counted(t)], ['Lent and borrowed', 'Loans are tracked separately.', isLoan], ['Settle-ups', 'Paying back a shared cost.', t => !!t.settle],
+    ['Transfers and balance corrections', "Moves between your own accounts, or fixes to a balance. If one was really a purchase, change its category.", t => isOpening(t) || !!cat(t.cat).corr || !!t.xfer], ['Categories left out of spending', 'Their category is set to "Leave out of spending totals" (More › Categories).', () => true]];
+  const left = new Set(statNC.map(t => t.id)), M = n => esc(money(n));
+  const parts = G.map(([h, why, f]) => { const l = sortTx(statNC.filter(t => left.has(t.id) && f(t))); l.forEach(t => left.delete(t.id)); if (!l.length) return '';
+    return `<div class="sec" style="margin-left:0">${esc(h)}<span class="note">${M(l.reduce((a, t) => a + t.amt, 0))}</span></div><p class="note" style="margin:0 0 6px">${esc(why)}</p>${l.map(t => `<div class="upr"><span>${esc(cat(t.cat).emoji)} ${esc(t.title || cat(t.cat).name)} · ${esc(shortD(t.date))}</span><span>${M(t.amt)}</span></div>`).join('')}`; }).join('');
+  openSheet(`<h2>Not counted as spending</h2><p class="note" style="margin:0">Money that left your accounts this period but isn't in Spending.</p>${parts || '<p class="note">Nothing this period.</p>'}<button type="button" class="btn w" data-cancel style="margin-top:14px">Done</button>`, () => true);
+}
 function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) statOff = 0; try {
   const first = all().filter(spendable).map(t => t.date).sort()[0];
   if (!first) return onlyInsights ? [] : hdr('Stats') + '<div class="empty"><b>No data yet</b>Add or import transactions to see your stats.</div>';
@@ -1641,6 +1650,9 @@ function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) 
   // A whole period left out of averages is only faded in the chart.
   const Mv = M.map((m, k) => (k ? !ouPrevOff() : !!S.outlCur) && ouClean(m, OU).skip ? {...m, skip:true} : m);
   const has = m => m.p.e >= first, cur = M[0], prev = Mc[1], ly = Mc[12], prevFull = M[1];
+  // Not counted as spending (13 Dec): money out this period that Spending leaves out, so the gap to the bank is visible
+  statNC = all().filter(t => t.type === 'expense' && t.date >= cur.p.s && t.date <= cur.end && inView(t) && !spendBase(t) && !(counted(t) && cat(t.cat).sav));
+  const ncT = statNC.reduce((a, t) => a + t.amt, 0);
   const MA = ouPrevOff() ? M : M.map(m => ouClean(m, OU)), McA = ouPrevOff() ? Mc : Mc.map(m => ouClean(m, OU)), inAvg = m => has(m) && !m.skip; // outliers left out of averages
   const curC = S.outlCur ? (c => c.skip ? cur : c)(ouClean(cur, OU)) : cur; // this period without its outliers, only if the user asked (Also in this month)
   const avgOf = (n, f, src = MA) => { const ms = src.slice(1, n + 1).filter(inAvg); return ms.length ? ms.reduce((s, m) => s + f(m), 0) / ms.length : null; };
@@ -1694,7 +1706,7 @@ function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) 
   return hdr('Stats') + `<div class="months" style="justify-content:space-between"><button data-soff="-1">‹</button><button class="on">${esc(perL(cur.p))}${cur.done ? '' : ' · so far'}</button><button data-soff="1"${statOff >= 0 ? ' disabled style="opacity:.3"' : ''}>›</button></div>${ouBar(OU)}
   <div class="col">
   <div class="card"><div class="sec" style="margin-top:0">Highlights</div><ul class="hl">${highlights.map(h => `<li>${h}</li>`).join('')}</ul></div>
-  <div class="stg">${tile('Spending', esc(money(cur.es)), 'c-exp', false, m => m.es, (proj != null ? `<div class="stc"><span>Projected</span><span class="dl">${esc(money(Math.round(proj)))}</span></div>` : '') + (cur.ss ? `<div class="stc"><span>To savings</span><span class="dl">${esc(money(cur.ss))}</span></div>` : ''))}${tile('Income', esc(money(cur.is)), 'c-inc', true, m => m.is)}${tile('Net', `${cur.net >= 0 ? '+' : ''}${esc(money(cur.net))}`, cur.net < 0 ? 'c-exp' : '', true, m => m.net)}${tile('Saved', rateTxt(cur.rate), '', true, m => m.rate ?? 0)}</div>${part ? `<p class="note" style="margin:-4px 0 0">This period isn't over, so comparisons use the same first ${cur.days} day${cur.days === 1 ? '' : 's'} of each earlier period.</p>` : ''}${ouOn() && !ouPrevOff() && OU.n ? `<p class="note" style="margin:-4px 0 0">"vs 6-month avg" and "usual" leave out <button type="button" class="ounote" data-act="outl">${OU.n} outlier${OU.n === 1 ? '' : 's'} ›</button></p>` : ''}
+  <div class="stg">${tile('Spending', esc(money(cur.es)), 'c-exp', false, m => m.es, (proj != null ? `<div class="stc"><span>Projected</span><span class="dl">${esc(money(Math.round(proj)))}</span></div>` : '') + (cur.ss ? `<div class="stc"><span>To savings</span><span class="dl">${esc(money(cur.ss))}</span></div>` : '') + (ncT ? `<div class="stc"><button type="button" class="ounote" data-act="notcounted" style="margin:0">Not counted ›</button><span class="dl">${esc(money(ncT))}</span></div>` : ''))}${tile('Income', esc(money(cur.is)), 'c-inc', true, m => m.is)}${tile('Net', `${cur.net >= 0 ? '+' : ''}${esc(money(cur.net))}`, cur.net < 0 ? 'c-exp' : '', true, m => m.net)}${tile('Saved', rateTxt(cur.rate), '', true, m => m.rate ?? 0)}</div>${part ? `<p class="note" style="margin:-4px 0 0">This period isn't over, so comparisons use the same first ${cur.days} day${cur.days === 1 ? '' : 's'} of each earlier period.</p>` : ''}${ouOn() && !ouPrevOff() && OU.n ? `<p class="note" style="margin:-4px 0 0">"vs 6-month avg" and "usual" leave out <button type="button" class="ounote" data-act="outl">${OU.n} outlier${OU.n === 1 ? '' : 's'} ›</button></p>` : ''}
   <div class="card"><div class="sec" style="margin-top:0">Last 12 periods<span class="legend" style="margin:0"><span><i style="background:var(--inc)"></i>In</span><span><i style="background:var(--exp)"></i>Out</span></span></div>
     <div class="mch">${avgSp ? `<s style="bottom:calc(22px + ${avgSp / cmx * 100}% * (1 - 22 / 160))" title="12-period average spending"></s>` : ''}${ch.map(m => `<div class="${m.off === statOff ? 'on' : ''}"${m.skip ? ' style="opacity:.4"' : ''} title="${esc(perL(m.p))}: in ${esc(money(m.is))}, out ${esc(money(m.es))}${m.skip ? ' (left out of averages as an outlier)' : ''}"><span><i style="height:${m.is / cmx * 100}%;background:var(--inc)"></i><i style="height:${m.es / cmx * 100}%;background:var(--exp)"></i></span><em>${esc(perS(m.p).slice(0, 3))}</em></div>`).join('')}</div>
     ${avgSp ? `<p class="note" style="margin:6px 0 0">Dashed line: average spending over the complete periods before this one (${esc(money(Math.round(avgSp)))}). ${ouNote()}</p>` : ''}</div>
@@ -2256,6 +2268,7 @@ $('#page').addEventListener('click', async e => {
   if (act === 'aikey') { go('assistant'); keySetup(); return; }
   if (act === 'aikeyrm') { try { localStorage.removeItem(AIKEY); localStorage.removeItem('vf-gmodel'); } catch {} sample = null; aiReady = false; keySetup(); render(); toast('Assistant key removed'); return; }
   if (act === 'outl') { outlForm(); return; }
+  if (act === 'notcounted') { notCountedSheet(); return; }
   if (d.ouraw != null) { S.outlPrev = d.ouraw !== '1'; touchS(); return; }
   if (act === 'whatsnew') { whatsNew(true); return; }
   if (act === 'updcheck') { try { VFAndroid.checkUpdate(); } catch {} toast('Checking for updates…'); pollUpd(); return; }
