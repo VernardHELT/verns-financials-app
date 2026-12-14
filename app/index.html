@@ -62,8 +62,9 @@ nav.bar svg{width:24px;height:24px}
 .card{background:var(--card);border-radius:22px;padding:16px}
 .sec{font-weight:700;font-size:18px;margin:4px 4px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .sec button,.sec a{font-weight:600;font-size:14px;color:var(--acct);background:none;border:0;text-decoration:none}
-.hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
+.hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 16px 20px;margin:-18px -16px -16px;scroll-padding-inline:16px;scrollbar-width:none} /* room so card glows aren't cut square (Vern, 13 Dec) */
 .hscroll::-webkit-scrollbar{display:none}
+.hscroll{pointer-events:none}.hscroll>*{pointer-events:auto} /* its extra room overlaps the card above: let taps through */
 .hscroll>*{scroll-snap-align:start;flex:none}
 .acc{width:170px;border-radius:20px;padding:14px;background:var(--card);border:2px solid transparent;text-align:left;display:grid;gap:2px}
 .acc.on{border-color:var(--acct)}
@@ -101,6 +102,7 @@ nav.bar svg{width:24px;height:24px}
 .opth{display:flex;align-items:center;gap:2px}.cardopt{width:32px;height:32px;margin:-6px -8px -6px 0;border-radius:50%;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;padding:0;min-height:0;cursor:pointer}.cardopt svg{width:19px;height:19px}.sec .cardopt,.ouhd .cardopt{color:var(--mute)}.ouhd .opth{gap:8px}.smedit.sminfo{right:44px}.info p{margin:0 0 8px}.info ul{margin:0 0 8px;padding-left:20px}.info li{margin:3px 0}
 .pcb{font-size:15px;color:var(--mute)}.pcb b{font-size:22px;color:var(--ink);margin-right:2px}
 .pcbar{height:10px;border-radius:5px;background:var(--card2);overflow:hidden;margin-top:10px}.pcbar i{display:block;height:100%;border-radius:5px;background:var(--acc)}.pcbar.over i{background:var(--exp)}
+.hmc.pre{opacity:.35}
 .hm4{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.hmh{font-size:11px;font-weight:600;color:var(--mute);text-align:center;padding-bottom:2px}
 .hmw{--hm0:color-mix(in srgb,var(--card) 35%,#fff)}html[data-theme="dark"] .hmw{--hm0:color-mix(in srgb,var(--ink) 7%,transparent)}
 @media (prefers-color-scheme:dark){html:not([data-theme]) .hmw{--hm0:color-mix(in srgb,var(--ink) 7%,transparent)}}
@@ -158,6 +160,7 @@ textarea{resize:vertical}
 .c-mu .tri.up{border-bottom-color:var(--mute)}
 .c-mu .tri.dn{border-top-color:var(--mute)}
 .acg+.acg{margin-top:6px}
+.acrt{margin-bottom:6px}.acl.flt .acrt{opacity:1}
 /* Business features */
 .vsw{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--mute) 14%,transparent);margin:0 0 12px}
 .vsw button{border:0;border-radius:10px;padding:8px;background:none;color:var(--mute);font:inherit;font-weight:700;font-size:14px}
@@ -295,6 +298,9 @@ textarea{resize:vertical}
 .stg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .st{background:var(--card);border-radius:20px;padding:12px 14px;display:grid;gap:4px}
 .st small{color:var(--mute);font-weight:700;font-size:14px}
+.stp{font-size:13px;font-weight:700;color:var(--mute);margin-top:-4px}
+.sth{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:24px}.sth .cardopt{margin:-8px -10px -8px 0}
+.sinf td,.sinf th{padding:3px 0;font-size:14px}.sinf th{text-align:left;color:var(--mute);font-weight:600}.sinf td+td{text-align:right}.sinf .mu td{color:var(--mute)}
 .st>b{font-size:22px;font-weight:800;margin-bottom:2px}
 .stc{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mute);align-items:center}
 .stc span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -311,13 +317,22 @@ textarea{resize:vertical}
 .mch>s{position:absolute;left:0;right:0;border-top:2px dashed var(--mute);opacity:.6;pointer-events:none}
 .mini{background:var(--card2);border-radius:14px;padding:10px 12px;display:grid}
 .mini small{color:var(--mute);font-size:13px;font-weight:600}
+.evh{display:flex;align-items:baseline;gap:8px}.evh b{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.evh span{color:var(--mute);font-weight:600}
+.evc{font-size:14px;font-weight:700;margin-top:2px}.evc .note{font-weight:500}
+.evs{display:grid;grid-template-columns:1fr 1fr;margin:14px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.evs>div{display:grid;gap:2px;padding:10px 0}.evs>div+div{border-left:1px solid var(--line);padding-left:14px}
+.evs b{font-size:20px;font-weight:800}.evs b small{font-size:14px;color:var(--mute);font-weight:600}.evs span{font-size:13px;color:var(--mute)}
+.evw{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px;font-size:15px;font-weight:700}
+.evd .wk{height:120px}.evd .wk>div>span{flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
 .mini b{font-size:18px;font-weight:800}
 .wk{display:flex;gap:6px;height:130px}
 .wk>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
 .wk>div>span{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
 .wk i{width:70%;border-radius:6px 6px 2px 2px;background:var(--acct);opacity:.55;min-height:2px}
 .wk .on i{opacity:1}
-.wk b{font-size:10.5px;font-weight:700;color:var(--mute);white-space:nowrap}
+.wk b{font-size:11px;font-weight:700;color:var(--mute);white-space:nowrap}
+.evd .wk i{width:62%}
+.wk .on b{color:var(--ink)}
 .wk em{font-style:normal;font-size:12px;color:var(--mute)}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
 .split{height:12px;border-radius:6px;background:var(--card2);overflow:hidden}
@@ -355,12 +370,20 @@ body.simple .main{padding-bottom:var(--navh,76px)}
 .wm b{font-weight:900;letter-spacing:-.02em}.wm i{font-family:'Dancing Script','Segoe Script','Brush Script MT',cursive;font-style:normal;font-weight:700;font-size:1.12em;margin-left:.04em}.smg{position:relative}.pk .ln{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--mute) 45%,transparent) 0 5px,transparent 5px 9px)}.upt{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:2px 0 4px;min-width:0}.upt b{font-size:clamp(15px,4.6vw,21px);font-weight:800;white-space:nowrap;letter-spacing:-.3px}.upd{align-self:stretch;flex:0 0 2px;width:2px;min-width:2px;margin:3px 0;border-radius:1px;background:color-mix(in srgb,var(--mute) 45%,transparent)}.smedit{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;z-index:2}.smedit svg{width:20px;height:20px}.smsplit{width:100%;text-align:left;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
 .smsplit .mr{font-size:15px;padding:3px 0}
 .smsplit .aside{color:var(--mute);font-size:14px}
+.smsplit .aside .ln{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--mute) 45%,transparent) 0 5px,transparent 5px 9px)} /* pockets dashed, as on Home */
+.smw{gap:12px}@media(max-width:899px){.smw{padding-bottom:0}} /* same gap above and below + Add transaction (Vern, 13 Dec) */
 .smu{flex:0 0 auto;padding:12px 16px;display:flex;flex-direction:column;gap:2px;text-align:left;width:100%;border:0;color:inherit;font:inherit;justify-content:flex-start}
 .smu .mr{font-size:15px;padding:3px 0}
 .sma{flex:0 0 auto;padding:12px 16px;display:grid;gap:0}
 .smab{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
 .sma .smsplit{border-top:0}.mr>.ln{align-self:center;flex:1 1 6px}.mr>span:first-child{flex:0 1 auto}.smbk .kids{--tx:5px;margin-left:var(--tx);padding-left:16px}.smbk .kids>*::before{left:-16px}.smbk .kids>*:not(:last-child)::after{left:-16px;width:10px}.smbk .kids>*:last-child::before{width:10px}.smsplit .smbk .smi{padding:1px 0}.smbk+.smbk{margin-top:4px}
 .smsplit .smi{padding:1px 0 1px 20px;font-size:14px}
+.smone{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;padding:6px 0;gap:0}
+.smone>.smsep{display:block;flex:none;height:1px;margin:0 16px;background:var(--line)}
+.smone>.smu{flex:0 0 auto;background:none;box-shadow:none}.smu .smul{min-height:0;overflow:auto;overscroll-behavior:contain}
+.smone>.sma{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}.smone>.sma>.smsplit{min-height:0;overflow:auto;overscroll-behavior:contain}
+.smone>.smg{flex:0 0 auto}
+.smone .ovf{-webkit-mask-image:linear-gradient(#000 calc(100% - 32px),transparent);mask-image:linear-gradient(#000 calc(100% - 32px),transparent)}
 .smadd{min-height:56px!important;font-size:17px!important;border-radius:20px!important;flex:0 0 auto;margin-top:auto}
 .thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .thb{display:grid;gap:2px;text-align:left;padding:10px;border:2px solid transparent;border-radius:16px;min-height:112px;align-content:end}
@@ -396,8 +419,10 @@ body.simple .main{padding-bottom:var(--navh,76px)}
 .row small{display:block;color:var(--mute);font-size:13px}
 .ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.4);display:grid;place-items:end center}
 .ov[hidden]{display:none}
-.sheet{background:var(--bg);width:min(620px,100%);max-height:94vh;overflow:auto;border-radius:28px 28px 0 0;padding:18px 18px 22px;display:grid;gap:12px}
+.sheet{background:var(--bg);width:min(620px,100%);max-height:94vh;overflow:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;padding:18px 18px 22px;display:grid;gap:12px}
 @media(min-width:700px){.ov{place-items:center}.sheet{border-radius:28px}}
+.noscroll,.noscroll body{overflow:hidden!important;overscroll-behavior:none} /* the page doesn't scroll behind an open sheet (Vern, 13 Dec) */
+#sheet{overscroll-behavior:contain;touch-action:none}#sheet .sheet{touch-action:pan-y}
 .sheet h2{margin:0 0 4px;font-size:24px;font-weight:800}
 .sheet label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--mute)}
 .sheet label[hidden]{display:none}
@@ -517,9 +542,12 @@ const EMOJI = ['🍴','🥦','🛍️','🚋','🍿','🧾','🎁','🌸','💼'
 // Balance correction: a built-in category that can't be deleted (Vern, 7 Dec). Pick it for money in or out that only fixes an account's
 // balance; it never counts as income, spending or saving (isOpening). Cashew imports' "Balance Correction" category becomes this one.
 const CORR_CAT = {id:'corr', name:'Balance correction', emoji:'⚖️', color:'#78909C', income:false, noSpend:true, corr:true};
-const DEF_CATS = [['dining','Dining','🍴','#607D8B',0],['groceries','Groceries','🥦','#4CAF50',0],['shopping','Shopping','🛍️','#E91E63',0],['transit','Transit','🚋','#FFEB3B',0],['entertainment','Entertainment','🍿','#2196F3',0],['bills','Bills & Fees','🧾','#4CAF50',0],['gifts','Gifts','🎁','#F44336',0],['beauty','Beauty','🌸','#9C27B0',0],['work','Work','💼','#795548',0],['travel','Travel','✈️','#FF9800',0],['income','Income','🪙','#9575CD',1]].map(([id,name,emoji,color,inc]) => ({id,name,emoji,color,income:!!inc})).concat([CORR_CAT]);
-const HOME_KEYS = {bizprofit:'Profit',invoices:'Unpaid invoices',bizins:'Business insights',tax:'Tax set-aside',salary:'Your salary',clients:'Clients',accounts:'Accounts',budgets:'Budgets',goals:'Goals',summary:'Income vs spending', insights:'Smart insights',networth:'Net worth',upcoming:'Upcoming',loans:'Lent & borrowed',graph:'Spending graph',pie:'Category breakdown',pace:'Spending pace',heatmap:'Spending heat map',savings:'Savings',transactions:'Transactions'};
-const DEF_HOME = [['accounts',1],['summary',1],['pace',0],['upcoming',1],['insights',1],['pie',1],['budgets',1],['goals',1],['savings',0],['loans',1],['networth',0],['graph',0],['heatmap',0],['transactions',1]];
+// Savings (13 Dec): money paid to savings outside ZARly (a unit trust, RA, another bank). It leaves the account, isn't spending,
+// counts as saved (Saved %, Savings card, "All savings" goals) and lowers Net. sav:true marks it; noSpend keeps it out of spending.
+const SAV_CAT = {id:'savings', name:'Savings', emoji:'💰', color:'#26A69A', income:false, noSpend:true, sav:true};
+const DEF_CATS = [['dining','Dining','🍴','#607D8B',0],['groceries','Groceries','🥦','#4CAF50',0],['shopping','Shopping','🛍️','#E91E63',0],['transit','Transit','🚋','#FFEB3B',0],['entertainment','Entertainment','🍿','#2196F3',0],['bills','Bills & Fees','🧾','#4CAF50',0],['gifts','Gifts','🎁','#F44336',0],['beauty','Beauty','🌸','#9C27B0',0],['work','Work','💼','#795548',0],['travel','Travel','✈️','#FF9800',0],['income','Income','🪙','#9575CD',1]].map(([id,name,emoji,color,inc]) => ({id,name,emoji,color,income:!!inc})).concat([CORR_CAT, SAV_CAT]);
+const HOME_KEYS = {bizprofit:'Profit',invoices:'Unpaid invoices',bizins:'Business insights',tax:'Tax set-aside',salary:'Your salary',clients:'Clients',accounts:'Accounts',budgets:'Budgets',goals:'Goals',summary:'Income vs spending', insights:'Smart insights',networth:'Net worth',upcoming:'Upcoming',loans:'Lent & borrowed',graph:'Spending graph',pie:'Spending by category',incpie:'Income by category',pace:'Spending pace',heatmap:'Spending heat map',savings:'Savings',transactions:'Transactions'};
+const DEF_HOME = [['accounts',1],['summary',1],['pace',0],['upcoming',1],['insights',1],['pie',1],['incpie',0],['budgets',1],['goals',1],['savings',0],['loans',1],['networth',0],['graph',0],['heatmap',0],['transactions',1]];
 const KINDS = {default:'Default', upcoming:'Upcoming', subscription:'Subscription', repetitive:'Repetitive', lent:'Lent', borrowed:'Borrowed'};
 const SCHED = new Set(['upcoming','subscription','repetitive']), REPEAT = new Set(['subscription','repetitive']);
 const UNITS = {day:'day', week:'week', month:'month', year:'year'};
@@ -538,6 +566,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
+  [49, ['Clearer Stats: every card\'s ⓘ explains its numbers.', 'New Savings category, goals without a target, and a tidier Dashboard.']],
   [48, ['Goals can now link to a savings pocket and have a savings plan, with on track, behind and ahead. What a plan still needs is held back in Free to spend. New: a Savings card shows what you saved this month (add it in Settings › Layout › Home page). New: More › Guides has a guide for every feature, and the app tour is shorter.', 'Press and hold a transaction to select several. New built-in Balance correction category: use it to fix an account\'s balance without it counting as income or spending. New for freelancers and small businesses: switch on Settings › Business to keep business money apart, with a business dashboard, clients, tax set-aside and a salary you pay yourself.']],
   [47, ['ZARly now works on iPhone too: open the link in Safari and add it to your Home Screen. Reminders included.']],
   [45, ['Fixed an occasional screen flicker', 'The spending heat map now shows your last 4 weeks as a calendar. New: Spending pace shows your everyday spending this week against your usual week or a target you set. Add it to Home in Settings › Layout › Home page. Tap (i) on a card to see what it counts, and tap a bank or account on Home to filter it. Tap Show me to see what\'s new.']],
@@ -595,7 +624,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   if (seen == null) { try { localStorage.setItem('vf-seen-v', String(WEB_V - 1)); } catch {} }
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
-const WEB_V = 48; // set by publish-web.sh
+const WEB_V = 49; // set by publish-web.sh
 const WEB_BUILD = 0; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
@@ -658,6 +687,20 @@ const persAcct = a => !isBizAcct(a);
 const isOpening = t => !t.xfer && !/transfer/i.test(t.title || '') && (!!cat(t.cat).corr || /balance correction|opening balance|starting balance/i.test(cat(t.cat).name || ''));
 const spendBase = t => counted(t) && !isLoan(t) && !t.settle && !cat(t.cat).noSpend && !isOpening(t);
 const spendable = t => spendBase(t) && inView(t);
+// Money month of income follows its scheduled date (Vern, 13 Dec): a salary paid early counts towards the month it was due.
+// t.due is kept when a scheduled income's date is moved; regular income added by hand a few days before the month starts,
+// when its own month already has one with the same name, is treated as due on the next month's start day.
+let pdMemo = null, fdMemo = null;
+const pdate = t => { if (t.type !== 'income') return t.date; if (t.due) return t.due;
+  const k = TX.size + '|' + (S.cycleDay || 1);
+  if (pdMemo?.k !== k || pdMemo.tx !== TX) { const m = new Map(), by = {}; all().forEach(x => { const n = x.type === 'income' && !x.xfer && !x.due && (x.title || '').trim().toLowerCase(); if (n) (by[n] = by[n] || []).push(x); });
+    for (const l of Object.values(by)) { if (l.length < 2) continue; l.sort((a, b) => a.date.localeCompare(b.date));
+      l.forEach((x, i) => { const pk = txPk(x.date), ns = txPer(mk(addUnits(pk + '-01', 'month', 1))).s, gap = dBetween(x.date, ns);
+        if (gap < 1 || gap > 5) return; const own = l.some((y, j) => j !== i && txPk(y.date) === pk && y.date < x.date), next = l.some(y => y !== x && y.date >= ns && y.date <= addDays(ns, 5));
+        if (own && !next) m.set(x.id, ns); }); }
+    pdMemo = {k, m, tx:TX}; }
+  return pdMemo.m.get(t.id) || t.date; };
+const extSav = t => counted(t) && t.type === 'expense' && !!cat(t.cat).sav && !isLoan(t) && !t.settle && !isOpening(t) && inView(t); // paid to savings outside ZARly
 const signed = t => t.type === 'income' ? t.amt : -t.amt;
 const all = () => [...TX.values()];
 const sortTx = (a, dir = -1) => a.sort((x, y) => dir * x.date.localeCompare(y.date) || dir * ((x.created || 0) - (y.created || 0)));
@@ -666,8 +709,14 @@ const sumBy = (arr, type) => arr.reduce((s, t) => s + (t.type === type ? t.amt :
 // A goal can be linked to a savings pocket (g.acct): its progress is then the pocket's balance, and money into the pocket counts.
 // Otherwise progress is the transactions tagged to the goal.
 const goalPocket = g => g.acct && S.accounts.some(a => a.id === g.acct) ? g.acct : '';
-const goalProgress = g => goalPocket(g) ? balance(g.acct) : all().reduce((s, t) => s + (counted(t) && t.goal === g.id ? t.amt : 0), 0);
-const goalIn = (g, s0, e0) => goalPocket(g) ? all().reduce((s, t) => s + (counted(t) && !isOpening(t) && (t.acct || defAcct().id) === g.acct && t.date >= s0 && t.date <= e0 ? signed(t) : 0), 0)
+// "All savings" goal (g.all, from g.from): money into personal savings pockets (in minus out) plus payments to savings outside ZARly
+const allSavTx = t => counted(t) && (!isOpening(t) || !!cat(t.cat).corr) && (((a => a && !isSpendAcct(a) && persAcct(a))(S.accounts.find(a => a.id === (t.acct || defAcct().id)))) || extSav(t));
+const allSavAmt = t => (S.accounts.some(a => a.id === (t.acct || defAcct().id) && !isSpendAcct(a) && persAcct(a)) ? signed(t) : 0) + (extSav(t) ? t.amt : 0);
+const allSaved = (s0, e0) => all().reduce((s, t) => s + (t.date >= s0 && t.date <= e0 && allSavTx(t) ? allSavAmt(t) : 0), 0);
+// All savings counts from the start of the money month the goal was set in, so this month's saving counts (Vern, 13 Dec)
+const gFrom = g => g.from ? txPer(txPk(g.from)).s : '0000';
+const goalProgress = g => g.all ? allSaved(gFrom(g), today()) : goalPocket(g) ? balance(g.acct) : all().reduce((s, t) => s + (counted(t) && t.goal === g.id ? t.amt : 0), 0);
+const goalIn = (g, s0, e0) => g.all ? allSaved(gFrom(g) > s0 ? gFrom(g) : s0, e0) : goalPocket(g) ? all().reduce((s, t) => s + (counted(t) && !isOpening(t) && (t.acct || defAcct().id) === g.acct && t.date >= s0 && t.date <= e0 ? signed(t) : 0), 0)
   : all().reduce((s, t) => s + (counted(t) && t.goal === g.id && t.date >= s0 && t.date <= e0 ? t.amt : 0), 0);
 /* Savings plans: g.plan = {mode:'fixed'|'date', amt, per:'month'|'week', start}. A month is your money month; a week is Monday to Sunday.
    Fixed: amt each period; what's missed carries as "behind", extra as "ahead". Date: works out what each period needs to reach the
@@ -703,7 +752,8 @@ const LS = 'verns-financials-v1';
 function loadLocal() { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j) { S = norm(j.S); TX = new Map((j.tx || []).filter(valid).map(t => [t.id, t])); } } catch {} }
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({S, tx:all()})); } catch { toast('This browser could not save your data.'); } }
 function valid(t) { return t && typeof t.id === 'string' && typeof t.amt === 'number' && isFinite(t.amt) && validDate(t.date); }
-function norm(s) { const d = defaults(); s = s ? JSON.parse(JSON.stringify(s)) : {}; const o = {...d, ...s}; for (const k of ['cats','accounts','budgets','goals','home']) if (!Array.isArray(o[k])) o[k] = d[k]; o.biz = {...BIZ_DEF, ...(o.biz || {}), salary:{...BIZ_DEF.salary, ...(o.biz?.salary || {})}}; if (!Array.isArray(o.clients)) o.clients = []; if (Array.isArray(o.homeBiz)) { for (const [k] of DEF_HOME_BIZ) if (!o.homeBiz.some(h => h.k === k)) o.homeBiz.push({k, on:false}); o.homeBiz = o.homeBiz.filter(h => DEF_HOME_BIZ.some(([k]) => k === h.k)); } else if (o.biz.on) o.homeBiz = DEF_HOME_BIZ.map(([k, on]) => ({k, on:!!on})); if (!o.cats.length) o.cats = d.cats; if (!o.cats.some(c => c.corr)) { const c = o.cats.find(c => /balance correction/i.test(c.name || '')); if (c) Object.assign(c, {corr:true, noSpend:true, income:false}); else o.cats.push({...CORR_CAT}); } if (!o.accounts.length) o.accounts = d.accounts; if (!o.home.some(h => h.k === 'pace')) { const i = o.home.findIndex(h => h.k === 'summary'); o.home.splice(i < 0 ? 0 : i + 1, 0, {k:'pace', on:false}); } if (!o.home.some(h => h.k === 'savings')) { const i = o.home.findIndex(h => h.k === 'goals'); o.home.splice(i < 0 ? o.home.length : i + 1, 0, {k:'savings', on:false}); } for (const [k] of DEF_HOME) if (!o.home.some(h => h.k === k)) o.home.push({k, on:false}); o.home = o.home.filter(h => HOME_KEYS[h.k]); if (!(o.v >= 2)) { const on = Object.fromEntries(o.home.map(h => [h.k, h.on])); o.home = DEF_HOME.map(([k, d]) => ({k, on:k === 'graph' ? false : k === 'upcoming' ? true : (on[k] ?? !!d)})); o.v = 2; }
+function norm(s) { const d = defaults(); s = s ? JSON.parse(JSON.stringify(s)) : {}; const o = {...d, ...s}; for (const k of ['cats','accounts','budgets','goals','home']) if (!Array.isArray(o[k])) o[k] = d[k]; o.biz = {...BIZ_DEF, ...(o.biz || {}), salary:{...BIZ_DEF.salary, ...(o.biz?.salary || {})}}; if (!Array.isArray(o.clients)) o.clients = []; if (Array.isArray(o.homeBiz)) { for (const [k] of DEF_HOME_BIZ) if (!o.homeBiz.some(h => h.k === k)) o.homeBiz.push({k, on:false}); o.homeBiz = o.homeBiz.filter(h => DEF_HOME_BIZ.some(([k]) => k === h.k)); } else if (o.biz.on) o.homeBiz = DEF_HOME_BIZ.map(([k, on]) => ({k, on:!!on})); if (!o.cats.length) o.cats = d.cats; if (!o.cats.some(c => c.corr)) { const c = o.cats.find(c => /balance correction/i.test(c.name || '')); if (c) Object.assign(c, {corr:true, noSpend:true, income:false}); else o.cats.push({...CORR_CAT}); }
+  if (!s.savCat) { o.savCat = 1; if (!o.cats.some(c => c.sav)) { const c = o.cats.find(c => !c.income && !c.corr && /^savings?$/i.test((c.name || '').trim())); if (c) Object.assign(c, {sav:true, noSpend:true}); else if (!o.cats.some(c => c.id === 'savings')) o.cats.push({...SAV_CAT}); } } if (!o.accounts.length) o.accounts = d.accounts; if (!o.home.some(h => h.k === 'pace')) { const i = o.home.findIndex(h => h.k === 'summary'); o.home.splice(i < 0 ? 0 : i + 1, 0, {k:'pace', on:false}); } if (!o.home.some(h => h.k === 'savings')) { const i = o.home.findIndex(h => h.k === 'goals'); o.home.splice(i < 0 ? o.home.length : i + 1, 0, {k:'savings', on:false}); } if (!o.home.some(h => h.k === 'incpie')) { const i = o.home.findIndex(h => h.k === 'pie'); o.home.splice(i < 0 ? o.home.length : i + 1, 0, {k:'incpie', on:false}); } for (const [k] of DEF_HOME) if (!o.home.some(h => h.k === k)) o.home.push({k, on:false}); o.home = o.home.filter(h => HOME_KEYS[h.k]); if (!(o.v >= 2)) { const on = Object.fromEntries(o.home.map(h => [h.k, h.on])); o.home = DEF_HOME.map(([k, d]) => ({k, on:k === 'graph' ? false : k === 'upcoming' ? true : (on[k] ?? !!d)})); o.v = 2; }
   if (!(o.v >= 3)) { o.home = o.home.filter(h => h.k !== 'insights'); const at = o.home.findIndex(h => h.k === 'upcoming'); o.home.splice(at >= 0 ? at + 1 : o.home.length, 0, {k:'insights', on:true}); o.v = 3; } if (!Array.isArray(o.nav)) o.nav = d.nav; o.nav = o.nav.map(n => n && n.k === 'simple' ? {...n, k:'dashboard'} : n).filter(n => n && NAV_NAMES[n.k]); if (!(o.v >= 4) && o.nav.filter(n => n.on).map(n => n.k).join() === 'home,transactions,budgets,stats,more') o.nav = d.nav; else if (!(o.v >= 4)) { const dI = o.nav.findIndex(n => n.k === 'dashboard'), dn = dI >= 0 ? o.nav.splice(dI, 1)[0] : {k:'dashboard'}; dn.on = true; o.nav.unshift(dn); if (o.nav.filter(n => n.on).length > 5) { const drop = o.nav.find(n => n.on && n.k === 'stats') || [...o.nav].reverse().find(n => n.on && !['dashboard','home','more'].includes(n.k)); if (drop) drop.on = false; } o.v = 4; } for (const k of DEF_NAV) if (!o.nav.some(n => n.k === k)) o.nav.push({k, on:false}); if (!o.nav.some(n => n.on)) o.nav.find(n => n.k === 'home').on = true; if (o.nav.filter(n => n.on).length > 5) { let c = 0; o.nav.forEach(n => { if (n.on && ++c > 5) n.on = false; }); } if (typeof o.aiBubble !== 'boolean') o.aiBubble = true; if (!o.simpleSched || typeof o.simpleSched !== 'object') o.simpleSched = o.simple ? {mode:'always', days:[0, 6], allDay:true, from:'18:00', to:'07:00'} : o.simpleWeekends ? {mode:'schedule', days:[0, 6], allDay:true, from:'18:00', to:'07:00'} : {...d.simpleSched}; o.simpleSched = {...d.simpleSched, ...o.simpleSched}; if (typeof o.simpleSwitch !== 'boolean') o.simpleSwitch = true;
   if (!o.banks || typeof o.banks !== 'object' || Array.isArray(o.banks)) o.banks = {}; o.cycleDay = Math.min(28, Math.max(1, parseInt(o.cycleDay) || 1)); return o; }
 let chain = Promise.resolve(); const pend = {}; const mRev = {}; let sRev = 0; const stamp = () => Math.max(Date.now(), sRev + 1, ...Object.values(mRev).map(v => v + 1)); const dirty = new Set(); let sDirty = false, sPend = 0, flushQ = false;
@@ -879,13 +929,12 @@ function freeForm() {
   const a = freeNow(true), off = freeOff(), m = n => esc(money(Math.round(n))), bud = liveBudgets();
   const row = (k, label, amt, note) => `<label class="tog"><span class="grow"><b style="font-size:15px">${esc(label)}</b> <span class="num note">−${m(amt)}</span>${note ? `<div class="note">${esc(note)}</div>` : ''}</span><input type="checkbox" name="${k}"${off.has(k) ? '' : ' checked'}></label>`;
   openSheet(`<h2>What counts in Free to spend</h2><p class="note" style="margin-top:-6px">Free to spend starts with what's in your spending accounts (${m(a.left)}) and takes off whatever is switched on here.</p>
-    ${row('bills', 'Upcoming payments', a.billTot, 'Scheduled and recurring payments due before payday')}
+    ${row('bills', 'Upcoming payments', a.billTot, 'Scheduled and recurring payments due before this period ends')}
     ${row('budgets', 'Left in your budgets', bud.reduce((s2, b) => s2 + budLeftOf(b, a.bills), 0), bud.length ? 'Money you still plan to spend in each budget' : 'You have no budgets with categories yet')}
     ${bud.length > 1 ? `<div id="fbuds" style="display:grid;gap:2px;padding-left:14px">${bud.map(b => `<label class="tog"><span class="grow">${esc(b.name)} <span class="num note">−${m(budLeftOf(b, a.bills))}</span></span><input type="checkbox" name="b:${esc(b.id)}"${off.has('b:' + b.id) ? '' : ' checked'}></label>`).join('')}</div>` : ''}
     ${row('fuel', 'Fuel (projected)', fuelAhead(), 'Your average fuel spend, minus what you\'ve spent on fuel so far')}
     ${row('owed', 'Owed back to people', a.owed, 'Money you borrowed and haven\'t paid back')}
-    ${row('goals', 'Savings plans', a.goals, S.goals.some(g => g.plan) ? 'What your goals\' savings plans still need this period' : 'Add a savings plan to a goal in More › Goals')}
-    <p class="note">Savings pockets are never counted. Choose which accounts are pockets in More › Accounts.</p>
+    ${row('goals', 'Still to save for goals', a.goals, S.goals.some(g => g.plan) ? 'What your goals\' savings plans still need this period' : 'Add a savings plan to a goal in More › Goals')}
     <div class="two"><button type="button" class="btn t" data-cancel>Cancel</button><button class="btn">Save</button></div>`,
     fd => { const offN = []; for (const k of ['bills', 'budgets', 'fuel', 'owed', 'goals', ...bud.map(b => 'b:' + b.id)]) if (!fd.has(k)) offN.push(k);
       S.freeOff = offN; touchS(); render(); toast(offN.length ? 'Free to spend updated' : 'Everything is counted again'); });
@@ -1130,14 +1179,13 @@ function renderInbox() {
   if (!IB.items && !IB.loading && !IB.err) setTimeout(ibLoad, 0);
   const KIND = {idea:'💡 Idea', problem:'🐞 Problem', other:'💬 Other'}, when = t => t ? new Date(t).toLocaleString('en-ZA', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
   const all = IB.items || [], open = all.filter(x => !x.done), done = all.filter(x => x.done), list = IB.tab === 'open' ? open : done;
-  return hdr('Feedback inbox', true, `<button class="ib" data-act="ibreload" aria-label="Refresh">↻</button>`) + `
+  return hdr('Feedback inbox', true, `${infoBtn('inbox', 'About the feedback inbox')}<button class="ib" data-act="ibreload" aria-label="Refresh">↻</button>`) + `
   <div class="seg" style="grid-template-columns:1fr 1fr;margin:4px 0 12px"><button type="button" data-ibtab="open" class="${IB.tab === 'open' ? 'on' : ''}">New (${open.length})</button><button type="button" data-ibtab="done" class="${IB.tab === 'done' ? 'on' : ''}">Done (${done.length})</button></div>
   ${IB.err ? `<p class="note c-exp">${esc(IB.err)}</p>` : ''}${IB.loading && !IB.items ? '<p class="note">Loading…</p>' : ''}
   ${IB.items ? (list.length ? list.map(x => `<div class="card" style="display:grid;gap:6px"><div class="note" style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--ink)">${esc(KIND[x.kind] || KIND.other)}</b><span>${esc(when(x.t))}</span></div>
     <div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.text)}</div>${x.name || x.contact ? `<div class="note" style="overflow-wrap:anywhere">${esc([x.name, x.contact].filter(Boolean).join(' · '))}</div>` : ''}
     <div style="display:flex;gap:8px;margin-top:4px"><button type="button" class="chip" data-ibdone="${esc(x.id)}">${x.done ? 'Move to new' : 'Mark done'}</button><button type="button" class="chip" style="color:var(--exp)" data-ibdel="${esc(x.id)}">${IB.delArm === x.id ? 'Tap again to delete' : 'Delete'}</button></div></div>`).join('')
-    : `<p class="note" style="text-align:center;padding:30px 0">${IB.tab === 'open' ? 'No new feedback.' : 'Nothing marked done.'}</p>`) : ''}
-  ${window.VFAndroid?.feedbackWatch ? `<p class="note" style="margin-top:10px">Alerts for new feedback: Settings › Notifications.</p>` : ''}`;
+    : `<p class="note" style="text-align:center;padding:30px 0">${IB.tab === 'open' ? 'No new feedback.' : 'Nothing marked done.'}</p>`) : ''}`;
 }
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-ibtab],[data-ibdone],[data-ibdel],[data-act="ibreload"]'); if (!t) return;
@@ -1228,8 +1276,14 @@ function budgetCard(b) {
   <div class="bb"><div class="br"><span>${esc(shortD(p.s))}</span><div class="bar2">${w > 0 ? `<i style="width:${w}%"></i>` : ''}<em style="left:${Math.max(w, 0)}%"></em>${now ? `<s style="left:${tpos}%"><u>Today</u></s>` : ''}<b>${Math.round(pct)}%</b></div><span>${esc(shortD(p.e))}</span></div><p class="bf">${foot}</p>${limLine}</div></button>`;
 }
 function goalCard(g) {
-  const got = goalProgress(g), tgt = +g.target || 0, pct = tgt ? got / tgt * 100 : 0, w = Math.min(100, pct);
-  const days = g.end ? dBetween(today(), g.end) : null, ps = planState(g), M = n => esc(money(Math.round(n)));
+  const got = goalProgress(g), tgt = +g.target || 0, ps0 = planState(g), M = n => esc(money(Math.round(n)));
+  if (!tgt && ps0 && ps0.mode !== 'date') { /* monthly goal: an amount every money month (or week), no end (Vern, 13 Dec) */
+    const ps = ps0, pw = perWord(ps.per), pc = ps.amt ? ps.put / ps.amt * 100 : 100, w = Math.min(100, pc);
+    const st = ps.behind > 0 ? `<span class="gst bad">Behind ${M(ps.behind)}</span>` : ps.ahead > 0 ? `<span class="gst ok">Ahead ${M(ps.ahead)}</span>` : ps.put >= ps.amt ? '<span class="gst ok">Done this ' + pw + '</span>' : '<span class="gst">On track</span>';
+    return `<button class="bud2" data-goal="${esc(g.id)}" style="--bc:${okColor(g.color)};--kc:light-dark(color-mix(in srgb,${okColor(g.color)} 80%,#fff),color-mix(in srgb,${okColor(g.color)} 45%,#fff))"><div class="bt"><div><h3>${esc(g.emoji || '🎯')} ${esc(g.name)}</h3><div class="bl"><b class="num">${M(ps.put)}</b> of ${M(ps.amt)} this ${pw}</div></div></div>
+  <div class="bb" style="padding-top:16px"><div class="br"><div class="bar2">${w > 0 ? `<i style="width:${w}%"></i>` : ''}<em style="left:${w}%"></em><b>${Math.round(pc)}%</b></div></div><div class="gplh" style="margin-top:10px"><span>${M(got)} saved so far</span>${st}</div></div></button>`; }
+  const pct = tgt ? got / tgt * 100 : 0, w = Math.min(100, pct);
+  const days = g.end ? dBetween(today(), g.end) : null, ps = ps0;
   const foot = !tgt ? 'Tap to set a target' : got >= tgt ? 'Goal reached' : ps ? `${M(tgt - got)} to go${goalPocket(g) ? ' · in ' + esc(acct(g.acct).name) : ''}` : days != null && days > 0 ? `Save ${esc(money(Math.ceil((tgt - got) / days)))}/day for ${days} more day${days === 1 ? '' : 's'}` : `${esc(money(tgt - got))} to go`;
   const pw = ps ? perWord(ps.per) : '', st = !ps || ps.done ? '' : ps.late ? '<span class="gst bad">Target date passed</span>' : ps.behind > 0 ? `<span class="gst bad">Behind ${M(ps.behind)}</span>` : ps.ahead > 0 ? `<span class="gst ok">Ahead ${M(ps.ahead)}</span>` : ps.due === 0 ? '<span class="gst ok">On track</span>' : '<span class="gst">On track</span>';
   const plan = ps && !ps.done ? `<div class="gpl"><div class="gplh"><span><b class="num">${M(ps.put)}</b> of ${M(ps.amt)} this ${pw}</span>${st}</div><div class="pcbar"><i style="width:${ps.amt ? Math.min(100, ps.put / ps.amt * 100).toFixed(1) : 100}%"></i></div>${ps.mode === 'date' && !ps.late ? `<div class="note">${M(ps.amt)} a ${pw} gets you there by ${esc(shortD(g.end))}</div>` : ''}</div>` : '';
@@ -1265,26 +1319,26 @@ function spendByDay(inA, from, to) { const by = {}; all().forEach(t => { if (t.t
 const paceOpt = () => ({bills:true, target:0, notify:false, ...(S.pace || {})});
 function paceWeek(inA, t0) {
   const o = paceOpt(), m0 = monOf(t0), from = addDays(m0, -56), O = ouOn() && !ouPrevOff() ? ouScan().out : new Set();
-  const every = t => t.type === 'expense' && t.paid !== false && !isLoan(t) && spendable(t) && inA(t) && !(o.bills && REPEAT.has(t.kind) && !t.rep?.until);
+  const every = t => t.type === 'expense' && t.paid !== false && !isLoan(t) && spendable(t) && inA(t) && !cat(t.cat).noPace && !(o.bills && REPEAT.has(t.kind) && !t.rep?.until); // noPace: category left out of everyday spending (e.g. housing)
   const tx = all().filter(t => t.date >= from && t.date <= t0 && every(t)), first = tx.reduce((m, t) => t.date < m ? t.date : m, t0);
   const spent = sumAmt(tx.filter(t => t.date >= m0)), weeks = [];
-  for (let w = 1; w <= 8; w++) { const s2 = addDays(m0, -7 * w), e = addDays(s2, 6); if (e < first) break; weeks.push(sumAmt(tx.filter(t => t.date >= s2 && t.date <= e && !O.has(t.id)))); }
+  for (let w = 1; w <= 8; w++) { const s2 = addDays(m0, -7 * w), e = addDays(s2, 6); if (e < first || !covered(addDays(s2, -2))) break; weeks.push(sumAmt(tx.filter(t => t.date >= s2 && t.date <= e && !O.has(t.id)))); }
   const usual = weeks.length >= 2 ? weeks.reduce((a, b) => a + b, 0) / weeks.length : 0, line = o.target > 0 ? o.target : usual;
   return {o, m0, spent, usual, line, left:6 - dBetween(m0, t0)};
 }
 // Savings: what went into your savings pockets this money month (in minus out, interest included), as a share of income,
 // against your usual month (average of the last 6 full money months with pocket activity, needs 2).
-function savMonth(off, inA) {
+function savMonth(off, inA, end) {
   const c = cycle(off), pk = new Set(S.accounts.filter(a => !isSpendAcct(a) && persAcct(a)).map(a => a.id)), A = t => t.acct || defAcct().id;
   let saved = 0, inc = 0, n = 0;
-  for (const t of all()) { if (!counted(t) || t.date < c.s || t.date > c.e || !inA(t)) continue;
-    if (isOpening(t)) continue; if (pk.has(A(t))) { saved += signed(t); n++; } else if (t.type === 'income' && spendable(t)) inc += t.amt; }
+  for (const t of all()) { if (!counted(t) || !inA(t)) continue; const d = pdate(t); if (d < c.s || d > (end || c.e)) continue;
+    if (isOpening(t)) continue; const ex = extSav(t); if (pk.has(A(t))) { saved += signed(t); n++; } else if (t.type === 'income' && spendable(t)) inc += t.amt; if (ex) { saved += t.amt; n++; } }
   return {c, saved, inc, n};
 }
 function savCard(inA) {
   const r = n => esc(money(Math.round(Math.abs(n)))), hd = `<div class="sec" style="margin-top:0">Savings<span class="opth"><span class="note">This month</span>${infoBtn('savings', 'About Savings')}</span></div>`;
   if (!S.accounts.some(a => !isSpendAcct(a) && persAcct(a))) return `<div class="card">${hd}<p class="note" style="margin:0">Set an account's type to <b>Savings pocket</b> in More › Accounts to see what you save each month.</p></div>`;
-  const ms = [-5, -4, -3, -2, -1, 0].map(o => savMonth(o, inA)), cur = ms[5], m6 = savMonth(-6, inA), past = ms.slice(0, 5).concat([m6]).filter(m => m.n);
+  const ms = [-5, -4, -3, -2, -1, 0].map(o => savMonth(o, inA)), cur = ms[5], m6 = savMonth(-6, inA), past = ms.slice(0, 5).concat([m6]).filter(m => m.n && covered(m.c.s));
   const usual = past.length >= 2 ? past.reduce((s, m) => s + m.saved, 0) / past.length : null, rate = cur.inc > 0 ? Math.round(cur.saved / cur.inc * 100) : null;
   const top = Math.max(1, ...ms.map(m => Math.abs(m.saved)));
   const bars = `<div class="svb">${ms.map((m, i) => `<div class="svc${i === 5 ? ' now' : ''}${m.saved < 0 ? ' neg' : ''}"><i style="height:${Math.max(m.saved ? 6 : 2, Math.abs(m.saved) / top * 100).toFixed(0)}%"></i><span>${esc(new Date(m.c.e + 'T12:00').toLocaleDateString('en-ZA', {month:'short'}))}</span></div>`).join('')}</div>`;
@@ -1316,28 +1370,28 @@ function heatCard(inA, t0) {
   const f = v => Math.sqrt(v / max), shade = v => v ? `style="--hm:${Math.round(15 + 85 * f(v))}%"` : '', wdS = d => parse(d).toLocaleDateString('en-ZA', {weekday:'short'});
   let g = ''; for (let c = 0; c < 7; c++) g += `<span class="hmh">${esc(wdS(addDays(m0, c)))}</span>`;
   for (let i = 0; i < 28; i++) { const d = addDays(m0, i), v = amt(d);
-    g += `<button type="button" class="hmc${v ? ' on' : ''}${f(v) > .62 ? ' dk' : ''}${d === t0 ? ' today' : ''}" data-hd="${d}" ${shade(v)} aria-label="${esc(shortD(d))}: ${esc(money(Math.round(v)))}">${+d.slice(8)}${d.slice(8) === '01' || i === 0 ? ' ' + esc(parse(d).toLocaleDateString('en-ZA', {month:'short'})) : ''}</button>`; }
+    const pre = !v && d < (dataFrom() || d); g += `<button type="button" class="hmc${pre ? ' pre' : ''}${v ? ' on' : ''}${f(v) > .62 ? ' dk' : ''}${d === t0 ? ' today' : ''}" data-hd="${d}" ${shade(v)} aria-label="${esc(shortD(d))}: ${esc(money(Math.round(v)))}">${+d.slice(8)}${d.slice(8) === '01' || i === 0 ? ' ' + esc(parse(d).toLocaleDateString('en-ZA', {month:'short'})) : ''}</button>`; }
   return `<div class="card hmw"><div class="sec" style="margin-top:0">Spending heat map<span class="opth"><span class="note">Last 4 weeks</span>${infoBtn('heatmap', 'About the heat map')}</span></div>
     <div class="hm4">${g}</div></div>`;
 }
 function homeSection(k) {
   const t0 = today(), cy = cycle(), inA = t => inHomeAcct(t) && inView(t);
   if (BIZ_SECS[k]) return BIZ_SECS[k]();
-  const cyTx = all().filter(t => t.date >= cy.s && t.date <= cy.e && t.date <= t0 && spendable(t) && inA(t));
+  const cyTx = all().filter(t => pdate(t) >= cy.s && pdate(t) <= cy.e && t.date <= t0 && spendable(t) && inA(t));
   if (k === 'accounts') { const amt = (v, cls) => `<span class="ab ${cls || (v < 0 ? 'c-exp' : 'c-inc')}"><i class="tri ${v < 0 ? 'dn' : 'up'}"></i>${esc(money(Math.abs(v)))}</span>`;
     const row = a => `<button class="acr sub${isSpendAcct(a) ? '' : ' pk'}${homeAcct === a.id ? ' on' : ''}" data-acct="${esc(a.id)}"><b>${esc(a.name)}</b><span class="ln"></span>${amt(balance(a.id), 'c-mu')}</button>`;
-    return `<div class="card acl${homeAcct !== 'all' ? ' flt' : ''}">${acctGroups(viewAcct).map(g => { if (!g.bank) { const x = g.items[0]; return `<div class="acg"><button class="acr bankh${homeAcct === x.id ? ' on' : ''}" data-acct="${esc(x.id)}"><b>${esc(x.name)}</b><span class="ln"></span>${amt(balance(x.id))}</button></div>`; }
+    return `<div class="card acl${homeAcct !== 'all' ? ' flt' : ''}">${(gs => gs.reduce((n, g) => n + g.items.length, 0) > 1 ? `<button class="acr bankh acrt" data-acct="all"><b>All accounts</b><span class="ln"></span>${amt(gs.reduce((s2, g) => s2 + g.items.reduce((s3, a) => s3 + balance(a.id), 0), 0))}</button>` : '')(acctGroups(viewAcct))}${acctGroups(viewAcct).map(g => { if (!g.bank) { const x = g.items[0]; return `<div class="acg"><button class="acr bankh${homeAcct === x.id ? ' on' : ''}" data-acct="${esc(x.id)}"><b>${esc(x.name)}</b><span class="ln"></span>${amt(balance(x.id))}</button></div>`; }
       const tot = g.items.reduce((s, a) => s + balance(a.id), 0), key = 'bank:' + g.bank;
-      return `<div class="acg${homeAcct === key ? ' selb' : ''}" style="--bk:${bankColor(g.bank)}"><button class="acr bankh${homeAcct === key ? ' on' : ''}" data-acct="${esc(key)}"><i class="bki"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5v7h2.5v-7zm6.25 0v7h2.5v-7zm6.25 0v7h2.5v-7zM2.5 19v2.5h19V19z"/></svg></i><b>${esc(g.bank)}</b><span class="ln"></span>${amt(tot)}</button><div class="kids">${[...g.items.filter(isSpendAcct), ...g.items.filter(a => !isSpendAcct(a))].map(row).join('')}</div></div>`; }).join('')}</div>`; }
+      return `<div class="acg${homeAcct === key ? ' selb' : ''}" style="--bk:${bankColor(g.bank)}"><button class="acr bankh${homeAcct === key ? ' on' : ''}" data-acct="${esc(key)}"><i class="bki"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5v7h2.5v-7zm6.25 0v7h2.5v-7zm6.25 0v7h2.5v-7zM2.5 19v2.5h19V19z"/></svg></i><b>${esc(g.bank)}</b><span class="ln"></span>${amt(tot)}</button><div class="kids">${[...g.items.filter(isSpendAcct), ...g.items.filter(a => !isSpendAcct(a))].map(row).join('')}</div></div>`; }).join('')}</div>`; } /* total of every account shown (Vern, 13 Dec) */
   if (k === 'budgets') { const bs = S.budgets.filter(b => !b.archived); return bs.length ? `<div class="hscroll">${bs.map(b => budgetCard(b)).join('')}<button class="addcard" data-new="budget" style="width:120px">+ Budget</button></div>` : `<button class="addcard" data-new="budget">+ Add a budget</button>`; }
   if (k === 'savings') return savCard(inA);
-  if (k === 'goals') return S.goals.length ? `<div class="hscroll">${S.goals.map(goalCard).join('')}</div>` : '';
+  if (k === 'goals') return S.goals.length ? `<div class="hscroll">${S.goals.map(goalCard).join('')}<button class="addcard" data-new="goal" style="width:120px">+ Goal</button></div>` : '';
   if (k === 'summary' || k === 'upcoming') {
     const onK = x => homeList().some(h => h.k === x && h.on);
     if (k === 'upcoming' && onK('summary')) return '';
     const parts = [];
-    if (k === 'summary') { const e = cyTx.filter(t => t.type === 'expense'), i = cyTx.filter(t => t.type === 'income'), es = e.reduce((s, t) => s + t.amt, 0), is = i.reduce((s, t) => s + t.amt, 0), mx = Math.max(es, is, 1), net = is - es;
-      parts.push(`<button class="sbox s2" data-go="allspending"><div class="sh">Income vs spending</div><div class="s2m"><div class="ivr"><span class="c-inc">+${esc(money(is))}</span><span class="ivb"><i style="width:${is / mx * 100}%;background:var(--inc)"></i></span></div><div class="ivr"><span class="c-exp">${esc(money(-es))}</span><span class="ivb"><i style="width:${es / mx * 100}%;background:var(--exp)"></i></span></div></div><div class="sf"><span class="${net < 0 ? 'c-exp' : ''}" style="font-weight:700;color:${net < 0 ? '' : 'var(--ink)'}">Net ${net >= 0 ? '+' : ''}${esc(money(net))}</span><span>${esc(rangeL(cy))}</span></div></button>`); }
+    if (k === 'summary') { const e = cyTx.filter(t => t.type === 'expense'), i = cyTx.filter(t => t.type === 'income'), es = e.reduce((s, t) => s + t.amt, 0), is = i.reduce((s, t) => s + t.amt, 0), mx = Math.max(es, is, 1), ss = sumAmt(all().filter(t => t.date >= cy.s && t.date <= cy.e && t.date <= t0 && extSav(t) && inA(t))), net = is - es - ss;
+      parts.push(`<button class="sbox s2" data-go="allspending"><div class="sh">Income vs spending</div><div class="s2m"><div class="ivr"><span class="c-inc">+${esc(money(is))}</span><span class="ivb"><i style="width:${is / mx * 100}%;background:var(--inc)"></i></span></div><div class="ivr"><span class="c-exp">${esc(money(-es))}</span><span class="ivb"><i style="width:${es / mx * 100}%;background:var(--exp)"></i></span></div></div><div class="sf"><span class="${net < 0 ? 'c-exp' : ''}" style="font-weight:700;color:${net < 0 ? '' : 'var(--ink)'}">Net ${net >= 0 ? '+' : ''}${esc(money(net))}</span><span>${ss ? `${esc(money(ss))} to savings · ` : ''}${esc(rangeL(cy))}</span></div></button>`); }
     if (k === 'upcoming' || onK('upcoming')) { const up = sortTx(unpaid().filter(inA).filter(t => t.date >= t0 && t.date <= cy.e), 1), inT = up.filter(t => t.type === 'income').reduce((s, t) => s + t.amt, 0), exT = up.filter(t => t.type !== 'income').reduce((s, t) => s + t.amt, 0);
       const upAmt = [inT ? `<b class="c-inc">+${esc(money(inT))}</b>` : '', exT || !inT ? `<b class="c-exp">−${esc(money(exT))}</b>` : ''].filter(Boolean).join('<i class="upd"></i>');
       parts.push(`<button class="sbox s2" data-go="scheduled"><div class="sh"><span class="shi c-up">${CAL}</span>Upcoming</div><div class="s2m"><div class="upt">${upAmt}</div>${up.slice(0, 2).map(t => `<div class="upr"><span>${esc(t.title || cat(t.cat).name)}</span><span>${esc(shortD(t.date))}</span></div>`).join('') || '<div class="upr"><span>Nothing due</span></div>'}</div><div class="sf"><span>×${up.length}</span><span>${esc(rangeL({s:t0 > cy.s ? cy.s : t0, e:cy.e}))}</span></div></button>`); }
@@ -1347,8 +1401,8 @@ function homeSection(k) {
   if (k === 'networth') return `<button class="sbox" data-go="accounts" style="width:100%"><div class="sh">Net worth</div><b>${esc(money(S.accounts.reduce((s, a) => s + balance(a.id), 0)))}</b><div class="sf"><span>×${S.accounts.length} accounts</span><span>All time</span></div></button>`;
   if (k === 'loans') { const l = all().filter(t => isLoan(t) && !t.settled && inA(t)); if (!l.length) return ''; const lent = l.filter(t => t.kind === 'lent').reduce((s, t) => s + t.amt, 0), bor = l.filter(t => t.kind === 'borrowed').reduce((s, t) => s + t.amt, 0);
     return `<div class="duo"><button class="sbox" data-go="loans"><div class="sh"><i class="tri up"></i>Lent</div><b class="c-inc">${esc(money(lent))}</b><div class="sf"><span>×${l.filter(t => t.kind === 'lent').length}</span><span>Owed to you</span></div></button><button class="sbox" data-go="loans"><div class="sh"><i class="tri dn"></i>Borrowed</div><b class="c-exp">${esc(money(bor))}</b><div class="sf"><span>×${l.filter(t => t.kind === 'borrowed').length}</span><span>You owe</span></div></button></div>`; }
-  if (k === 'pie') { const by = {}; cyTx.filter(t => t.type === (pieInc ? 'income' : 'expense')).forEach(t => by[t.cat] = (by[t.cat] || 0) + t.amt);
-    return `<div class="pcard"><div class="pager" id="pager"><div>${pieSvg(by)}</div><div><div class="sec" style="margin:0 0 6px">Spending <span class="note">${esc(rangeL(cy))}</span></div><div class="fig" data-chart="spend" style="height:150px"></div><div class="legend"><span><i style="background:var(--acct)"></i>This period</span><span><i style="background:var(--mute)"></i>Last period</span></div></div></div><div class="dots" id="dots"><i class="on"></i><i></i></div></div>`; }
+  if (k === 'pie' || k === 'incpie') { const inc = k === 'incpie', by = {}; cyTx.filter(t => t.type === (inc ? 'income' : 'expense')).forEach(t => by[t.cat] = (by[t.cat] || 0) + t.amt);
+    return `<div class="card"><div class="sec" style="margin-top:0">${inc ? 'Income' : 'Spending'} by category<span class="note">${esc(rangeL(cy))}</span></div>${pieSvg(by, inc)}</div>`; } /* one pie per card, no swiping or income toggle (Vern, 13 Dec) */
   if (k === 'graph') return `<div class="card"><div class="sec" style="margin-top:0">Spending<span class="note">${esc(rangeL(cy))}</span></div><div class="fig" data-chart="spend"></div><div class="legend"><span><i style="background:var(--acct)"></i>This period</span><span><i style="background:var(--mute)"></i>Last period</span></div></div>`;
   if (k === 'pace') return paceCard(inA, t0);
   if (k === 'heatmap') return heatCard(inA, t0);
@@ -1356,9 +1410,9 @@ function homeSection(k) {
     return `<div><div class="sec">Transactions<button data-go="transactions">View all</button></div>${u.length || rec.length ? (u.length ? grouped(sortTx(u, 1)) : '') + grouped(rec) : `<div class="empty"><b>No transactions yet</b>Tap + to add one, ask the assistant, or <button class="chip" data-go="import" style="display:inline-flex">import from Cashew</button></div>`}</div>`; }
   return '';
 }
-function pieSvg(by) {
+function pieSvg(by, inc = false) {
   const rows = Object.entries(by).sort((a, b) => b[1] - a[1]), tot = rows.reduce((s, r) => s + r[1], 0);
-  if (!tot) return `<div class="pie2"><p class="note" style="text-align:center;padding:40px 0">No ${pieInc ? 'income' : 'spending'} this period yet.</p><ul><li><button class="ptg" data-act="pietog">${pieInc ? 'Income' : 'Spending'} <i class="tri ${pieInc ? 'up' : 'dn'}"></i></button></li></ul></div>`;
+  if (!tot) return `<p class="note" style="text-align:center;padding:30px 0;margin:0">No ${inc ? 'income' : 'spending'} this period yet.</p>`;
   const C = 100, R = 90, r0 = 38, P = (a, rr) => [(C + rr * Math.cos(a)).toFixed(2), (C + rr * Math.sin(a)).toFixed(2)];
   let a0 = -Math.PI / 2, wedges = '', icons = '';
   rows.forEach(([id, v], i) => { const c = cat(id), col = okColor(c.color), sw = v / tot * Math.PI * 2, a1 = a0 + sw;
@@ -1367,7 +1421,7 @@ function pieSvg(by) {
     if (i < 6 && v / tot >= .045) { const [ix, iy] = P(a0 + sw / 2, R); icons += `<g style="--c:${col}"><circle cx="${ix}" cy="${iy}" r="17" fill="color-mix(in srgb,${col} 22%,#161616)" stroke="${col}" stroke-width="3.5"/><text x="${ix}" y="${iy}" text-anchor="middle" dominant-baseline="central" font-size="17">${esc(c.emoji || '🏷️')}</text></g>`; }
     a0 = a1; });
   const inner = `<circle cx="${C}" cy="${C}" r="${r0 + 9}" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="18"/>`;
-  return `<div class="pie2"><svg viewBox="-12 -12 224 224" role="img" aria-label="${esc(rows.slice(0, 4).map(([id, v]) => cat(id).name + ' ' + Math.round(v / tot * 100) + '%').join(', '))}">${wedges}${inner}${icons}</svg><ul><li><button class="ptg" data-act="pietog" aria-label="Switch to ${pieInc ? 'spending' : 'income'}">${pieInc ? 'Income' : 'Spending'} <i class="tri ${pieInc ? 'up' : 'dn'}"></i></button></li>${rows.slice(0, 5).map(([id, v]) => { const c = cat(id); return `<li><i style="background:${okColor(c.color)};--c:${okColor(c.color)}"></i><span>${esc(c.name)}</span><em>${Math.round(v / tot * 100)}%</em></li>`; }).join('')}</ul></div>`;
+  return `<div class="pie2"><svg viewBox="-12 -12 224 224" role="img" aria-label="${esc(rows.slice(0, 4).map(([id, v]) => cat(id).name + ' ' + Math.round(v / tot * 100) + '%').join(', '))}">${wedges}${inner}${icons}</svg><ul>${rows.map(([id, v]) => { const c = cat(id); return `<li><i style="background:${okColor(c.color)};--c:${okColor(c.color)}"></i><span>${esc(c.name)}</span><em>${Math.round(v / tot * 100)}%</em></li>`; }).join('')}</ul></div>`;
 }
 function pieCard(by, title) { return `<div class="card"><div class="sec" style="margin-top:0">${esc(title)}</div>${pieSvg(by)}</div>`; }
 // simple mode: a schedule (off / always / chosen days and hours) plus a manual switch that lasts until the end of the day
@@ -1392,21 +1446,22 @@ function balCard(spendA, asideA, left, aside) {
     return `<div class="smbk" style="--bk:${col}"><div class="mr"><span><i class="sw" style="background:${col};border-radius:50%"></i><b>${esc(name)}</b></span><i class="ln"></i><b class="num">${M(perBankAvail ? avail : avail + asTot)}</b></div>`
       + (kids.length ? `<div class="kids">${kids.join('')}</div>` : '') + '</div>'; }).join('');
   const head = t => `<div class="mr" style="font-size:14px;color:var(--mute);font-weight:700;padding:0"><span>${t}</span></div>`;
-  return `<div class="card sma"><div class="two" style="gap:8px"><div>${head('Available')}<b class="num smab ${left < 0 ? 'c-exp' : ''}">${M(left)}</b></div><div>${head('Set aside')}<b class="num smab" style="color:var(--mute)">${M(aside)}</b></div></div><div class="smsplit" style="margin-top:6px">${rows(true)}<div class="mr" style="margin-top:4px;color:var(--mute)"><span>Total in all accounts</span><i class="ln"></i><span class="num">${M(left + aside)}</span></div></div></div>`;
+  return `<div class="sma"><div class="two" style="gap:8px"><div>${head('Available')}<b class="num smab ${left < 0 ? 'c-exp' : ''}">${M(left)}</b></div><div>${head('Set aside')}<b class="num smab" style="color:var(--mute)">${M(aside)}</b></div></div><div class="smsplit" style="margin-top:6px">${rows(true)}<div class="mr" style="margin-top:4px;color:var(--mute)"><span>Total in all accounts</span><i class="ln"></i><span class="num">${M(left + aside)}</span></div></div></div>`;
 }
 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushNotif(); else if (canNotify() && route.p === 'prefs') render(); });
 // Fit the Simple dashboard to the screen: shrink the gauge first, then drop upcoming rows from the bottom.
 function fitSimple() {
   const w = document.querySelector('.smw'), gw = w && w.querySelector('.smg .gw'); if (!w || !gw) return;
-  const rows = [...w.querySelectorAll('.smu > :not(:first-child)')];
-  gw.style.width = ''; rows.forEach(r => { r.style.display = ''; }); w.querySelectorAll('.sma .smi, .smg .smsplit').forEach(e => { e.style.display = ''; });
+  const rows = [];
+  gw.style.width = ''; w.querySelectorAll('.sma .smi, .smg .smsplit').forEach(e => { e.style.display = ''; });
   const over = () => w.scrollHeight > w.clientHeight + 1;
   let width = gw.getBoundingClientRect().width;
   while (over() && width > 180) { width -= 8; gw.style.width = width + 'px'; }
   for (let i = rows.length - 1; i >= 0 && over(); i--) rows[i].style.display = 'none';
   const extra = [...w.querySelectorAll('.sma .smi'), w.querySelector('.smg .smsplit')].filter(Boolean); extra.forEach(e => { e.style.display = ''; });
   for (const e of extra) { if (!over()) break; e.style.display = 'none'; }
+  w.querySelectorAll('.smul, .sma>.smsplit').forEach(e => { const f = () => e.classList.toggle('ovf', e.scrollTop + e.clientHeight < e.scrollHeight - 2); f(); e.onscroll = f; }); /* fade the bottom of a list that scrolls */
   const more = w.querySelector('.smu .mr:first-child .num'); if (more && rows.some(r => r.style.display === 'none')) more.title = 'Some upcoming payments are hidden to fit the screen. Tap to see them all.';
 }
 function renderSimple() {
@@ -1419,16 +1474,16 @@ function renderSimple() {
   const untilL = S.cycleDay === 1 ? `for ${dl} more day${dl === 1 ? '' : 's'}` : `until ${shortD(cy.e)}`;
   const up = sortTx(unpaid().filter(t => t.date >= addDays(t0, -60) && t.date <= cy.e), 1), upShow = up.slice(0, 3), upTot = up.reduce((s2, t) => s2 + signed(t), 0);
   const m = n => esc(money(Math.round(n)));
-  const brk = [['In your spending accounts', left, ''], billTot ? ['Upcoming payments', billTot, '−'] : null, budLeft ? ['Left in your budgets', budLeft, '−'] : null, fuel ? ['Fuel (projected)', fuel, '−'] : null, owed ? ['Owed back to people', owed, '−'] : null, goals ? ['Savings plans', goals, '−'] : null].filter(Boolean);
-  return `<div class="smw">
-  <div class="card smg"><button type="button" class="smedit sminfo" data-info="free" aria-label="About Free to spend" title="About Free to spend">${INFO_ICON}</button><button class="smedit" data-act="freeinc" aria-label="Choose what counts in Free to spend" title="Choose what counts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  const brk = [['In your spending accounts', left, ''], billTot ? ['Upcoming payments', billTot, '−'] : null, budLeft ? ['Left in your budgets', budLeft, '−'] : null, fuel ? ['Fuel (projected)', fuel, '−'] : null, owed ? ['Owed back to people', owed, '−'] : null, goals ? ['Still to save for goals', goals, '−'] : null].filter(Boolean);
+  return `<div class="smw"><div class="card smone">
+  <div class="smg"><button type="button" class="smedit sminfo" data-info="free" aria-label="About Free to spend" title="About Free to spend">${INFO_ICON}</button><button class="smedit" data-act="freeinc" aria-label="Choose what counts in Free to spend" title="Choose what counts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <div class="gw" style="--gf:${frac.toFixed(3)}"><svg viewBox="0 6 200 104" role="img" aria-label="${Math.round(frac * 100)}% of your spending money is free to spend"><path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="var(--card2)" stroke-width="16" stroke-linecap="round" pathLength="100"/>${frac > 0 ? `<path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="${gc}" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/>` : ''}</svg>
     <div class="gv"><small>Free to spend</small><b class="num ${free < 0 ? 'c-exp' : ''}">${m(free)}</b></div></div>
     <p>${free > 0 ? `About <b>${m(perDay)}</b> a day ${esc(untilL)}.` : free < 0 ? 'What’s planned is more than what’s in your spending accounts.' : 'Everything in your spending accounts is spoken for.'}</p>
     ${brk.length > 1 ? `<div class="smsplit">${brk.map(([l, v, sg], i) => `<div class="mr"${i ? '' : ' style="color:var(--mute)"'}><span>${esc(l)}</span><span class="num">${sg}${m(v)}</span></div>`).join('')}</div>` : ''}
   </div>
-  <button class="card smu" data-go="scheduled"><div class="mr" style="font-size:14px;color:var(--mute);font-weight:700"><span>Upcoming</span><span>${up.length ? `<b class="num ${upTot < 0 ? 'c-exp' : 'c-inc'}" style="font-size:17px">${upTot < 0 ? '−' : '+'}${m(Math.abs(upTot))}</b> ›` : '›'}</span></div>${upShow.length ? upShow.map(t => `<div class="mr"><span>${esc(t.title || cat(t.cat).name)} <span class="note">· ${esc(t.date < t0 ? 'Overdue' : dLabel(t.date))}</span></span><b class="num${t.type === 'income' ? ' c-inc' : ''}">${t.type === 'income' ? '+' : ''}${esc(money(t.amt))}</b></div>`).join('') + (up.length > 3 ? `<div class="note" style="font-size:13px">+ ${up.length - 3} more before ${esc(shortD(cy.e))}</div>` : '') : '<div class="note">Nothing due before payday. Enjoy.</div>'}</button>
-  ${balCard(spendA, asideA, left, aside)}
+  <i class="smsep"></i><button class="smu" data-go="scheduled"><div class="mr" style="font-size:14px;color:var(--mute);font-weight:700"><span>Upcoming this period</span><span>${up.length ? `<b class="num ${upTot < 0 ? 'c-exp' : 'c-inc'}" style="font-size:17px">${upTot < 0 ? '−' : '+'}${m(Math.abs(upTot))}</b> ›` : '›'}</span></div><div class="note">${up.length ? `${up.length} payment${up.length === 1 ? '' : 's'}${(od => od ? ` · <span class="c-exp">${od} overdue</span>` : '')(up.filter(t => t.date < t0).length)}` : 'Nothing else due this period.'}</div></button>
+  <i class="smsep"></i>${balCard(spendA, asideA, left, aside)}</div>
   <button class="btn smadd" data-act="addtx">+ Add transaction</button>
   </div>`;
 }
@@ -1453,10 +1508,10 @@ const txPer = m => { const s = m + '-' + String(S.cycleDay || 1).padStart(2, '0'
 const txPerL = (m, long) => (S.cycleDay || 1) === 1 ? mLabel(m, long) : perL(txPer(m));
 function renderTransactions() {
   const t0 = today(); if (!txMonth) txMonth = txPk(t0);
-  const ms = all().map(t => txPk(t.date)).sort(); let first = ms[0] && ms[0] < txPk(addUnits(t0, 'month', -11)) ? ms[0] : txPk(addUnits(t0, 'month', -11)); const last = txPk(addUnits(t0, 'month', 3));
+  const ms = all().map(t => txPk(pdate(t))).sort(); let first = ms[0] && ms[0] < txPk(addUnits(t0, 'month', -11)) ? ms[0] : txPk(addUnits(t0, 'month', -11)); const last = txPk(addUnits(t0, 'month', 3));
   if (txPk(addUnits(t0, 'month', -36)) > first) first = txPk(addUnits(t0, 'month', -36));
   const months = []; for (let m = first; m <= last; m = mk(addUnits(m + '-01', 'month', 1))) months.push(m);
-  let list = (txQ || txCat ? all() : all().filter(t => txPk(t.date) === txMonth)).filter(inView);
+  let list = (txQ || txCat ? all() : all().filter(t => txPk(pdate(t)) === txMonth)).filter(inView);
   if (txQ) { const q = txQ.toLowerCase(); list = list.filter(t => (t.title + ' ' + (t.note || '') + ' ' + cat(t.cat).name + ' ' + acct(t.acct).name).toLowerCase().includes(q) || String(t.amt).includes(q)); }
   if (txCat) list = list.filter(t => t.cat === txCat);
   sortTx(list); const c = list.filter(spendable), e = sumBy(c, 'expense'), i = sumBy(c, 'income');
@@ -1486,9 +1541,9 @@ function renderBudget(id) {
   <div class="card"><div class="sec" style="margin-top:0">Categories<button data-limits="${esc(b.id)}">${Object.keys(lims).length ? 'Edit limits' : 'Add category limits'}</button></div>${Object.keys(lims).length ? '' : '<p class="note" style="margin:0 0 6px">Give categories their own amount inside this budget, e.g. Groceries R3 000 and Eating out R800.</p>'}<div class="pl">${rows || '<p class="note">No spending in this period.</p>'}</div></div>
   <div><div class="sec">Transactions</div>${sp.list.length ? grouped(sortTx(sp.list)) : '<p class="note">None yet.</p>'}</div></div>`;
 }
-function renderGoals() { return hdr('Goals', true, `${infoBtn('goals', 'About goals and savings plans')}<button class="ib" data-new="goal" aria-label="Add goal">${IC.plus}</button>`) + `<div class="list">${S.goals.map(goalCard).join('')}<button class="addcard" data-new="goal">+ Add goal</button></div><p class="note" style="margin-top:12px">Link a goal to a savings pocket, or tag transactions to it from the Add transaction page. Edit a goal to give it a savings plan.</p>`; }
-function renderGoal(id) { const g = goal(id); if (!g) return hdr('Goal', true) + '<p class="empty">This goal was deleted.</p>'; const l = sortTx(all().filter(t => goalPocket(g) ? (t.acct || defAcct().id) === g.acct : t.goal === id));
-  return hdr(g.name, true, `<button class="ib" data-edit-goal="${esc(id)}" aria-label="Edit goal">${IC.edit}</button>`) + `<div class="col">${goalCard(g).replace('data-goal=', 'data-goalx=')}${(ps => goalPocket(g) ? `<button class="btn" data-goalsave="${esc(id)}">${ps && ps.due > 0 ? `Move ${esc(money(Math.round(ps.due)))} to ${esc(acct(g.acct).name)}` : `Move money to ${esc(acct(g.acct).name)}`}</button>` : `<button class="btn" data-addgoal="${esc(id)}">${ps && ps.due > 0 ? `Add ${esc(money(Math.round(ps.due)))} to this goal` : 'Add transaction to this goal'}</button>`)(planState(g))}<div>${l.length ? grouped(l) : '<p class="note">No transactions yet.</p>'}</div></div>`; }
+function renderGoals() { return hdr('Goals', true, `${infoBtn('goals', 'About goals and savings plans')}<button class="ib" data-new="goal" aria-label="Add goal">${IC.plus}</button>`) + `<div class="list">${S.goals.map(goalCard).join('')}<button class="addcard" data-new="goal">+ Add goal</button></div>`; }
+function renderGoal(id) { const g = goal(id); if (!g) return hdr('Goal', true) + '<p class="empty">This goal was deleted.</p>'; const l = sortTx(all().filter(t => g.all ? t.date >= gFrom(g) && allSavTx(t) : goalPocket(g) ? (t.acct || defAcct().id) === g.acct : t.goal === id));
+  return hdr(g.name, true, `<button class="ib" data-edit-goal="${esc(id)}" aria-label="Edit goal">${IC.edit}</button>`) + `<div class="col">${goalCard(g).replace('data-goal=', 'data-goalx=')}${(ps => g.all ? `<button class="btn" data-addsav="1">${ps && ps.due > 0 ? `Add ${esc(money(Math.round(ps.due)))} to savings` : 'Add a savings payment'}</button>` : goalPocket(g) ? `<button class="btn" data-goalsave="${esc(id)}">${ps && ps.due > 0 ? `Move ${esc(money(Math.round(ps.due)))} to ${esc(acct(g.acct).name)}` : `Move money to ${esc(acct(g.acct).name)}`}</button>` : `<button class="btn" data-addgoal="${esc(id)}">${ps && ps.due > 0 ? `Add ${esc(money(Math.round(ps.due)))} to this goal` : 'Add transaction to this goal'}</button>`)(planState(g))}<div>${l.length ? grouped(l) : '<p class="note">No transactions yet.</p>'}</div></div>`; }
 function renderSubs() {
   const nexts = {}; for (const t of all()) if (t.kind === 'subscription' && t.paid === false) { const s = t.series || t.id; if (!nexts[s] || t.date < nexts[s].date) nexts[s] = t; }
   const list = Object.values(nexts).sort((a, b) => a.date.localeCompare(b.date));
@@ -1515,8 +1570,9 @@ function renderAllSpending() { const t0 = today(), rows = []; for (let i = 0; i 
 /* ---------- stats ---------- */
 let statOff = 0;
 const sumAmt = a => a.reduce((s, t) => s + t.amt, 0);
-function monthStats(off, maxDays) { const p = cycle(off), t0 = today(); let end = p.e < t0 ? p.e : t0; if (maxDays && addDays(p.s, maxDays - 1) < end) end = addDays(p.s, maxDays - 1); const tx = all().filter(t => t.date >= p.s && t.date <= end && spendable(t)), e = tx.filter(t => t.type === 'expense'), i = tx.filter(t => t.type === 'income');
-  const es = sumAmt(e), is = sumAmt(i); return {off, p, end, len:dBetween(p.s, p.e) + 1, days:p.s > t0 ? 0 : dBetween(p.s, end) + 1, tx, e, i, es, is, net:is - es, rate:is ? (is - es) / is : null, done:p.e < t0}; }
+function monthStats(off, maxDays) { const p = cycle(off), t0 = today(); let end = p.e < t0 ? p.e : t0; if (maxDays && addDays(p.s, maxDays - 1) < end) end = addDays(p.s, maxDays - 1); const tx = all().filter(t => { const d = pdate(t); return d >= p.s && d <= end && spendable(t); }), e = tx.filter(t => t.type === 'expense'), i = tx.filter(t => t.type === 'income');
+  const ss = sumAmt(all().filter(t => t.date >= p.s && t.date <= end && extSav(t))); // to savings outside ZARly: not spending, but it's gone, so Net counts it
+  const es = sumAmt(e), is = sumAmt(i), saved = savMonth(off, inView, end).saved; /* Saved = what went to savings (pockets + Savings category), as on the Savings card; not income minus spending (Vern, 13 Dec) */ return {off, p, end, len:dBetween(p.s, p.e) + 1, days:p.s > t0 ? 0 : dBetween(p.s, end) + 1, tx, e, i, es, is, ss, saved, net:is - es - ss, rate:is ? saved / is : null, done:p.e < t0}; }
 /* ---------- outliers (spending, income and periods), left out of averages ---------- */
 // Outliers (far above what their category usually brings or costs) and outlier whole periods skew averages.
 // Detected items are only flagged: the user decides (or turns on S.outlAuto to leave them out without asking).
@@ -1536,7 +1592,7 @@ function ouScan() {
   const byCat = {}, byTitle = {}; sp.forEach(t => { if (!SCHED.has(t.kind)) (byCat[t.cat] = byCat[t.cat] || []).push(t.amt); if (t.type === 'income') { const k = (t.title || '').trim().toLowerCase(); if (k) byTitle[k] = (byTitle[k] || 0) + 1; } });
   const cm = {}; for (const [c, a] of Object.entries(byCat)) cm[c] = {n:a.length, med:med(a)};
   const first = sp.reduce((m, t) => t.date < m ? t.date : m, t0), pers = [];
-  for (let k = 1; k <= 36; k++) { const p = cycle(-k); if (p.e < first) break; const e = sp.filter(t => t.date >= p.s && t.date <= p.e); pers.push({p, e:e.filter(t => t.type === 'expense'), i:e.filter(t => t.type === 'income')}); }
+  for (let k = 1; k <= 36; k++) { const p = cycle(-k); if (addDays(p.s, 3) < first) break; const e = sp.filter(t => pdate(t) >= p.s && pdate(t) <= p.e); pers.push({p, e:e.filter(t => t.type === 'expense'), i:e.filter(t => t.type === 'income')}); }
   const typE = pers.length >= 3 ? med(pers.map(x => sumAmt(x.e))) : 0, typI = pers.length >= 3 ? med(pers.map(x => sumAmt(x.i))) : 0;
   const tx = new Map(), out = new Set(), pend = new Set(), flag = new Set(); // flag: left out or waiting for a decision
   // not outliers: spending repeats (3+ similar amounts in the same category within a year, e.g. a regular big food order;
@@ -1545,7 +1601,8 @@ function ouScan() {
   const pool = {}; sp.forEach(t => (pool[t.type + '|' + t.cat] = pool[t.type + '|' + t.cat] || []).push(t));
   const nm = t => (t.title || '').trim().toLowerCase(), kept = sp.filter(t => t.avg === 'in'), day = d => Date.parse(d) / 864e5;
   const usual = t => { const near = a => a >= t.amt / 1.35 && a <= t.amt * 1.35, d = day(t.date);
-    return t.type === 'expense' && (pool[t.type + '|' + t.cat] || []).filter(x => x !== t && near(x.amt) && Math.abs(day(x.date) - d) <= 365).length >= 3
+    const sim = (pool[t.type + '|' + t.cat] || []).filter(x => x !== t && near(x.amt));
+    return t.type === 'expense' && (sim.filter(x => Math.abs(day(x.date) - d) <= 365).length >= 3 || sim.some(x => { const g = Math.abs(day(x.date) - d); return g >= 20 && g <= 40; })) // monthly, like rent or tithe (13 Dec)
       || kept.some(k => k !== t && k.type === t.type && k.cat === t.cat && nm(k) === nm(t) && near(k.amt)); };
   sp.forEach(t => { let why = null; const inc = t.type === 'income', typ = inc ? typI : typE;
     // regular income (same title 3+ times, e.g. salary) is never flagged
@@ -1565,7 +1622,7 @@ function ouScan() {
 }
 // A month's stats with left-out items taken out; skip:true when the whole period is left out
 function ouClean(m, o) { if (o.outMo.has(m.p.s)) return {...m, skip:true}; const keep = t => !o.out.has(t.id), e = m.e.filter(keep), i = m.i.filter(keep);
-  if (e.length === m.e.length && i.length === m.i.length) return m; const es = sumAmt(e), is = sumAmt(i); return {...m, e, i, tx:m.tx.filter(keep), es, is, net:is - es, rate:is ? (is - es) / is : null}; }
+  if (e.length === m.e.length && i.length === m.i.length) return m; const es = sumAmt(e), is = sumAmt(i); return {...m, e, i, tx:m.tx.filter(keep), es, is, net:is - es - (m.ss || 0), rate:is ? (m.saved || 0) / is : null}; }
 const ouNote = (always) => { const o = ouScan(), n = o.n, q = o.pend.size; if (!ouOn()) return ''; if (ouPrevOff()) return `<button type="button" class="ounote" data-ouraw="0">counting everything ›</button>`;
   return n || q || always ? `<button type="button" class="ounote" data-act="outl">${q ? `${q} possible outlier${q === 1 ? '' : 's'} to check` : n ? `excl. ${n} outlier${n === 1 ? '' : 's'}` : 'outliers'} ›</button>` : ''; };
 // Top of Stats: a prompt when a possible outlier needs a decision, and the with/without view switch
@@ -1616,18 +1673,40 @@ function outlForm() {
 function ouField() { if (!ouOn()) return ''; const v = A.avg ?? A.orig?.avg ?? '', x = A.orig ? ouScan().tx.get(A.orig.id) : null;
   const autoL = x?.auto ? (x.pend ? 'Ask me: possible outlier, still counted' : 'Auto: outlier, left out') : 'Auto';
   return `<label class="note">Count in averages<select id="a-avg"><option value=""${v === '' ? ' selected' : ''}>${autoL}</option><option value="in"${v === 'in' ? ' selected' : ''}>Always</option><option value="out"${v === 'out' ? ' selected' : ''}>Never (an outlier)</option></select></label>`; }
+// difference in rand, red when spending more (13 Dec: percentages blew up on small or monthly categories)
+const randCh = d => { d = Math.round(d); if (Math.abs(d) < 1) return '<span class="dl">—</span>'; const up = d > 0; return `<span class="dl ${up ? 'c-exp' : 'c-inc'}"><i class="tri ${up ? 'up' : 'dn'}" style="border-bottom-color:var(--${up ? 'exp' : 'inc'});border-top-color:var(--${up ? 'exp' : 'inc'})"></i>${up ? '+' : '−'}${esc(money(Math.abs(d)))}</span>`; };
+const moneyK = v => money(Math.round(v)).replace(/\s/g, ''); // short weekday labels
+const cmpCh = (a, b, good, mode) => { if (a == null || b == null || !isFinite(a) || !isFinite(b)) return chip(null);
+  if (mode === 'pct') return chip(pctCh(a, b), good);
+  const d = mode === 'pt' ? Math.round((a - b) * 100) : Math.round(a - b); if (!d) return chip(null); const up = d > 0, ok = up === good, c = ok ? 'inc' : 'exp';
+  return `<span class="dl c-${c}"><i class="tri ${up ? 'up' : 'dn'}" style="border-bottom-color:var(--${c});border-top-color:var(--${c})"></i>${up ? '+' : '−'}${mode === 'pt' ? Math.abs(d) + ' pts' : esc(money(Math.abs(d)))}</span>`; };
 const pctCh = (a, b) => b ? (a - b) / Math.abs(b) : null;
 const perL = p => S.cycleDay === 1 && p.s.slice(0, 7) === p.e.slice(0, 7) ? mLabel(p.s.slice(0, 7), true) : `${shortD(p.s)} – ${shortD(p.e)}${p.e.slice(0, 4) !== today().slice(0, 4) ? ' ' + p.e.slice(0, 4) : ''}`;
 const perS = p => S.cycleDay === 1 ? mLabel(p.s.slice(0, 7)) : mLabel(p.e.slice(0, 7));
-function chip(v, good) { if (v == null || !isFinite(v)) return '<span class="dl">—</span>'; const up = v > 0, ok = Math.abs(v) < .005 ? null : (up === good); const pc = Math.abs(Math.round(v * 100)); return `<span class="dl ${ok == null ? '' : ok ? 'c-inc' : 'c-exp'}"><i class="tri ${up ? 'up' : 'dn'}" style="${ok == null ? '' : ok ? 'border-bottom-color:var(--inc);border-top-color:var(--inc)' : 'border-bottom-color:var(--exp);border-top-color:var(--exp)'}"></i>${pc > 999 ? '999+' : pc}%</span>`; }
+function chip(v, good) { if (v == null || !isFinite(v) || Math.abs(v) < .005) return '<span class="dl">—</span>'; /* same or missing = — (Vern, 13 Dec) */ const up = v > 0, ok = Math.abs(v) < .005 ? null : (up === good); const pc = Math.abs(Math.round(v * 100)); return `<span class="dl ${ok == null ? '' : ok ? 'c-inc' : 'c-exp'}"><i class="tri ${up ? 'up' : 'dn'}" style="${ok == null ? '' : ok ? 'border-bottom-color:var(--inc);border-top-color:var(--inc)' : 'border-bottom-color:var(--exp);border-top-color:var(--exp)'}"></i>${pc > 999 ? '999+' : pc}%</span>`; }
+let statNC = [], statInf = {}; // statInf: figures the Stats info buttons explain (13 Dec: explanations moved from notes into info buttons)
+function notCountedSheet() {
+  const G = [['Unpaid', 'Not marked as paid yet, so not counted until it is.', t => !counted(t)], ['Lent and borrowed', 'Loans are tracked separately.', isLoan], ['Settle-ups', 'Paying back a shared cost.', t => !!t.settle],
+    ['Transfers and balance corrections', "Moves between your own accounts, or fixes to a balance. If one was really a purchase, change its category.", t => isOpening(t) || !!cat(t.cat).corr || !!t.xfer], ['Categories left out of spending', 'Their category is set to "Leave out of spending totals" (More › Categories).', () => true]];
+  const left = new Set(statNC.map(t => t.id)), M = n => esc(money(n));
+  const parts = G.map(([h, why, f]) => { const l = sortTx(statNC.filter(t => left.has(t.id) && f(t))); l.forEach(t => left.delete(t.id)); if (!l.length) return '';
+    return `<div class="sec" style="margin-left:0">${esc(h)}<span class="note">${M(l.reduce((a, t) => a + t.amt, 0))}</span></div><p class="note" style="margin:0 0 6px">${esc(why)}</p>${l.map(t => `<div class="upr"><span>${esc(cat(t.cat).emoji)} ${esc(t.title || cat(t.cat).name)} · ${esc(shortD(t.date))}</span><span>${M(t.amt)}</span></div>`).join('')}`; }).join('');
+  openSheet(`<h2>Not counted as spending</h2><p class="note" style="margin:0">Money that left your accounts this period but isn't in Spending.</p>${parts || '<p class="note">Nothing this period.</p>'}<button type="button" class="btn w" data-cancel style="margin-top:14px">Done</button>`, () => true);
+}
 function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) statOff = 0; try {
   const first = all().filter(spendable).map(t => t.date).sort()[0];
   if (!first) return onlyInsights ? [] : hdr('Stats') + '<div class="empty"><b>No data yet</b>Add or import transactions to see your stats.</div>';
   const M = []; for (let k = 0; k <= 24; k++) M.push(monthStats(statOff - k));
   const part = !M[0].done, Mc = part ? M.map((m, k) => k ? monthStats(m.off, M[0].days) : m) : M; // like-for-like when the period isn't over
   const OU = ouScan(); // shown figures follow Exclude outliers: earlier periods without their outliers unless Previous periods is off, this one only if Current period is on
-  const ouV = (m, k) => (k ? !ouPrevOff() : !!S.outlCur) ? ouClean(m, OU) : m, Mv = M.map(ouV), Mcv = Mc.map(ouV);
-  const has = m => m.p.e >= first && !m.skip, cur = Mv[0].skip ? M[0] : Mv[0], prev = Mcv[1], ly = Mcv[12], prevFull = Mv[1];
+  // Cards, comparisons, chart bars, merchants and year to date show real totals; only averages leave outliers out (Vern, 13 Dec).
+  // A whole period left out of averages is only faded in the chart.
+  const Mv = M.map((m, k) => (k ? !ouPrevOff() : !!S.outlCur) && ouClean(m, OU).skip ? {...m, skip:true} : m);
+  const has = m => addDays(m.p.s, 3) >= first, // only periods your data covers from (about) their start: a half-logged first period made averages too low (13 Dec: Housing usual R367)
+    cur = M[0], prev = Mc[1], ly = Mc[12], prevFull = M[1];
+  // Not counted as spending (13 Dec): money out this period that Spending leaves out, so the gap to the bank is visible
+  statNC = all().filter(t => t.type === 'expense' && t.date >= cur.p.s && t.date <= cur.end && inView(t) && !spendBase(t) && !(counted(t) && cat(t.cat).sav));
+  const ncT = statNC.reduce((a, t) => a + t.amt, 0);
   const MA = ouPrevOff() ? M : M.map(m => ouClean(m, OU)), McA = ouPrevOff() ? Mc : Mc.map(m => ouClean(m, OU)), inAvg = m => has(m) && !m.skip; // outliers left out of averages
   const curC = S.outlCur ? (c => c.skip ? cur : c)(ouClean(cur, OU)) : cur; // this period without its outliers, only if the user asked (Also in this month)
   const avgOf = (n, f, src = MA) => { const ms = src.slice(1, n + 1).filter(inAvg); return ms.length ? ms.reduce((s, m) => s + f(m), 0) / ms.length : null; };
@@ -1638,10 +1717,10 @@ function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) 
   const bigOrReg = t => SCHED.has(t.kind) || t.amt >= 1000 || OU.out.has(t.id), fixedSoFar = sumAmt(cur.e.filter(bigOrReg)), dailyFlex = sumAmt(cur.e.filter(t => !bigOrReg(t))) / Math.max(1, cur.days);
   const stillDue = sumAmt(unpaid().filter(t => t.type === 'expense' && t.date > today() && t.date <= cur.p.e));
   const proj = !cur.done && cur.days >= 5 ? fixedSoFar + stillDue + dailyFlex * cur.len : null;
-  const tile = (lbl, val, cls, good, f, extra = '') => `<div class="st"><small>${lbl}</small><b class="num ${cls}">${val}</b>
-    <div class="stc"><span>vs ${esc(perS(prev.p))}</span>${has(prev) ? chip(pctCh(f(cur), f(prev)), good) : chip(null)}</div>
-    <div class="stc"><span>vs ${esc(perS(ly.p))} ${esc(ly.p.e.slice(0, 4))}</span>${has(ly) && (ly.tx.length) ? chip(pctCh(f(cur), f(ly)), good) : chip(null)}</div>
-    <div class="stc"><span>vs 6-month avg</span>${a6(f) != null ? chip(pctCh(f(curC), a6(f)), good) : chip(null)}</div>${extra}</div>`;
+  const tile = (lbl, val, cls, good, f, extra = '', mode = 'pct', sub = '') => `<div class="st"><div class="sth"><small>${lbl}</small>${infoBtn('st' + lbl, 'About ' + lbl)}</div><b class="num ${cls}">${val}</b>${sub ? `<span class="stp">${sub}</span>` : ''}
+    <div class="stc"><span>vs ${esc(perS(prev.p))}</span>${has(prev) ? cmpCh(f(cur), f(prev), good, mode) : chip(null)}</div>
+    <div class="stc"><span>vs ${esc(perS(ly.p))} ${esc(ly.p.e.slice(0, 4))}</span>${has(ly) && (ly.tx.length) ? cmpCh(f(cur), f(ly), good, mode) : chip(null)}</div>
+    <div class="stc"><span>vs usual</span>${a6(f) != null ? cmpCh(f(curC), a6(f), good, mode) : chip(null)}</div>${extra}</div>`;
   const rateTxt = r => r == null ? '—' : Math.round(r * 100) + '%';
   // categories
   const cats = {}; const addC = (m, key) => m.e.forEach(t => { (cats[t.cat] = cats[t.cat] || {cur:0, cura:0, prev:0, avg:0, ly:0})[key] += t.amt; });
@@ -1649,55 +1728,60 @@ function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) 
   const crow = Object.entries(cats).sort((a, b) => b[1].cur - a[1].cur || b[1].avg - a[1].avg).slice(0, 12);
   const jump = Object.entries(cats).map(([k, v]) => [k, v.cura - v.avg]).sort((a, b) => b[1] - a[1])[0], drop = Object.entries(cats).map(([k, v]) => [k, v.cura - v.avg]).sort((a, b) => a[1] - b[1])[0];
   // 12-month chart
-  const ch = [cur, ...Mv.slice(1, 12)].reverse(), cmx = Math.max(...ch.map(m => Math.max(m.es, m.is)), 1), avgSp = avgOf(12, m => m.es);
+  const ch = Mv.slice(0, 12).reverse(), cmx = Math.max(...ch.map(m => Math.max(m.es, m.is)), 1), avgSp = avgOf(12, m => m.es);
   // habits: weekday averages over the selected month and the 5 before it
+  // Everyday spending (13 Dec): same rule as Spending pace, so rent/bond (Leave out of Spending pace) and repeating bills don't swamp the habits card
+  const po = paceOpt(), evd = t => !cat(t.cat).noPace && !(po.bills && REPEAT.has(t.kind) && !t.rep?.until), ev = m => m.e.filter(evd);
   const H = [curC, ...MA.slice(1, 6)].filter(inAvg), wd = Array(7).fill(0), wn = Array(7).fill(0);
-  H.forEach(m => { for (let d = 0; d < m.days; d++) { const ds = addDays(m.p.s, d); if (ds < first) continue; wn[parse(ds).getDay()]++; } m.e.forEach(t => wd[parse(t.date).getDay()] += t.amt); });
+  H.forEach(m => { for (let d = 0; d < m.days; d++) { const ds = addDays(m.p.s, d); if (ds < first) continue; wn[parse(ds).getDay()]++; } ev(m).forEach(t => wd[parse(t.date).getDay()] += t.amt); });
   const wavg = wd.map((v, i) => wn[i] ? v / wn[i] : 0), wmx = Math.max(...wavg, 1), order = [1, 2, 3, 4, 5, 6, 0], WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const busiest = order.reduce((a, b) => wavg[b] > wavg[a] ? b : a, 1), wkendShare = (wd[0] + wd[6]) / (wd.reduce((a, b) => a + b, 0) || 1);
-  const spendDays = new Set(cur.e.map(t => t.date)), noSpend = cur.days - spendDays.size;
+  const curE = ev(cur), curEs = sumAmt(curE), perDay = cur.days ? Math.round(curEs / cur.days) : 0, spendDays = new Set(curE.map(t => t.date)), noSpend = cur.days - spendDays.size;
+  const usualDay = avgOf(6, m => m.days ? sumAmt(ev(m)) / m.days : 0, McA), med = (a => a.length ? (a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : 0)(curE.map(t => t.amt).sort((a, b) => a - b));
   const big = cur.e.slice().sort((a, b) => b.amt - a.amt)[0];
   // merchants over last 3 months incl. current
-  const mer = {}; [cur, ...Mv.slice(1, 3)].forEach(m => m.e.forEach(t => { const k = (t.title || cat(t.cat).name).trim(); const o = mer[k.toLowerCase()] = mer[k.toLowerCase()] || {name:k, n:0, amt:0, cat:t.cat}; o.n++; o.amt += t.amt; }));
+  const mer = {}; M.slice(0, 3).forEach(m => m.e.forEach(t => { const k = (t.title || cat(t.cat).name).trim(); const o = mer[k.toLowerCase()] = mer[k.toLowerCase()] || {name:k, n:0, amt:0, cat:t.cat}; o.n++; o.amt += t.amt; }));
   const topAmt = Object.values(mer).sort((a, b) => b.amt - a.amt).slice(0, 5), topN = Object.values(mer).sort((a, b) => b.n - a.n || b.amt - a.amt).slice(0, 5);
-  // fixed vs flexible
-  const fixed = sumAmt(cur.e.filter(t => SCHED.has(t.kind))), flex = cur.es - fixed;
   // income sources
   const inc = {}; cur.i.forEach(t => inc[t.cat] = (inc[t.cat] || 0) + t.amt);
   // year to date (calendar)
-  const ref = cur.end, y = +ref.slice(0, 4), ouK = t => !OU.out.has(t.id) || (t.date >= cur.p.s ? !S.outlCur : ouPrevOff()), ytd = all().filter(t => spendable(t) && ouK(t) && t.date >= y + '-01-01' && t.date <= ref), lytd = all().filter(t => spendable(t) && ouK(t) && t.date >= (y - 1) + '-01-01' && t.date <= (y - 1) + ref.slice(4));
+  const ref = cur.end, y = +ref.slice(0, 4), ytd = all().filter(t => spendable(t) && t.date >= y + '-01-01' && t.date <= ref), lytd = addDays((y - 1) + '-01-01', 3) >= first ? all().filter(t => spendable(t) && t.date >= (y - 1) + '-01-01' && t.date <= (y - 1) + ref.slice(4)) : [];
   const ytdE = sumAmt(ytd.filter(t => t.type === 'expense')), ytdI = sumAmt(ytd.filter(t => t.type === 'income')), lyE = sumAmt(lytd.filter(t => t.type === 'expense')), lyI = sumAmt(lytd.filter(t => t.type === 'income'));
-  const avgRow = (lbl, f, fmt = v => esc(money(Math.round(v)))) => `<tr><td>${lbl}</td>${[3, 6, 12].map(n => { const v = avgOf(n, f); return `<td class="num">${v == null ? '—' : fmt(v)}</td>`; }).join('')}</tr>`;
+  const avgRow = (lbl, f, fmt = v => esc(money(Math.round(v)))) => `<tr><td>${lbl}</td>${[3, 6, 12].map(n => { const v = n === 3 || nHave >= n ? avgOf(n, f) : null; return `<td class="num">${v == null ? '—' : fmt(v)}</td>`; }).join('')}</tr>`;
   const highlights = [
-    !cur.done && proj != null ? `On track to spend about <b>${esc(money(Math.round(proj / 10) * 10))}</b> this period${has(prevFull) ? ` (last period: ${esc(money(Math.round(prevFull.es)))})` : ''}. That counts regular and large payments once and your everyday pace for the rest.` : !cur.done ? `A spending projection appears after 5 days of the period.` : '',
+    !cur.done && proj != null ? `On track to spend about <b>${esc(money(Math.round(proj / 10) * 10))}</b> this period${has(prevFull) ? ` (last period: ${esc(money(Math.round(prevFull.es)))})` : ''}.` : !cur.done ? `A spending projection appears after 5 days of the period.` : '',
     !cur.done && has(prev) ? `By day ${pd} you've spent <b>${esc(money(cur.es))}</b>, vs ${esc(money(prevTo))} at the same point last period.` : '',
     jump && jump[1] > 50 ? `Biggest rise vs your ${part ? 'usual spend by this point' : '6-month average'}: <b>${esc(cat(jump[0]).name)}</b>, up ${esc(money(Math.round(jump[1])))}.` : '',
     drop && drop[1] < -50 ? `Biggest saving vs ${part ? 'usual by this point' : 'average'}: <b>${esc(cat(drop[0]).name)}</b>, down ${esc(money(Math.round(-drop[1])))}.` : '',
     cur.days ? `<b>${noSpend}</b> no-spend day${noSpend === 1 ? '' : 's'} out of ${cur.days}${part ? ' so far' : ''}.` : '',
     big ? `Largest expense: <b>${esc(big.title || cat(big.cat).name)}</b>, ${esc(money(big.amt))} on ${esc(shortD(big.date))}.` : '',
-    wavg[busiest] ? `You spend most on <b>${WD[busiest]}s</b> (about ${esc(money(Math.round(wavg[busiest])))} a day); ${Math.round(wkendShare * 100)}% of spending is on weekends.` : ''
+    wavg[busiest] ? `You spend most on <b>${['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'][busiest]}</b> (about ${esc(money(Math.round(wavg[busiest])))} a day); ${Math.round(wkendShare * 100)}% of spending is on weekends.` : ''
   ].filter(Boolean);
   if (onlyInsights) return highlights.filter(h => !/projection appears/.test(h));
-  return hdr('Stats') + `<div class="months" style="justify-content:space-between"><button data-soff="-1">‹</button><button class="on">${esc(perL(cur.p))}${cur.done ? '' : ' · so far'}</button><button data-soff="1"${statOff >= 0 ? ' disabled style="opacity:.3"' : ''}>›</button></div>${ouBar(OU)}
+  const ouUse = ouOn() && !ouPrevOff(), card = (f, kind) => ({prev:has(prev) ? f(prev) : null, prevL:perL(prev.p), prevS:perS(prev.p), cur:f(cur), usual:a6(f),
+    months:[1, 2, 3, 4, 5, 6].map(k => ({l:perL(Mc[k].p), v:inAvg(McA[k]) ? f(McA[k]) : null, why:!has(Mc[k]) ? (Mc[k].p.e < first ? 'no data' : 'only partly logged') : McA[k].skip ? 'left out by you' : ''})).filter(x => x.why !== 'no data'),
+    outl:ouUse && kind ? [1, 2, 3, 4, 5, 6].filter(k => inAvg(McA[k])).flatMap(k => (kind === 'both' ? [...Mc[k].e, ...Mc[k].i] : Mc[k][kind]).filter(t => OU.out.has(t.id))).map(t => [t.title || cat(t.cat).name, t.amt, t.date]) : []});
+  statInf = {ncT, proj, first, part, days:cur.days, avgSp, nHave, ou:ouUse ? OU.n : 0, outCur:!!S.outlCur,
+    cards:{Spending:card(m => m.es, 'e'), Income:card(m => m.is, 'i'), Net:card(m => m.net, 'both'), Saved:card(m => m.rate, '')}};
+  return hdr('Stats', false, infoBtn('stats', 'About Stats')) + `<div class="months" style="justify-content:space-between"><button data-soff="-1">‹</button><button class="on">${esc(perL(cur.p))}${cur.done ? '' : ' · so far'}</button><button data-soff="1"${statOff >= 0 ? ' disabled style="opacity:.3"' : ''}>›</button></div>${ouBar(OU)}
   <div class="col">
-  <div class="card"><div class="sec" style="margin-top:0">Highlights</div><ul class="hl">${highlights.map(h => `<li>${h}</li>`).join('')}</ul></div>
-  <div class="stg">${tile('Spending', esc(money(cur.es)), 'c-exp', false, m => m.es, proj != null ? `<div class="stc"><span>Projected</span><span class="dl">${esc(money(Math.round(proj)))}</span></div>` : '')}${tile('Income', esc(money(cur.is)), 'c-inc', true, m => m.is)}${tile('Net', `${cur.net >= 0 ? '+' : ''}${esc(money(cur.net))}`, cur.net < 0 ? 'c-exp' : '', true, m => m.net)}${tile('Saved', rateTxt(cur.rate), '', true, m => m.rate ?? 0)}</div>${part ? `<p class="note" style="margin:-4px 0 0">This period isn't over, so comparisons use the same first ${cur.days} day${cur.days === 1 ? '' : 's'} of each earlier period.</p>` : ''}
-  <div class="card"><div class="sec" style="margin-top:0">Last 12 periods<span class="legend" style="margin:0"><span><i style="background:var(--inc)"></i>In</span><span><i style="background:var(--exp)"></i>Out</span></span></div>
-    <div class="mch">${avgSp ? `<s style="bottom:calc(22px + ${avgSp / cmx * 100}% * (1 - 22 / 160))" title="12-period average spending"></s>` : ''}${ch.map(m => `<div class="${m.off === statOff ? 'on' : ''}"${m.skip ? ' style="opacity:.4"' : ''} title="${esc(perL(m.p))}: in ${esc(money(m.is))}, out ${esc(money(m.es))}${m.skip ? ' (left out as an outlier)' : ''}"><span><i style="height:${m.is / cmx * 100}%;background:var(--inc)"></i><i style="height:${m.es / cmx * 100}%;background:var(--exp)"></i></span><em>${esc(perS(m.p).slice(0, 3))}</em></div>`).join('')}</div>
-    ${avgSp ? `<p class="note" style="margin:6px 0 0">Dashed line: average spending over the complete periods before this one (${esc(money(Math.round(avgSp)))}). ${ouNote()}</p>` : ''}</div>
-  <div class="card"><div class="sec" style="margin-top:0">Averages<span class="note">complete periods before this one ${ouNote(true)}</span></div><div class="scroll"><table><thead><tr><th></th>${[3, 6, 12].map(n => `<th>${n} mo${nHave < n ? '*' : ''}</th>`).join('')}</tr></thead><tbody>${avgRow('Spending', m => m.es)}${avgRow('Income', m => m.is)}${avgRow('Net', m => m.net)}${avgRow('Saved', m => m.rate ?? 0, v => Math.round(v * 100) + '%')}${avgRow('Per day', m => m.days ? m.es / m.days : 0)}${avgRow('Transactions', m => m.e.length, v => Math.round(v))}</tbody></table></div>${nHave < 12 ? `<p class="note" style="margin:6px 0 0">* Only ${nHave} complete period${nHave === 1 ? '' : 's'} of data so far, so these use what's there.</p>` : ''}</div>
-  <div class="card"><div class="sec" style="margin-top:0">Categories</div><div class="scroll"><table><thead><tr><th>Category</th><th>Now</th><th class="nl">Last</th><th>${part ? 'Avg, same days' : '6-mo avg'}</th><th>vs avg</th></tr></thead><tbody>${crow.map(([k, v]) => `<tr><td><span class="tcat">${esc(cat(k).emoji || '')} ${esc(cat(k).name)}</span></td><td class="num">${esc(money(Math.round(v.cur)))}</td><td class="num nl">${esc(money(Math.round(v.prev)))}</td><td class="num">${esc(money(Math.round(v.avg)))}</td><td>${chip(pctCh(v.cur, v.avg), false)}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="card"><div class="sec" style="margin-top:0">Spending habits</div>
-    <div class="duo" style="margin-bottom:12px"><div class="mini"><small>Per day</small><b class="num">${esc(money(cur.days ? Math.round(cur.es / cur.days) : 0))}</b></div><div class="mini"><small>No-spend days</small><b class="num">${noSpend} / ${cur.days}</b></div><div class="mini"><small>Transactions</small><b class="num">${cur.e.length}</b></div><div class="mini"><small>Average size</small><b class="num">${esc(money(cur.e.length ? Math.round(cur.es / cur.e.length) : 0))}</b></div></div>
-    <div class="sec" style="margin:4px 0 8px;font-size:15px">Average spend by weekday <span class="note">last 6 periods</span></div>
-    <div class="wk">${order.map(i => `<div class="${i === busiest ? 'on' : ''}"><span><i style="height:${wavg[i] / wmx * 100}%"></i></span><b class="num">${esc(money(Math.round(wavg[i])).replace(/\s/g, ''))}</b><em>${WD[i]}</em></div>`).join('')}</div>
-    <div class="sec" style="margin:14px 0 6px;font-size:15px">Regular vs one-off <span class="note">this period</span></div>
-    <div class="split"><i style="width:${cur.es ? fixed / cur.es * 100 : 0}%"></i></div><div class="mr" style="margin-top:6px"><span><i class="sw" style="background:var(--acct)"></i>Regular payments</span><b class="num">${esc(money(fixed))}</b></div><div class="mr"><span><i class="sw" style="background:var(--card2)"></i>One-off</span><b class="num">${esc(money(flex))}</b></div></div>
-  <div class="card"><div class="sec" style="margin-top:0">Where your money goes <span class="note">last 3 periods</span></div>
+  <div class="card"><div class="sec" style="margin-top:0">Highlights<span class="opth">${infoBtn('sthl', 'About highlights')}</span></div><ul class="hl">${highlights.map(h => `<li>${h}</li>`).join('')}</ul></div>
+  <div class="stg">${tile('Spending', esc(money(cur.es)), 'c-exp', false, m => m.es, (proj != null ? `<div class="stc"><span>Projected</span><span class="dl">${esc(money(Math.round(proj / 10) * 10))}</span></div>` : '') + (cur.ss ? `<div class="stc"><span>To savings</span><span class="dl">${esc(money(cur.ss))}</span></div>` : ''))}${tile('Income', esc(money(cur.is)), 'c-inc', true, m => m.is)}${tile('Net', `${cur.net >= 0 ? '+' : ''}${esc(money(cur.net))}`, cur.net < 0 ? 'c-exp' : '', true, m => m.net, '', 'rand')}${tile('Saved', `${cur.saved < 0 ? '−' : ''}${esc(money(Math.round(Math.abs(cur.saved || 0))))}`, '', true, m => m.rate, '', 'pt', cur.rate != null ? `${rateTxt(cur.rate)} of income` : '') /* amount, with % of income under it (Vern, 13 Dec) */}</div>
+  <div class="card"><div class="sec" style="margin-top:0">Last 12 periods<span class="opth"><span class="legend" style="margin:0"><span><i style="background:var(--inc)"></i>In</span><span><i style="background:var(--exp)"></i>Out</span></span>${infoBtn('stchart', 'About this chart')}</span></div>
+    <div class="mch">${avgSp ? `<s style="bottom:calc(22px + ${avgSp / cmx * 100}% * (1 - 22 / 160))" title="12-period average spending"></s>` : ''}${ch.map(m => `<div class="${m.off === statOff ? 'on' : ''}"${m.skip || !has(m) ? ' style="opacity:.4"' : ''} title="${esc(perL(m.p))}: in ${esc(money(m.is))}, out ${esc(money(m.es))}${m.skip ? ' (left out of averages as an outlier)' : !has(m) && m.p.e >= first ? ' (only partly logged, left out of averages)' : ''}"><span>${m.p.e < first ? '' : `<i style="height:${m.is / cmx * 100}%;background:var(--inc)"></i><i style="height:${m.es / cmx * 100}%;background:var(--exp)"></i>`}</span><em>${esc(perS(m.p).slice(0, 3))}</em></div>`).join('')}</div>
+</div>
+  <div class="card"><div class="sec" style="margin-top:0">Averages<span class="opth"><span class="note">${ouNote(true)}</span>${infoBtn('stavg', 'About averages')}</span></div><div class="scroll"><table><thead><tr><th></th>${[3, 6, 12].map(n => `<th>${n} mo${n === 3 && nHave && nHave < 3 ? '*' : ''}</th>`).join('')}</tr></thead><tbody>${avgRow('Spending', m => m.es)}${avgRow('Income', m => m.is)}${avgRow('Net', m => m.net)}${avgRow('Saved', m => m.rate ?? 0, v => Math.round(v * 100) + '%')}${avgRow('Per day', m => m.days ? m.es / m.days : 0)}${avgRow('Transactions', m => m.e.length, v => Math.round(v))}</tbody></table></div></div>
+  <div class="card"><div class="sec" style="margin-top:0">Categories<span class="opth">${infoBtn('stcats', 'About categories')}</span></div><div class="scroll"><table class="ctab"><thead><tr><th>Category</th><th>Now</th><th class="nl">Last</th><th>Usual</th><th>Difference</th></tr></thead><tbody>${crow.map(([k, v]) => `<tr><td><span class="tcat">${esc(cat(k).emoji || '')} ${esc(cat(k).name)}</span></td><td class="num">${esc(money(Math.round(v.cur)))}</td><td class="num nl">${esc(money(Math.round(v.prev)))}</td><td class="num">${v.avg >= 1 ? esc(money(Math.round(v.avg))) : '—'}</td><td>${v.avg >= 1 ? randCh(v.cura - v.avg) : '<span class="dl">—</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card evd"><div class="sec" style="margin-top:0">Everyday spending<span class="opth"><span class="note">this period</span>${infoBtn('sthabits', 'About everyday spending')}</span></div>
+    <div class="evh"><b class="num">${esc(money(perDay))}</b><span>a day</span></div>
+    ${usualDay ? `<div class="evc ${perDay - usualDay > 0 ? 'c-exp' : 'c-inc'}">${Math.abs(Math.round(perDay - usualDay)) < 1 ? 'Same as usual' : `${esc(money(Math.abs(Math.round(perDay - usualDay))))} ${perDay > usualDay ? 'more' : 'less'} than usual`} <span class="note">(usual ${esc(money(Math.round(usualDay)))} a day)</span></div>` : ''}
+    <div class="evs"><div><b class="num">${noSpend}<small> of ${cur.days}</small></b><span>no-spend days</span></div><div><b class="num">${esc(money(Math.round(med)))}</b><span>typical buy · ${pl(curE.length, 'buy', 'buys')}</span></div></div>
+    <div class="evw"><span>Average a day, by weekday</span><span class="note">last 6 periods</span></div>
+    <div class="wk">${order.map(i => `<div class="${i === busiest ? 'on' : ''}"><span><b class="num">${esc(moneyK(wavg[i]))}</b><i style="height:${wavg[i] / wmx * 100}%"></i></span><em>${WD[i]}</em></div>`).join('')}</div></div>
+  <div class="card"><div class="sec" style="margin-top:0">Where your money goes<span class="opth"><span class="note">last 3 periods</span>${infoBtn('stwhere', 'About where your money goes')}</span></div>
     <div class="two2"><div><div class="note" style="margin-bottom:6px">Most spent</div>${topAmt.map(m => `<div class="mr"><span>${esc(cat(m.cat).emoji || '')} ${esc(m.name)}</span><b class="num">${esc(money(Math.round(m.amt)))}</b></div>`).join('')}</div><div><div class="note" style="margin-bottom:6px">Most often</div>${topN.map(m => `<div class="mr"><span>${esc(cat(m.cat).emoji || '')} ${esc(m.name)}</span><b class="num">${m.n}×</b></div>`).join('')}</div></div></div>
   <div class="duo"><div class="card"><div class="sec" style="margin-top:0;font-size:16px">Income sources</div>${Object.entries(inc).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="mr"><span>${esc(cat(k).emoji || '')} ${esc(cat(k).name)}</span><b class="num">${esc(money(v))}</b></div>`).join('') || '<p class="note">None this period.</p>'}</div>
-    <div class="card"><div class="sec" style="margin-top:0;font-size:16px">Year to date</div><div class="mr"><span>Spent</span><b class="num c-exp">${esc(money(ytdE))}</b></div><div class="stc"><span>vs ${y - 1}</span>${lyE ? chip(pctCh(ytdE, lyE), false) : chip(null)}</div><div class="mr" style="margin-top:6px"><span>Earned</span><b class="num c-inc">${esc(money(ytdI))}</b></div><div class="stc"><span>vs ${y - 1}</span>${lyI ? chip(pctCh(ytdI, lyI), true) : chip(null)}</div></div></div>
-  <p class="note">Transfers, balance corrections and lent/borrowed money are left out. Periods follow your month start (day ${S.cycleDay}). "—" means there's no data to compare yet${first ? `; your data starts ${esc(shortD(first))} ${first.slice(0, 4)}` : ''}.</p>
+    <div class="card"><div class="sec" style="margin-top:0;font-size:16px">Year to date<span class="opth">${infoBtn('stytd', 'About year to date')}</span></div><div class="mr"><span>Spent</span><b class="num c-exp">${esc(money(ytdE))}</b></div><div class="stc"><span>vs ${y - 1}</span>${lyE ? chip(pctCh(ytdE, lyE), false) : chip(null)}</div><div class="mr" style="margin-top:6px"><span>Earned</span><b class="num c-inc">${esc(money(ytdI))}</b></div><div class="stc"><span>vs ${y - 1}</span>${lyI ? chip(pctCh(ytdI, lyI), true) : chip(null)}</div></div></div>
   </div>`;
 } finally { statOff = keepOff; } }
 function renderMore() {
@@ -1707,8 +1791,7 @@ function renderMore() {
     ['goals','🎯','Goals',S.goals.length + ' goals'],['subscriptions','🔁','Subscriptions','Recurring costs'],['scheduled','🗓️','Scheduled','Upcoming & overdue'],['loans','🤝','Lent & borrowed','Money owed'],['accounts','🏦','Accounts',S.accounts.length + ' accounts'],['categories','🏷️','Categories',S.cats.length + ' categories'],['allspending','📊','All spending','Month by month']]
     .filter(([k]) => !onBar(k)).concat(bizOn() ? [['clients','👥','Clients',pl(S.clients.length, 'client', 'clients')]] : []).concat([['guides','🧭','Guides','How every feature works'], ['prefs','⚙️','Settings','Theme, layout, backups and more']]);
   if (canSync()) T.push(['!feedback','💬','Send feedback','Ideas & problems']); if (isOwner()) T.push(['inbox','📥','Feedback inbox', IB.items ? (ibOpen() ? ibOpen() + ' new' : 'Nothing new') : 'From your friends']);
-  const fbNote = mode === 'db' ? `<p class="note" style="margin-top:16px">Sending feedback to Vern isn't available in Claude mode. To send feedback, use ZARly without Claude.</p>` : '';
-  return hdr('More') + `<div class="tiles">${T.map(([p, e, n, s]) => `<button class="tile" ${p[0] === '!' ? `data-act="${p.slice(1)}"` : `data-go="${p}"`}><span>${e}</span><b>${esc(n)}</b><small>${esc(s)}</small></button>`).join('')}</div>${fbNote}`;
+  return hdr('More', false, mode === 'db' ? infoBtn('more', 'About More') : '') + `<div class="tiles">${T.map(([p, e, n, s]) => `<button class="tile" ${p[0] === '!' ? `data-act="${p.slice(1)}"` : `data-go="${p}"`}><span>${e}</span><b>${esc(n)}</b><small>${esc(s)}</small></button>`).join('')}</div>`;
 }
 // Settings opens as a list of groups (route.a = group key); each group is its own page. Groups that don't apply here are left out.
 const OPT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>';
@@ -1716,35 +1799,59 @@ const OPT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const INFO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
 const infoBtn = (key, label) => `<button type="button" class="cardopt" data-info="${key}" aria-label="${esc(label)}" title="${esc(label)}">${INFO_ICON}</button>`;
 const INFO = {
+  inbox:['Feedback inbox', () => `<p>Ideas and problems your friends send from More › Send feedback. Mark each one done when you've dealt with it.</p>${window.VFAndroid?.feedbackWatch ? '<p>Alerts for new feedback: Settings › Notifications.</p>' : ''}`],
+  more:['More', `<p>Sending feedback to Vern isn't available in Claude mode. To send feedback, use ZARly without Claude.</p>`],
+  bizset:['Business', `<p><b>Business money:</b> mark business accounts in More › Accounts (<b>Business account</b>): everything in them counts as business. In your other accounts, choose <b>Business</b> when you add a transaction.</p><p><b>Tax set-aside:</b> ZARly doesn't work out your tax: ask your accountant, or check SARS's tables, for a percentage that suits you. Provisional tax is due at the end of August and the end of February. A savings pocket works well as the tax pocket.</p><p>Reminders for provisional tax and your salary: Settings › Notifications › Business reminders.</p>`],
+  dataset:['Backup', () => `<p>${IS_PHONE || IS_WEB ? (syOn() ? 'Saved on this phone and works offline; changes sync to your account when you are online.' : 'Saved on this phone only and works offline. Turn on sync above, or back it up now and then with Export as CSV (restore it with Import from Cashew).') + ' Long-press the app icon and choose Switch mode to use your Claude account instead.' : mode === 'db' ? 'Your data is saved privately to your Claude account and syncs across your devices. Only you can see it.' : esc(status || 'Saved in this browser only.')}</p>`],
+  stats:['About Stats', () => { const f = statInf.first, n = statInf.ou; return `<p>Each card's ⓘ shows what it counts and exactly what it's compared with.</p><p>Periods follow your month start (day ${S.cycleDay}).${statInf.part ? ` This period isn't over, so comparisons use the same first ${statInf.days} day${statInf.days === 1 ? '' : 's'} of each earlier period.` : ''}</p><p>"—" means there's no data to compare yet${f ? `; your data starts ${esc(shortD(f))} ${f.slice(0, 4)}` : ''}.</p><p>Cards and totals count everything. ${ouOn() && !ouPrevOff() ? ` Only averages ("vs usual") leave outliers out${n ? `: ${n} right now` : ''}.` : ''}</p>`; }],
+  stchart:['Last 12 periods', () => `<p>Money in and out for each period.</p>${statInf.avgSp ? `<p><b>Dashed line:</b> average spending over the complete periods before this one (${esc(money(Math.round(statInf.avgSp)))})${ouOn() && !ouPrevOff() ? ', with outliers left out' : ''}.</p>` : ''}<p>A faded bar is a period left out of averages: one you left out as an outlier, or your first, only partly logged period.</p>`],
+  sthabits:['Everyday spending', `<p>Day-to-day spending only: the same as Spending pace. Categories set to <b>Leave out of Spending pace</b> (like rent or a bond) are left out, and so are repeating bills if Spending pace leaves them out.</p><p><b>A day:</b> everyday spending this period divided by its days so far, against your usual: the average over the last 6 complete periods.</p><p><b>No-spend days:</b> days with no everyday spending.</p><p><b>Typical buy:</b> the middle amount of your everyday buys this period, so one big buy doesn't skew it.</p><p><b>By weekday:</b> what you usually spend on each day of the week, over the last 6 periods. The busiest day is darker.</p>`],
+  stcats:['Categories', () => `<p>Your biggest categories this period. <b>Last</b> is the previous period${statInf.part ? ' up to the same day' : ''}.</p><p><b>Usual</b> is your average over the last 6 complete periods${statInf.part ? `, counting only their first ${statInf.days} day${statInf.days === 1 ? '' : 's'} so it matches this period so far` : ''}${ouOn() && !ouPrevOff() ? ', with outliers left out' : ''}. <b>Difference</b> is how far this period is above or below that. "—" means no difference, or nothing to compare with yet.</p>`],
+  stSpending:['Spending', () => stCard('Spending', `<p><b>Counts:</b> money you paid out in this money month.</p><p><b>Left out:</b> transfers between your accounts, balance corrections, money lent or borrowed and paying it back, payments not made yet, Savings category payments (see Net), and categories set to <b>Leave out of spending totals</b>.</p>${statInf.ncT ? `<p>This period that's <b>${esc(money(statInf.ncT))}</b>. <button type="button" class="ounote" data-act="notcounted" style="margin:0">See what isn't counted ›</button></p>` : ''}${statInf.proj != null ? `<p><b>Projected</b> (${esc(money(Math.round(statInf.proj / 10) * 10))}) is where this period is heading: scheduled and repeating payments, anything of R1 000 or more, and outliers count once, as they are; payments still due this period are added; the rest of your spending so far becomes a daily pace for the whole period.</p>` : ''}`)],
+  stIncome:['Income', () => stCard('Income', `<p><b>Counts:</b> money that came in during this money month. A salary paid early counts towards the month it was due.</p><p><b>Left out:</b> transfers between your accounts, balance corrections, and money lent or borrowed coming back.</p>`)],
+  stNet:['Net', () => stCard('Net', `<p><b>Net</b> = Income − Spending − payments to the Savings category (that money is gone from your accounts, even though it isn't spending).</p><p>Transfers into your own savings pockets don't lower Net: the money is still yours.</p>`)],
+  stSaved:['Saved', () => stCard('Saved', `<p><b>Saved</b> = what went into your savings pockets (in minus out) plus Savings category payments. Under it, that amount as a share of Income. The comparisons use that share, in percentage points.</p>`)],
+  sthl:['Highlights', () => `<p><b>On track to spend:</b> scheduled and repeating payments, anything of R1 000 or more, and outliers count once, as they are. Payments still due this period are added. The rest of your spending so far becomes a daily pace for the whole period. It appears after 5 days of the period.</p><p><b>By day N:</b> what you'd spent by the same day last period.</p><p><b>Biggest rise / saving:</b> the category furthest above or below its usual${statInf.part ? ' by this point in the period' : ''} (average of the last 6 complete periods, outliers left out).</p><p><b>No-spend days</b> and <b>you spend most on</b> use everyday spending, like the Everyday spending card. <b>Largest expense</b> counts everything.</p>`],
+  stwhere:['Where your money goes', `<p>This period and the two before it, with everything counted, outliers included.</p><p>Spending is grouped by name: the title you gave it, or the category when there's no title. So untitled grocery buys show as <b>Groceries</b>, and <b>Dinnerbox</b> is listed on its own.</p><p><b>Most spent</b> adds up the amounts; <b>Most often</b> counts how many times.</p>`],
+  stytd:['Year to date', () => `<p>1 January to today (or to the end of the period you're looking at), with everything counted, outliers included.</p><p><b>vs ${new Date().getFullYear() - 1}</b> compares with the same dates last year. It shows "—" unless your data covers last year from 1 January${statInf.first ? `; yours starts ${esc(shortD(statInf.first))} ${statInf.first.slice(0, 4)}` : ''}.</p>`],
+  stavg:['Averages', () => `<p>Averages over the last 3, 6 and 12 complete periods before this one.${ouOn() && !ouPrevOff() ? ' Outliers are left out.' : ''}</p>${statInf.nHave < 12 ? `<p>Only ${statInf.nHave} complete period${statInf.nHave === 1 ? '' : 's'} of data so far, so longer averages show "—"${statInf.nHave < 3 && statInf.nHave ? ' and <b>3 mo*</b> uses what\'s there' : ''}.</p>` : ''}`],
   bizprofit:['Profit', `<p>Business income minus business costs this money month, so far. <b>Margin</b> is the share of income you keep.</p><p><b>Usual</b> is your average profit over the last 6 full money months with business activity. The bars show the last 6 months.</p><p><b>Business money</b> is everything in a business account, plus transactions you tagged Business. Transfers, loans and categories left out of spending totals don't count.</p>`],
   invoices:['Unpaid invoices', `<p>Business income you're still waiting for: transactions added as <b>Income</b>, type <b>Upcoming</b>, as Business. Overdue ones are past their date.</p><p>Tap <b>Received</b> when the money arrives; it then counts towards profit.</p>`],
   tax:['Tax set-aside', `<p>Your chosen percentage of business income received this tax year (1 March to the end of February), against what's gone into your tax pocket.</p><p><b>Set aside</b> counts money into the pocket, minus transfers back out. Payments from the pocket to SARS show as <b>paid to SARS</b> and don't reduce what you've set aside.</p><p>ZARly doesn't calculate your tax. The percentage is yours to choose, in Settings › Business. Provisional tax is due at the end of August and the end of February.</p>`],
   salary:['Your salary', `<p>A set amount from your business account to your personal account each money month. It keeps your personal budget steady while business income goes up and down.</p><p>It counts transfers between those two accounts this money month. Set the accounts and amount in Settings › Business.</p>`],
-  clients:['Clients', `<p>Business income for each client this tax year (1 March to the end of February), as a share of all client income. Tap a client for their transactions and what's unpaid.</p><p>Tag income with a client on the Add transaction page. Manage clients in More › Clients.</p>`],
+  clients:['Clients', `<p>Business income for each client this tax year (1 March to the end of February), as a share of all client income. Tap a client for their transactions and what's unpaid.</p><p>Tag business income (and costs, if you like) with a client on the Add transaction page. Manage clients in More › Clients.</p>`],
   bizins:['Business insights', `<p>Things worth knowing about your business this money month: profit against your usual month, how much of each rand you keep, a lean month, overdue invoices, relying on one client, costs that jumped, and tax still to set aside.</p><p>They use your business money only, and need a month or two of history.</p>`],
   savings:['Savings', `<p>What went into your <b>savings pockets</b> this money month: money in, minus money taken out. Interest paid into a pocket counts too.</p>
     <p><b>% of income</b> compares that with your income this month in your other accounts (transfers between your own accounts aren't income).</p>
     <p><b>Usual</b> is the average of your last 6 full money months that had pocket activity. The bars show the last 6 months, this one last.</p>
     <p>Which accounts are pockets: More › Accounts, account type <b>Savings pocket</b>. When Home is filtered to one bank or account, this card follows it.</p>`],
-  goals:['Goals and savings plans', `<p>A goal's progress is either the balance of a <b>savings pocket</b> you link to it, or the transactions you tag to it.</p>
-    <p>A <b>savings plan</b> says how much to put away each money month (or week): a set amount, or worked out from the target and date. The goal then shows how much is in this period, and whether you're on track, behind or ahead. With a set amount, missed money shows as behind and extra counts towards later periods.</p>
+  goals:['Goals and savings plans', `<p>A goal's progress is one of: the balance of a <b>savings pocket</b> you link to it; <b>All savings</b>, everything that went into your pockets or the Savings category from the start of the money month you set the goal; or the transactions you tag to it on the Add transaction page.</p>
+    <p>A <b>savings plan</b> says how much to put away each money month (or week): a set amount, or worked out from the target and date. The goal then shows how much is in this period, and whether you're on track, behind or ahead. With a set amount, missed money shows as behind and extra counts towards later periods. Leave the target empty and the goal is simply to save that amount each money month (or week).</p>
     <p>What a plan still needs this period is held back in <b>Free to spend</b> (switch it off in Free to spend's options). <b>Savings plan reminders</b> live in Settings › Notifications.</p>
     <p>Tap a goal, then <b>Move money</b> to transfer into its pocket. Edit a goal to link a pocket or set a plan.</p>`],
   pace:['Spending pace', `<p>Your everyday spending this week (Monday to Sunday), compared with your <b>usual week</b>: the average of your last 8 full weeks, with outliers left out. Set a weekly target in the card's options to compare with that instead.</p>
     <p><b>What counts:</b> every expense, in every category, except:</p><ul>
     <li>Repeating payments with no end date, like subscriptions, rent or insurance (you can include them in the card's options). Payments with an end date, like Payflex, do count.</li>
     <li>Money you lent or borrowed, and loan repayments.</li>
-    <li>Categories set to <b>Leave out of spending totals</b>: tap a category in Categories to change it.</li>
+    <li>Categories set to <b>Leave out of Spending pace</b> (for big fixed costs like rent) or <b>Leave out of spending totals</b>: tap a category in Categories to change it.</li>
     <li>Upcoming payments, until they're marked paid.</li>
     <li>Other accounts, when Home is filtered to one bank or account: tap it in the Accounts card on Home to filter, tap again to show all.</li></ul>
     <p>The bar turns red once you go over.</p>`],
   heatmap:['Spending heat map', `<p>Your last 4 weeks, one square per day, ending with today (outlined).</p><p><b>White</b> means nothing was spent that day. The darker a square, the more you spent, up to your biggest day in these 4 weeks.</p><p>Tap a day to see what you spent and on what.</p><p>Counts the same spending as your other totals, bills included.</p>`],
-  free:['Free to spend', `<p>What you can still spend until payday. It starts with what's in your spending accounts and takes off what's still to come this money month: upcoming payments, what's left in your budgets, projected fuel, money you owe back and what your savings plans still need.</p><p>Savings pockets are never counted. Choose what counts with the sliders button.</p>`],
+  free:['Free to spend', `<p>What you can still spend until the end of this period. It starts with what's in your spending accounts and takes off what's still to come this money month: upcoming payments, what's left in your budgets, projected fuel, money you owe back and what your savings plans still need.</p><p>Savings pockets are never counted. Choose which accounts are pockets in More › Accounts, and what else counts with the sliders button.</p>`],
   outliers:['Exclude outliers', `<p>Outliers are unusually big or small amounts, or whole months, that would skew your averages, like a car repair or a bonus.</p>
     <p><b>Previous periods:</b> leaves them out of the averages your spending is compared with.<br><b>Current period:</b> also leaves this period's outliers out of the comparison.</p>
     <p>Balances and totals always count everything. Tap <b>View all</b> to see and change what's left out.</p>`]
 };
-function infoSheet(k) { const x = INFO[k], gid = INFO_GUIDE[k]; if (x) openSheet(`<h2>${esc(x[0])}</h2><div class="info">${x[1]}</div>${gid ? `<button type="button" class="btn t w" data-ginfo style="margin-top:12px">Read the full guide</button>` : ''}<button type="button" class="btn w" data-cancel style="margin-top:${gid ? 8 : 12}px">Got it</button>`, null, e => { if (gid && e.target.closest('[data-ginfo]')) { closeSheet(); go('guide', gid); } }); }
+// per-card detail for the Stats tiles: the exact figures each comparison uses
+function stCard(k, what) { const c = statInf.cards?.[k]; if (!c) return what; const pc = k === 'Saved', F = v => v == null ? '—' : pc ? Math.round(v * 100) + '%' : esc(money(Math.round(v)));
+  const days = statInf.part ? ` (first ${statInf.days} day${statInf.days === 1 ? '' : 's'})` : '';
+  const used = c.months.filter(m => !m.why), off = c.months.filter(m => m.why);
+  return what + `<p><b>vs ${esc(c.prevS)}</b> compares this period (${F(c.cur)}) with ${esc(c.prevL)}${days}: ${F(c.prev)}.</p>`
+    + `<p><b>vs usual</b> compares with the average of the last 6 complete periods${days}${statInf.ou ? ', with outliers left out' : ''}: ${F(c.usual)}.</p>`
+    + (used.length || off.length ? `<table class="sinf" style="width:100%;margin:-4px 0 10px">${used.map(m => `<tr><td>${esc(m.l)}</td><td class="num">${F(m.v)}</td></tr>`).join('')}${off.map(m => `<tr class="mu"><td>${esc(m.l)}</td><td>${esc(m.why)}</td></tr>`).join('')}</table>` : '')
+    + (c.outl.length ? `<p><b>Outliers left out of usual:</b></p><table class="sinf" style="width:100%;margin:-4px 0 10px">${c.outl.map(([n, a, d]) => `<tr><td>${esc(n)} · ${esc(shortD(d))}</td><td class="num">${esc(money(a))}</td></tr>`).join('')}</table><p>That's why vs usual can differ from vs ${esc(c.prevS)}, which counts everything.</p>` : ''); }
+function infoSheet(k) { const x = INFO[k], gid = INFO_GUIDE[k]; if (x) openSheet(`<h2>${esc(x[0])}</h2><div class="info">${typeof x[1] === 'function' ? x[1]() : x[1]}</div>${gid ? `<button type="button" class="btn t w" data-ginfo style="margin-top:12px">Read the full guide</button>` : ''}<button type="button" class="btn w" data-cancel style="margin-top:${gid ? 8 : 12}px">Got it</button>`, null, e => { if (e.target.closest('[data-act="notcounted"]')) { e.preventDefault(); closeSheet(); notCountedSheet(); return; } if (gid && e.target.closest('[data-ginfo]')) { closeSheet(); go('guide', gid); } }); }
 const optBtn = (act, label) => `<button type="button" class="cardopt" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}">${OPT_ICON}</button>`;
 // Spending pace options from the card: the same settings as Settings › Insights (and the alert from Settings › Notifications)
 function paceForm() { const o = paceOpt();
@@ -1764,7 +1871,7 @@ const paceAlertRow = () => canNotify() ? `<label class="tog row"><span class="gr
 const PREF_GROUPS = () => [
   ['appearance', '🎨', 'Appearance', 'Theme' + (themeKey() === 'classic' ? ', light or dark, accent colour' : '')],
   ['layout', '🧩', 'Layout', 'Start page, home page, bottom bar'],
-  ['money', '🗓️', 'Money month', 'Payday, Free to spend, paying due items'],
+  ['money', '🗓️', 'Money month', 'When your month starts, Free to spend, paying due items'],
   ['insights', '📈', 'Insights', 'Spending pace, outlier compensation'],
   ['business', '💼', 'Business', bizOn() ? 'Clients, tax set-aside, salary' : 'Add business features'],
   ['notify', '🔔', 'Notifications', canNotify() ? 'Reminders and insight messages' : needsHomeScreen() ? 'Add ZARly to your Home Screen first' : 'Only in the ZARly phone apps'],
@@ -1797,15 +1904,15 @@ function renderPrefs() {
     data: () => `${syncCard()}
   ${mode === 'db' ? `<div class="list"><button class="row" data-act="migrate"><span class="grow"><b>Move to phone mode</b><small>Take your data to "Use without Claude" in the ZARly Android app</small></span>›</button></div>` : ''}
   ${canSync() || mode === 'db' ? '<div class="sec" style="margin:8px 0 0">Backups</div>' : ''}<div class="list"><button class="row" data-go="import"><span class="grow"><b>Import from Cashew</b><small>CSV export from the Cashew app</small></span>›</button><button class="row" data-act="backup"><span class="grow"><b>Back up everything</b><small>${window.VFAndroid ? 'Saves a backup file' : 'Copies a full backup'} with all accounts, budgets, goals, categories, settings and transactions</small></span>›</button><button class="row" data-act="restore"><span class="grow"><b>Restore a backup</b><small>From this app, with or without Claude</small></span>›</button><button class="row" data-act="export"><span class="grow"><b>Export as CSV</b><small>${window.VFAndroid ? "Saves a file in Cashew's CSV format" : "Copies in Cashew's CSV format"}</small></span>›</button><button class="row" data-act="wipe"><span class="grow"><b class="c-exp">Delete all data</b></span></button></div>
-  <textarea id="csvout" rows="6" readonly hidden aria-label="CSV export"></textarea>
-  <p class="note">${IS_PHONE || IS_WEB ? (syOn() ? 'Saved on this phone and works offline; changes sync to your account when you are online.' : 'Saved on this phone only and works offline. Turn on sync above, or back it up now and then with Export as CSV (restore it with Import from Cashew).') + ' Long-press the app icon and choose Switch mode to use your Claude account instead.' : mode === 'db' ? 'Your data is saved privately to your Claude account and syncs across your devices. Only you can see it.' : esc(status || 'Saved in this browser only.')}</p></p>`,
+  <textarea id="csvout" rows="6" readonly hidden aria-label="CSV export"></textarea>`,
     about: () => `<p class="note" style="margin:0"><span class="wm"><b>ZAR</b><i>ly</i></span> helps you see what you can spend, plan ahead and stay on budget. Originally inspired by the open-source Cashew app (GPL-3.0).</p>
   ${!IS_PHONE && window.claude?.use ? '<p class="note" style="margin:0">In Claude</p>' : ''}
   ${updCard()}
   ${apkShareCard()}
   <div class="list"><button class="row" data-act="whatsnew"><span class="grow"><b>What's new</b><small>Changes in recent updates</small></span>›</button><button class="row" data-go="tour"><span class="grow"><b>App tour</b><small>A quick look at the basics</small></span>›</button><button class="row" data-go="guides"><span class="grow"><b>Guides</b><small>An in-depth guide for every feature</small></span>›</button></div>`
   }[g[0]];
-  return hdr(g[2], true) + `<div class="col" style="max-width:640px">${body()}</div>`;
+  const inf = {business:bizOn() && 'bizset', data:'dataset'}[g[0]];
+  return hdr(g[2], true, inf ? infoBtn(inf, 'About ' + g[2]) : '') + `<div class="col" style="max-width:640px">${body()}</div>`;
 }
 function renderEditNav() { const n = S.nav.filter(x => x.on || x.k === 'more').length;
   return hdr('Edit bottom bar', true) + `<div class="list" data-sort="nav" style="max-width:640px">${S.nav.map((x, i) => `<div class="row" data-sid="${x.k}"><input type="checkbox" data-non="${i}"${x.on || x.k === 'more' ? ' checked' : ''}${x.k === 'more' || (!x.on && n >= 6) ? ' disabled' : ''} aria-label="Show ${NAV_NAMES[x.k]}"><span class="bki" style="--bk:var(--ink);width:34px;height:34px">${NAV_ICONS[x.k]}</span><span class="grow"><b>${NAV_NAMES[x.k]}</b>${x.k === 'more' ? '<small>Always on: pages that aren\'t in the bar are in More</small>' : ''}</span><span class="grip" role="button" tabindex="0" aria-label="Drag to reorder ${NAV_NAMES[x.k]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span></div>`).join('')}</div><p class="note" style="margin-top:12px">Pick up to 6 tabs, including More (${n} chosen), and drag ≡ to set their order.</p>`; }
@@ -1819,9 +1926,11 @@ function renderImport() {
 
 /* ---------- render ---------- */
 let rq = false, chartRO = null, pageHtml = null, pageFirst = null;
-function render() {
+function render() { pdMemo = null; fdMemo = null; /* data may have changed */
   // Spending pace is off for friends; the owner gets it switched on once (S.paceOwn), and can still turn it off in Edit home page
   if (isOwner() && !S.paceOwn) setTimeout(() => { if (S.paceOwn) return; const h = S.home.find(x => x.k === 'pace'); if (h) h.on = true; S.paceOwn = true; touchS(); }, 0);
+  // Same for Income by category (S.incpieOwn)
+  if (isOwner() && !S.incpieOwn && !DEMO) setTimeout(() => { if (S.incpieOwn || DEMO) return; const h = S.home.find(x => x.k === 'incpie'); if (h) h.on = true; S.incpieOwn = true; touchS(); }, 0);
   // Same for the Savings card (S.savOwn)
   if (isOwner() && !S.savOwn && !DEMO) setTimeout(() => { if (S.savOwn || DEMO) return; const h = S.home.find(x => x.k === 'savings'); if (h) h.on = true; S.savOwn = true; touchS(); }, 0);
   if (!rq) { rq = true; requestAnimationFrame(doRender); }
@@ -2035,6 +2144,7 @@ function saveAdd() {
   const base = A.orig || {id:newId(), created:Date.now()};
   const t = {...base, amt, type:A.type, cat:catId, title:A.title.trim().slice(0, 100), note:A.note.trim().slice(0, 500), date:validDate(A.date) ? A.date : today(), acct:A.acct, kind:A.kind, goal:A.goal || null};
   if (A.avg !== undefined) { if (A.avg) t.avg = A.avg; else delete t.avg; }
+  if (t.type === 'income' && A.orig && SCHED.has(A.orig.kind) && t.date !== A.orig.date) t.due = A.orig.due || A.orig.date; else if (t.type !== 'income' || (t.due && t.date === t.due)) delete t.due; /* paid early or late: still counts towards its scheduled money month */
   if (bizOn()) { const ab = isBizAcct(acct(t.acct)); if (A.biz && !ab) t.biz = true; else delete t.biz; if ((A.biz || ab) && client(A.client)) t.client = A.client; else delete t.client; }
   if (REPEAT.has(t.kind)) t.rep = {n:A.repN, unit:A.repU, ...(A.orig?.rep?.until ? {until:A.orig.rep.until} : {})}; else delete t.rep;
   if (SCHED.has(t.kind)) { if (!A.orig || !SCHED.has(A.orig.kind)) t.paid = false; t.series = t.series || t.id; } else { t.paid = true; delete t.series; }
@@ -2089,8 +2199,8 @@ function newsLock() {
   nb.removeAttribute('data-cancel'); onSheet = () => false; sheetLock = true;
   onSheetClick = e => { if (e.target.closest('[data-newtour]')) { seen(); sheetLock = false; startNewTour(); return; } if (!nb.contains(e.target)) return; seen(); sheetLock = false; closeSheet(); if (sheetQ) { const q = sheetQ; sheetQ = null; openSheet(...q); } };
 }
-function openSheet(html, submit, click) { if (sheetLock) { sheetQ = [html, submit, click]; return; } $('#sheetf').innerHTML = html; onSheet = submit; onSheetClick = click || null; $('#sheet').hidden = false; setTimeout(() => $('#sheetf input:not([type=radio]):not([type=checkbox])')?.focus(), 30); }
-function closeSheet() { if (sheetLock) return; $('#sheet').hidden = true; onSheet = null; }
+function openSheet(html, submit, click) { if (sheetLock) { sheetQ = [html, submit, click]; return; } $('#sheetf').innerHTML = html; onSheet = submit; onSheetClick = click || null; $('#sheet').hidden = false; document.documentElement.classList.add('noscroll'); setTimeout(() => $('#sheetf input:not([type=radio]):not([type=checkbox])')?.focus(), 30); }
+function closeSheet() { if (sheetLock) return; $('#sheet').hidden = true; document.documentElement.classList.remove('noscroll'); onSheet = null; }
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet' || e.target.closest('[data-cancel]')) { e.preventDefault(); closeSheet(); return; } onSheetClick?.(e); });
 $('#sheetf').addEventListener('change', e => { if (e.target.id === 'banksel') { const n = $('#banknew'); n.hidden = e.target.value !== '__new'; if (!n.hidden) n.querySelector('input').focus(); } });
 $('#sheetf').addEventListener('submit', e => { e.preventDefault(); const fd = new FormData($('#sheetf')); if (onSheet && onSheet(fd, e.submitter?.value) !== false) closeSheet(); });
@@ -2121,15 +2231,16 @@ function limitsForm(b) {
 function goalForm(g) {
   const x = g || {name:'', target:'', emoji:'🎯', color:PALETTE[(S.goals.length + 6) % PALETTE.length], end:''};
   const pk = S.accounts.filter(a => !isSpendAcct(a)), pl = x.plan || {}, pm = pl.mode || '';
-  const extra = `<label>Savings pocket<select name="acct"><option value="">None: count transactions I tag to this goal</option>${pk.map(a => `<option value="${esc(a.id)}"${x.acct === a.id ? ' selected' : ''}>${esc(a.name)}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}</select></label>${pk.length ? '' : '<p class="note" style="margin:-4px 0 0">No savings pockets yet. Set an account\'s type to Savings pocket in More › Accounts to link it here.</p>'}
+  const extra = `<label>Savings pocket<select name="acct"><option value="">None: count transactions I tag to this goal</option><option value="__all"${x.all ? ' selected' : ''}>All savings: pockets and the Savings category</option>${pk.map(a => `<option value="${esc(a.id)}"${x.acct === a.id ? ' selected' : ''}>${esc(a.name)}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}</select></label>${pk.length ? '' : '<p class="note" style="margin:-4px 0 0">No savings pockets yet. Set an account\'s type to Savings pocket in More › Accounts to link it here.</p>'}
     <div class="sec" style="margin:4px 0 0">Savings plan</div>
-    <label>Plan<select name="pmode"><option value=""${!pm ? ' selected' : ''}>No plan</option><option value="fixed"${pm === 'fixed' ? ' selected' : ''}>A set amount</option><option value="date"${pm === 'date' ? ' selected' : ''}>Work it out from the target date</option></select></label>
+    <label id="gpm">Plan<select name="pmode"><option value=""${!pm ? ' selected' : ''}>No plan</option><option value="fixed"${pm === 'fixed' ? ' selected' : ''}>A set amount</option><option value="date"${pm === 'date' ? ' selected' : ''}>Work it out from the target date</option></select></label>
     <div class="two" id="gplan"><label id="gpamt">Amount<input name="pamt" inputmode="decimal" value="${esc(pl.amt || '')}" placeholder="0.00"></label><label>How often<select name="pper"><option value="month"${pl.per !== 'week' ? ' selected' : ''}>Every money month</option><option value="week"${pl.per === 'week' ? ' selected' : ''}>Every week</option></select></label></div>
     <p class="note" id="gpnote" style="margin:-4px 0 0"></p>`;
-  openSheet(`<h2>${g ? 'Edit goal' : 'New goal'}</h2><div class="two"><label>Icon<input name="emoji" value="${esc(x.emoji)}" maxlength="4"></label><label>Name<input name="name" required value="${esc(x.name)}" placeholder="e.g. New car"></label></div><label>Target amount<input name="target" inputmode="decimal" value="${esc(x.target || '')}" placeholder="0.00"></label><label>Target date (optional)<input type="date" name="end" value="${esc(x.end || '')}"></label>${extra}<div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${acts(g ? 'Delete' : '')}`, (fd, act) => {
+  openSheet(`<h2>${g ? 'Edit goal' : 'New goal'}</h2><div class="two"><label>Icon<input name="emoji" value="${esc(x.emoji)}" maxlength="4"></label><label>Name<input name="name" required value="${esc(x.name)}" placeholder="e.g. New car"></label></div><label>Target amount (optional)<input name="target" inputmode="decimal" value="${esc(x.target || '')}" placeholder="0.00"></label><label>Target date (optional)<input type="date" name="end" value="${esc(x.end || '')}"></label>${extra}<div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${acts(g ? 'Delete' : '')}`, (fd, act) => {
     if (act === 'delete') { S.goals = S.goals.filter(y => y.id !== g.id); all().filter(t => t.goal === g.id).forEach(t => putTx({...t, goal:null})); touchS(); go('goals'); return; }
     const ng = {...(g || {id:newId('g')}), name:String(fd.get('name')).trim().slice(0, 60), target:amtVal(fd.get('target')) || 0, emoji:String(fd.get('emoji') || '🎯').slice(0, 4), end:validDate(fd.get('end')) ? fd.get('end') : '', color:okColor(fd.get('color'))};
     ng.acct = pk.some(a => a.id === fd.get('acct')) ? fd.get('acct') : '';
+    if (fd.get('acct') === '__all') { ng.all = true; if (!g?.all) ng.from = today(); } else { delete ng.all; delete ng.from; }
     const mode = fd.get('pmode'), per = fd.get('pper') === 'week' ? 'week' : 'month', pa = amtVal(fd.get('pamt')) || 0;
     if (mode === 'date' && (!ng.target || !ng.end)) { toast('Set a target amount and date to work out the plan'); return false; }
     if (mode === 'fixed' && !pa) { toast('Enter how much to save each time'); return false; }
@@ -2140,7 +2251,7 @@ function goalForm(g) {
   });
   const sh = () => { const m = $('#sheetf [name=pmode]')?.value, gp = $('#gplan'), n = $('#gpnote'); if (!gp) return;
     gp.hidden = !m; $('#gpamt').hidden = m !== 'fixed';
-    n.textContent = m === 'date' ? 'Each money month (or week) shows what you still need to put away to reach your target by its date.' : m === 'fixed' ? 'Missed amounts show as behind, and extra counts towards later periods.' : ''; n.hidden = !m; };
+    n.textContent = m === 'date' ? 'Each money month (or week) shows what you still need to put away to reach your target by its date.' : m === 'fixed' ? 'Missed amounts show as behind, and extra counts towards later periods. With no target, the goal is just to save this amount each time.' : ''; n.hidden = !m; };
   $('#sheetf [name=pmode]')?.addEventListener('change', sh); sh();
 }
 function bankForm(name) {
@@ -2162,10 +2273,12 @@ function catForm(c, income) {
   const x = c || {name:'', emoji:'🏷️', color:PALETTE[(S.cats.length * 5) % PALETTE.length], income:!!income};
   openSheet(`<h2>${c ? 'Edit category' : 'New category'}</h2><div class="two"><label>Icon<input name="emoji" id="c-emoji" value="${esc(x.emoji)}" maxlength="4"></label><label>Name<input name="name" required value="${esc(x.name)}"></label></div><div class="emj">${EMOJI.map(e => `<button type="button" data-emj="${e}">${e}</button>`).join('')}</div>
   ${x.corr ? `<p class="note" style="margin:0">Built in. Use it for money in or out that only fixes an account's balance: it changes the balance and never counts as income, spending or saving. It can't be deleted.</p><input type="hidden" name="income" value="0">` : `<div class="seg"><button type="button" data-cinc="0" class="${x.income ? '' : 'on'}">Expense</button><button type="button" data-cinc="1" class="${x.income ? 'on' : ''}">Income</button></div><input type="hidden" name="income" id="c-inc" value="${x.income ? 1 : 0}">
-  <label class="tog row"><span class="grow"><b>Leave out of spending totals</b><small>For transfers and the like. Still counts toward account balances.</small></span><input type="checkbox" name="nospend"${x.noSpend ? ' checked' : ''}></label>`}<div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${c && !c.corr ? `<label>If deleted, move its transactions to<select name="moveto">${S.cats.filter(y => y.id !== c.id).map(y => `<option value="${esc(y.id)}">${esc(y.emoji)} ${esc(y.name)}</option>`).join('')}</select></label>` : ''}${acts(c && !c.corr ? 'Delete' : '')}`, (fd, act) => {
+  <label class="tog row"><span class="grow"><b>Leave out of spending totals</b><small>For transfers and the like: not spending anywhere (Stats, budgets, pace). Still counts toward account balances.</small></span><input type="checkbox" name="nospend"${x.noSpend ? ' checked' : ''}></label>
+  <label class="tog row"><span class="grow"><b>Leave out of Spending pace</b><small>Still counts as spending everywhere else. For big fixed costs like rent or a bond that aren't day-to-day spending.</small></span><input type="checkbox" name="nopace"${x.noPace ? ' checked' : ''}></label>
+  <label class="tog row"><span class="grow"><b>This is savings</b><small>Money paid to savings outside ZARly. Not spending; counts as saved and toward All savings goals, and lowers Net.</small></span><input type="checkbox" name="sav"${x.sav ? ' checked' : ''}></label>`}<div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${c && !c.corr ? `<label>If deleted, move its transactions to<select name="moveto">${S.cats.filter(y => y.id !== c.id).map(y => `<option value="${esc(y.id)}">${esc(y.emoji)} ${esc(y.name)}</option>`).join('')}</select></label>` : ''}${acts(c && !c.corr ? 'Delete' : '')}`, (fd, act) => {
     if (act === 'delete' && c?.corr) return;
     if (act === 'delete') { const to = fd.get('moveto'); all().filter(t => t.cat === c.id).forEach(t => putTx({...t, cat:to})); S.cats = S.cats.filter(y => y.id !== c.id); S.budgets.forEach(b => { if (b.cats) b.cats = b.cats.filter(k => k !== c.id); }); touchS(); return; }
-    const nc = {...(c || {id:newId('c')}), name:String(fd.get('name')).trim().slice(0, 40), emoji:String(fd.get('emoji') || '🏷️').slice(0, 4), color:okColor(fd.get('color')), income:fd.get('income') === '1', noSpend:fd.get('nospend') === 'on'}; if (c?.corr) { nc.corr = true; nc.noSpend = true; nc.income = false; }
+    const nc = {...(c || {id:newId('c')}), name:String(fd.get('name')).trim().slice(0, 40), emoji:String(fd.get('emoji') || '🏷️').slice(0, 4), color:okColor(fd.get('color')), income:fd.get('income') === '1', noSpend:fd.get('nospend') === 'on' || (fd.get('sav') === 'on' && fd.get('income') !== '1'), sav:fd.get('sav') === 'on' && fd.get('income') !== '1', noPace:fd.get('nopace') === 'on'}; if (!nc.sav) delete nc.sav; if (!nc.noPace) delete nc.noPace; if (c?.corr) { nc.corr = true; nc.noSpend = true; nc.income = false; }
     const i = S.cats.findIndex(y => y.id === nc.id); if (i >= 0) S.cats[i] = nc; else S.cats.push(nc); touchS();
     if (A && !c) { A.cat = nc.id; A.type = nc.income ? 'income' : 'expense'; A.touched = true; drawAdd(); }
   }, e => { const b = e.target.closest('[data-emj]'); if (b) $('#c-emoji').value = b.dataset.emj; const s = e.target.closest('[data-cinc]'); if (s) { $('#c-inc').value = s.dataset.cinc; $$('[data-cinc]').forEach(x => x.classList.toggle('on', x === s)); } });
@@ -2207,6 +2320,7 @@ $('#page').addEventListener('click', async e => {
   if (d.editBudget || d.budgetedit) return budgetForm(S.budgets.find(x => x.id === (d.editBudget || d.budgetedit)));
   if (d.limits) return limitsForm(S.budgets.find(x => x.id === d.limits));
   if (d.editGoal || d.goalx) return goalForm(goal(d.editGoal || d.goalx));
+  if (d.addsav) return openAdd(null, {cat:(S.cats.find(c => c.sav) || {}).id || '', touched:true});
   if (d.addgoal) { const ps = goal(d.addgoal) && planState(goal(d.addgoal)); return openAdd(null, {goal:d.addgoal, ...(ps && ps.due > 0 ? {expr:String(Math.round(ps.due))} : {})}); }
   if (d.goalsave) { const g = goal(d.goalsave); if (!g) return; const ps = planState(g), from = S.accounts.find(a => a.id === S.defaultAcct && isSpendAcct(a)) || S.accounts.find(isSpendAcct) || defAcct();
     return openAdd(null, {type:'transfer', from:from.id, to:g.acct, expr:ps && ps.due > 0 ? String(Math.round(ps.due)) : ''}); }
@@ -2240,6 +2354,7 @@ $('#page').addEventListener('click', async e => {
   if (act === 'aikey') { go('assistant'); keySetup(); return; }
   if (act === 'aikeyrm') { try { localStorage.removeItem(AIKEY); localStorage.removeItem('vf-gmodel'); } catch {} sample = null; aiReady = false; keySetup(); render(); toast('Assistant key removed'); return; }
   if (act === 'outl') { outlForm(); return; }
+  if (act === 'notcounted') { notCountedSheet(); return; }
   if (d.ouraw != null) { S.outlPrev = d.ouraw !== '1'; touchS(); return; }
   if (act === 'whatsnew') { whatsNew(true); return; }
   if (act === 'updcheck') { try { VFAndroid.checkUpdate(); } catch {} toast('Checking for updates…'); pollUpd(); return; }
@@ -2760,7 +2875,7 @@ const TOUR = [
   {id:'add', go:'home', t:'Add a transaction', b:'Tap + to log spending or income; tap the calculator if you need to do a sum. Choose Transfer to move money between your own accounts.', sel:'#fab'},
   {id:'ai', go:'home', when:() => aiReady && S.aiBubble, t:'Your assistant', b:'Tap ✨ to ask the assistant. Say "spent R85 on coffee", attach a receipt or statement, set up a budget, or ask how your month is going.', sel:'#aifab'},
   {id:'dash', go:'dashboard', t:'Dashboard', b:'Your month on one screen. Tap the gauge in the bottom bar any time.', sel:'#nav a[data-p=dashboard]'},
-  {id:'free', go:'dashboard', t:'Free to spend', b:"What's in your spending accounts, minus upcoming payments and what's left in your budgets. The gauge shows how much is still free, and the daily amount keeps you on track until payday. Tap the sliders to choose what counts.", sel:'.smg'},
+  {id:'free', go:'dashboard', t:'Free to spend', b:"What's in your spending accounts, minus upcoming payments and what's left in your budgets. The gauge shows how much is still free, and the daily amount keeps you on track until the period ends. Tap the sliders to choose what counts.", sel:'.smg'},
   {id:'avail', go:'dashboard', t:'Available vs set aside', b:"Money in savings pockets isn't counted as available. Mark an account as a pocket in More › Accounts.", sel:'.sma'},
   {id:'tx', go:'transactions', t:'Transactions', b:'Every transaction by month. Search, filter by category, or press and hold one to select several and change or delete them together.', sel:'#months'},
   {id:'budgets', go:'budgets', t:'Budgets', b:'Budgets for a month, a week or a trip. Inside a budget you can give categories their own limits, like Groceries R3 200 and Dining R1 000.', sel:'.bud2'},
@@ -2770,7 +2885,7 @@ const TOUR = [
   {id:'notify', go:'prefs', a:'notify', when:() => canNotify(), t:'Reminders and insights', b:'Optional notifications: a nudge to log spending, a weekly insight message and payment reminders, each on your own schedule.', sel:'label.tog:has([data-nf="insight.on"])'},
   {id:'sync', go:'prefs', a:'data', when:() => canSync() && !syOn(), t:'Sync across devices', b:'Optional: sign in with any email to back up your data and use it on more than one phone.', sel:'#syEmail'},
   {id:'backup', go:'prefs', a:'data', t:'Backups', b:'Save everything to one file, and restore it in either version of the app.', sel:'[data-act="backup"]'},
-  {id:'prefs', go:'prefs', a:'money', t:'Make it yours', b:'Set the day your money month starts (payday) here. Theme and colours are in Settings › Appearance, and Import from Cashew is in Settings › Backup.', sel:'#p-cycle'},
+  {id:'prefs', go:'prefs', a:'money', t:'Make it yours', b:'Set the day your money month starts (often payday) here. Theme and colours are in Settings › Appearance, and Import from Cashew is in Settings › Backup.', sel:'#p-cycle'},
   {id:'done', go:'more', t:'Stuck? There\'s a guide', b:'Every feature has its own guide in More › Guides, with Show me and Take me there buttons. Replay this tour any time from Settings › About › App tour.', sel:'[data-go="guides"]'}
 ];
 let tourI = -1, tourShown = false, tourDir = 1, tourCore = false;
@@ -2798,10 +2913,12 @@ const withPersonal = f => { const k = bizView; bizView = false; try { return f()
 function taxYear(d = today()) { const y = +d.slice(0, 4), m = +d.slice(5, 7), sy = m >= 3 ? y : y - 1; return {s:sy + '-03-01', e:ymd(new Date(sy + 1, 2, 0)), y:sy + 1}; }
 function bizMonth(off) {
   const c = cycle(off), t0 = today(); let inc = 0, cost = 0, n = 0;
-  for (const t of all()) if (bizTx(t) && t.date >= c.s && t.date <= c.e && t.date <= t0) { n++; if (t.type === 'income') inc += t.amt; else cost += t.amt; }
+  for (const t of all()) if (bizTx(t) && pdate(t) >= c.s && pdate(t) <= c.e && t.date <= t0) { n++; if (t.type === 'income') inc += t.amt; else cost += t.amt; }
   return {c, inc, cost, profit:inc - cost, n};
 }
-function bizUsual(key = 'profit') { const ms = [1, 2, 3, 4, 5, 6].map(i => bizMonth(-i)).filter(m => m.n); return ms.length >= 2 ? ms.reduce((s, m) => s + m[key], 0) / ms.length : null; }
+const dataFrom = () => { const k = TX.size + '|' + (S.cycleDay || 1); if (fdMemo?.k !== k) fdMemo = {k, d:all().filter(t => (t.type === 'expense' || t.type === 'income') && spendable(t)).reduce((m, t) => !m || t.date < m ? t.date : m, '')}; return fdMemo.d; };
+const covered = d => { const f = dataFrom(); return !!f && addDays(d, 3) >= f; }; // only periods your data covers from (about) their start count in usuals (Vern, 13 Dec)
+function bizUsual(key = 'profit') { const ms = [1, 2, 3, 4, 5, 6].map(i => bizMonth(-i)).filter(m => m.n && covered(m.c.s)); return ms.length >= 2 ? ms.reduce((s, m) => s + m[key], 0) / ms.length : null; }
 function clientTotals(s0, e0) {
   const by = new Map(), t0 = today();
   for (const t of all()) if (bizTx(t) && t.type === 'income' && t.date >= s0 && t.date <= e0 && t.date <= t0) { const k = client(t.client) ? t.client : ''; by.set(k, (by.get(k) || 0) + t.amt); }
@@ -2894,9 +3011,8 @@ const viewSw = () => bizOn() ? `<div class="vsw" role="group" aria-label="Person
 /* Clients */
 function renderClients() {
   const ty = taxYear(), tots = new Map(clientTotals(ty.s, ty.e).map(r => [r.id, r.v])), inv = invoices();
-  return hdr('Clients', true, `<button class="ib" data-new="client" aria-label="Add client">${IC.plus}</button>`) + `<div class="col" style="max-width:640px">${S.clients.length ? clientsCard() : ''}<div class="list">${S.clients.map(c => { const due = sumAmt(inv.filter(t => t.client === c.id));
-    return `<button class="row" data-go="client" data-a="${esc(c.id)}"><span class="ci" style="--c:${okColor(c.color)}">${esc((c.name || '?').trim().charAt(0).toUpperCase())}</span><span class="grow"><b>${esc(c.name)}</b><small>${R0(tots.get(c.id) || 0)} this tax year${due ? ' · ' + R0(due) + ' unpaid' : ''}</small></span>›</button>`; }).join('')}<button class="addcard" data-new="client">+ Add client</button></div>
-    <p class="note">Tag business income (and costs, if you like) with a client on the Add transaction page.</p></div>`;
+  return hdr('Clients', true, `${infoBtn('clients', 'About clients')}<button class="ib" data-new="client" aria-label="Add client">${IC.plus}</button>`) + `<div class="col" style="max-width:640px">${S.clients.length ? clientsCard() : ''}<div class="list">${S.clients.map(c => { const due = sumAmt(inv.filter(t => t.client === c.id));
+    return `<button class="row" data-go="client" data-a="${esc(c.id)}"><span class="ci" style="--c:${okColor(c.color)}">${esc((c.name || '?').trim().charAt(0).toUpperCase())}</span><span class="grow"><b>${esc(c.name)}</b><small>${R0(tots.get(c.id) || 0)} this tax year${due ? ' · ' + R0(due) + ' unpaid' : ''}</small></span>›</button>`; }).join('')}<button class="addcard" data-new="client">+ Add client</button></div></div>`;
 }
 function renderClient(id) {
   const c = client(id); if (!c) return hdr('Client', true) + '<p class="empty">This client was deleted.</p>';
@@ -2917,15 +3033,13 @@ function clientForm(c, cb) {
 function bizSettings() {
   const B = S.biz, own = S.accounts, sel = (id, v, none, f = () => true) => `<select id="${id}"><option value="">${none}</option>${own.filter(f).map(a => `<option value="${esc(a.id)}"${a.id === v ? ' selected' : ''}>${esc(a.name)}${a.bank ? ' · ' + esc(a.bank) : ''}${a.biz ? ' (business)' : ''}</option>`).join('')}</select>`;
   return `<label class="tog row"><span class="grow"><b>Add business features</b><small>For freelance work or a small business: a Personal and Business switch on Home, Dashboard, Transactions and Stats, a business dashboard, clients, tax set-aside and a salary.</small></span><input type="checkbox" id="p-biz"${bizOn() ? ' checked' : ''}></label>
-  ${bizOn() ? `<div class="sec" style="margin:8px 0 0">Business money</div><p class="note" style="margin:0">Mark business accounts in More › Accounts (<b>Business account</b>): everything in them counts as business. In your other accounts, choose <b>Business</b> when you add a transaction.</p>
+  ${bizOn() ? `<div class="sec" style="margin:8px 0 0">Business money</div>
     <div class="list"><button class="row" data-go="clients"><span class="grow"><b>Clients</b><small>${pl(S.clients.length, 'client', 'clients')}</small></span>›</button><button class="row" data-go="edithome" data-a="biz"><span class="grow"><b>Business home page</b><small>Choose and order its cards</small></span>›</button></div>
     <div class="sec" style="margin:8px 0 0">Tax set-aside</div>
     <div class="two"><label class="note">Tax pocket${sel('p-taxacct', B.taxAcct, 'None', a => !isSpendAcct(a) || a.biz)}</label><label class="note">% of business income<input id="p-taxpct" inputmode="decimal" value="${esc(B.taxPct || '')}" placeholder="e.g. 25"></label></div>
-    <p class="note" style="margin:0">ZARly doesn't work out your tax: ask your accountant, or check SARS's tables, for a percentage that suits you. Provisional tax is due at the end of August and the end of February. A savings pocket works well as the tax pocket.</p>
     <div class="sec" style="margin:8px 0 0">Smoother months</div>
     <label class="tog row"><span class="grow"><b>Pay yourself a salary</b><small>The same amount from your business to your personal account each money month, so lean months don't hit your personal budget.</small></span><input type="checkbox" id="p-salon"${B.salary.on ? ' checked' : ''}></label>
-    ${B.salary.on ? `<div class="two"><label class="note">From${sel('p-salfrom', B.salary.from, 'Choose…', a => a.biz)}</label><label class="note">To${sel('p-salto', B.salary.to, 'Choose…', a => !a.biz)}</label></div><label class="note">Amount each month<input id="p-salamt" inputmode="decimal" value="${esc(B.salary.amt || '')}" placeholder="0.00"></label>${own.some(a => a.biz) ? '' : '<p class="note c-exp" style="margin:0">Mark your business account as a Business account first (More › Accounts).</p>'}` : ''}
-    <p class="note">Reminders for provisional tax and your salary: Settings › Notifications › Business reminders.</p>` : ''}`;
+    ${B.salary.on ? `<div class="two"><label class="note">From${sel('p-salfrom', B.salary.from, 'Choose…', a => a.biz)}</label><label class="note">To${sel('p-salto', B.salary.to, 'Choose…', a => !a.biz)}</label></div><label class="note">Amount each month<input id="p-salamt" inputmode="decimal" value="${esc(B.salary.amt || '')}" placeholder="0.00"></label>${own.some(a => a.biz) ? '' : '<p class="note c-exp" style="margin:0">Mark your business account as a Business account first (More › Accounts).</p>'}` : ''}` : ''}`;
 }
 document.addEventListener('change', e => { const id = e.target.id; if (!/^p-(biz|taxacct|taxpct|salon|salfrom|salto|salamt)$/.test(id)) return; const B = S.biz, v = e.target.value;
   if (id === 'p-biz') { B.on = e.target.checked; if (B.on && !Array.isArray(S.homeBiz)) S.homeBiz = DEF_HOME_BIZ.map(([k, on]) => ({k, on:!!on})); if (B.on) toast('Business features are on. Switch between Personal and Business at the top of Home'); else bizView = false; }
@@ -2951,8 +3065,8 @@ const GUIDES = [
     <li>For something that hasn't happened yet, choose a kind: <b>Upcoming</b> (once), <b>Subscription</b> or <b>Repetitive</b> (repeats every so many days, weeks, months or years, optionally until an end date).</li>
     <li>Money you lend or borrow goes under <b>Lent</b> or <b>Borrowed</b>, so it doesn't count as spending.</li></ol>
     <p><b>Tips:</b> tap the calculator to do a sum (like 120+85). Tag a transaction to a goal to count it towards that goal. Tap a transaction later to edit or delete it. Long-press <b>+</b> to add something you've logged before again, for today.</p>`, ['add'], 'add'],
-  ['money', 'Getting started', '🗓️', 'Your money month', 'Totals that follow payday', `<p>Most totals in ZARly run for your <b>money month</b>: from payday to the day before the next payday, instead of the calendar month.</p>
-    <ol><li>Go to <b>Settings › Money month</b>.</li><li>Set <b>Month starts on day</b> to your payday. Day 1 means the calendar month.</li></ol>
+  ['money', 'Getting started', '🗓️', 'Your money month', 'Totals that follow your month start', `<p>Most totals in ZARly run for your <b>money month</b>: from the day you choose (often payday) to the day before it comes round again, instead of the calendar month.</p>
+    <ol><li>Go to <b>Settings › Money month</b>.</li><li>Set <b>Month starts on day</b> to the day your month should start, often payday. Day 1 means the calendar month.</li></ol>
     <p><b>What it changes:</b> Home's month summary, Free to spend, budgets that run monthly, Stats, savings plans and the Savings card.</p>
     <p><b>Also here:</b> what counts in Free to spend, and <b>Automatically pay due transactions</b>, which marks upcoming, repetitive and subscription payments as paid on their date.</p>`, ['prefs'], ['prefs', 'money']],
   ['categories', 'Getting started', '🏷️', 'Categories', 'Sorting what you spend', `<p>Categories sort your spending and income. Manage them in <b>More › Categories</b>.</p>
@@ -2971,10 +3085,10 @@ const GUIDES = [
     <li>The bar at the top shows what you're filtering, and the rest of the list fades.</li>
     <li>Tap <b>Show all</b>, or the same bank or account again, to see everything.</li></ol>
     <p><b>What follows the filter:</b> the month summary, insights, Spending pace, the heat map and the Savings card. The filter lasts until you close the app.</p>`, ['acctfilter'], ['home']],
-  ['free', 'Everyday', '⏱️', 'Dashboard and Free to spend', 'What you can still spend until payday', `<p>The Dashboard shows your month on one screen, led by <b>Free to spend</b>.</p>
+  ['free', 'Everyday', '⏱️', 'Dashboard and Free to spend', 'What you can still spend until the period ends', `<p>The Dashboard shows your month on one screen, led by <b>Free to spend</b>.</p>
     <p><b>How it's worked out:</b> what's in your spending accounts, minus what's still to come this money month:</p>
-    <ul><li>upcoming payments due before payday</li><li>what's left in your budgets</li><li>projected fuel (your usual fuel spend, minus what you've spent so far)</li><li>money you owe back</li><li>what your savings plans still need</li></ul>
-    <p>The gauge shows how much is still free, and the daily amount spreads it over the days until payday.</p>
+    <ul><li>upcoming payments due before the period ends</li><li>what's left in your budgets</li><li>projected fuel (your usual fuel spend, minus what you've spent so far)</li><li>money you owe back</li><li>what your savings plans still need</li></ul>
+    <p>The gauge shows how much is still free, and the daily amount spreads it over the days left in the period.</p>
     <p><b>Change it:</b> tap the sliders on the Free to spend card (or Settings › Money month) to switch any of these off. Savings pockets are never counted.</p>`, ['dash', 'free', 'avail'], ['dashboard']],
   ['tx', 'Everyday', '🧾', 'Transactions', 'Everything you\'ve logged', `<p>The Transactions page lists everything by money month.</p>
     <ol><li>Tap the months at the top to move between them.</li>
@@ -3022,7 +3136,7 @@ const GUIDES = [
   ['pace', 'Insights', '🏃', 'Spending pace', 'This week against your usual week', `<p>Spending pace shows your everyday spending this week (Monday to Sunday) against your usual week, or a weekly target.</p>
     <ol><li>Add the card to Home in Settings › Layout › Home page.</li>
     <li>Tap its sliders to set a weekly target, include repeating payments, or switch on an alert.</li></ol>
-    <p><b>What counts:</b> every expense except repeating payments with no end date (you can include them), loans, categories left out of spending totals, and upcoming payments until they're paid. Your usual week is the average of your last 8 full weeks, with outliers left out.</p>`, ['pace'], ['edithome']],
+    <p><b>What counts:</b> every expense except repeating payments with no end date (you can include them), loans, categories left out of Spending pace or of spending totals, and upcoming payments until they're paid. Your usual week is the average of your last 8 full weeks, with outliers left out.</p>`, ['pace'], ['edithome']],
   ['heatmap', 'Insights', '🟩', 'Spending heat map', 'Your last 4 weeks at a glance', `<p>The heat map shows your last 4 weeks as a calendar, ending with today.</p>
     <ol><li>Add it to Home in Settings › Layout › Home page.</li>
     <li>White means nothing spent; the darker a day, the more you spent, up to your biggest day in these 4 weeks.</li>
@@ -3084,7 +3198,7 @@ const GUIDES = [
 ];
 const guide = id => GUIDES.find(g => g[0] === id);
 // which (i) explanation links to which guide
-const INFO_GUIDE = {bizprofit:'bizdash', invoices:'invoices', tax:'tax', salary:'salary', clients:'clients', bizins:'bizdash', pace:'pace', heatmap:'heatmap', free:'free', outliers:'outliers', savings:'savings', goals:'goals'};
+const INFO_GUIDE = {stats:'stats', bizprofit:'bizdash', invoices:'invoices', tax:'tax', salary:'salary', clients:'clients', bizins:'bizdash', pace:'pace', heatmap:'heatmap', free:'free', outliers:'outliers', savings:'savings', goals:'goals'};
 const guideSteps = g => (g[6] || []).map(id => TOUR.find(x => x.id === id)).filter(st => st && (st.biz || !st.when || st.when()));
 function renderGuides() {
   const list = GUIDES.filter(g => g[0] !== 'feedback' || canSync());
