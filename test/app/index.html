@@ -525,7 +525,7 @@ th{color:var(--mute);font-weight:600}
   </div>
 </div>
 <button class="lfab" id="lfab" aria-label="Dashboard" aria-pressed="false" title="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17l4.2-5.2"/><circle cx="12" cy="17" r="1.6" fill="currentColor" stroke="none"/></svg></button>
-<button type="button" class="demopill" id="demopill" hidden>Demo data <b>Back to mine ✕</b></button>
+<button type="button" class="demopill" id="demopill" hidden>Example money <b>Back to mine ✕</b></button>
 <button class="fab" id="fab" aria-label="Add transaction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <button class="aifab" id="aifab" aria-label="Ask the assistant" title="Assistant"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg></button>
 <div class="ov" id="sheet" hidden><form class="sheet" id="sheetf"></form></div>
@@ -569,7 +569,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
-  [50, ['Using savings for a trip no longer looks like saving less: money taken out of a pocket shows as used, and you can mark spending as Paid from savings.']],
+  [50, ['Using savings for a trip no longer looks like saving less: money taken out of a pocket shows as used, and you can mark spending as Paid from savings.', 'Try ZARly with example money: More › Guides.']],
   [49, ['Clearer Stats: every card\'s ⓘ explains its numbers.', 'New Savings category, goals without a target, and a tidier Dashboard.']],
   [48, ['Goals can now link to a savings pocket and have a savings plan, with on track, behind and ahead. What a plan still needs is held back in Free to spend. New: a Savings card shows what you saved this month (add it in Settings › Layout › Home page). New: More › Guides has a guide for every feature, and the app tour is shorter.', 'Press and hold a transaction to select several. New built-in Balance correction category: use it to fix an account\'s balance without it counting as income or spending. New for freelancers and small businesses: switch on Settings › Business to keep business money apart, with a business dashboard, clients, tax set-aside and a salary you pay yourself.']],
   [47, ['ZARly now works on iPhone too: open the link in Safari and add it to your Home Screen. Reminders included.']],
@@ -629,7 +629,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 50; // set by publish-web.sh
-const WEB_BUILD = 1; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 2; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -1191,11 +1191,11 @@ async function ibLoad() {
   IB.loading = false; if (route.p === 'inbox') render(); }
 const ibOpen = () => (IB.items || []).filter(x => !x.done).length;
 function renderInbox() {
-  if (!isOwner()) return hdr('Feedback inbox', true) + `<p class="note">Only the app owner can see this.</p>`;
+  if (!isOwner()) return hdr('Feedback', true) + `<p class="note">Only the app owner can see this.</p>`;
   if (!IB.items && !IB.loading && !IB.err) setTimeout(ibLoad, 0);
   const KIND = {idea:'💡 Idea', problem:'🐞 Problem', other:'💬 Other'}, when = t => t ? new Date(t).toLocaleString('en-ZA', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
   const all = IB.items || [], open = all.filter(x => !x.done), done = all.filter(x => x.done), list = IB.tab === 'open' ? open : done;
-  return hdr('Feedback inbox', true, `${infoBtn('inbox', 'About the feedback inbox')}<button class="ib" data-act="ibreload" aria-label="Refresh">↻</button>`) + `
+  return hdr('Feedback', true, `${infoBtn('inbox', 'About feedback')}<button class="ib" data-act="ibreload" aria-label="Refresh">↻</button>`) + `
   <div class="seg" style="grid-template-columns:1fr 1fr;margin:4px 0 12px"><button type="button" data-ibtab="open" class="${IB.tab === 'open' ? 'on' : ''}">New (${open.length})</button><button type="button" data-ibtab="done" class="${IB.tab === 'done' ? 'on' : ''}">Done (${done.length})</button></div>
   ${IB.err ? `<p class="note c-exp">${esc(IB.err)}</p>` : ''}${IB.loading && !IB.items ? '<p class="note">Loading…</p>' : ''}
   ${IB.items ? (list.length ? list.map(x => `<div class="card" style="display:grid;gap:6px"><div class="note" style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--ink)">${esc(KIND[x.kind] || KIND.other)}</b><span>${esc(when(x.t))}</span></div>
@@ -1212,7 +1212,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.ibdel) { const id = t.dataset.ibdel; if (IB.delArm !== id) { IB.delArm = id; render(); setTimeout(() => { if (IB.delArm === id) { IB.delArm = ''; render(); } }, 4000); return; }
     IB.delArm = ''; try { await fbOwnerCall(':commit', {writes:[{delete:`${FSP()}/feedback/${id}`}]}); IB.items = IB.items.filter(x => x.id !== id); } catch (er) { toast(er.message); } render(); }
 });
-document.addEventListener('change', e => { if (e.target.id === 'p-owndemo') { ownDemoSet(e.target.checked); return; } if (e.target.id === 'p-ibnotify') { try { localStorage.setItem('vf-ib-notify', e.target.checked ? '1' : '0'); } catch {} ownerWatch(); if (e.target.checked) { try { if (VFAndroid.notifPermission && VFAndroid.notifPermission() !== 'granted') VFAndroid.requestNotifPermission(); } catch {} } toast(e.target.checked ? "You'll be notified about new feedback" : 'Feedback notifications off'); } });
+document.addEventListener('change', e => { if (e.target.id === 'p-ibnotify') { try { localStorage.setItem('vf-ib-notify', e.target.checked ? '1' : '0'); } catch {} ownerWatch(); if (e.target.checked) { try { if (VFAndroid.notifPermission && VFAndroid.notifPermission() !== 'granted') VFAndroid.requestNotifPermission(); } catch {} } toast(e.target.checked ? "You'll be notified about new feedback" : 'Feedback notifications off'); } });
 
 function syncCard() {
   if (!canSync()) return '';
@@ -1808,7 +1808,8 @@ function renderMore() {
     ['assistant','✨','Assistant', aiReady ? (aiKey() && !window.claude?.use ? 'Ask ' + (aiKey().p === 'gemini' ? 'Gemini' : 'Claude') + ' anything' : 'Ask Claude anything') : 'Add Gemini or Claude'],
     ['goals','🎯','Goals',S.goals.length + ' goals'],['subscriptions','🔁','Subscriptions','Recurring costs'],['scheduled','🗓️','Scheduled','Upcoming & overdue'],['loans','🤝','Lent & borrowed','Money owed'],['accounts','🏦','Accounts',S.accounts.length + ' accounts'],['categories','🏷️','Categories',S.cats.length + ' categories'],['allspending','📊','All spending','Month by month']]
     .filter(([k]) => !onBar(k)).concat(bizOn() ? [['clients','👥','Clients',pl(S.clients.length, 'client', 'clients')]] : []).concat([['guides','🧭','Guides','How every feature works'], ['prefs','⚙️','Settings','Theme, layout, backups and more']]);
-  if (canSync()) T.push(['!feedback','💬','Send feedback','Ideas & problems']); if (isOwner()) T.push(['inbox','📥','Feedback inbox', IB.items ? (ibOpen() ? ibOpen() + ' new' : 'Nothing new') : 'From your friends']);
+  // One Feedback tile (Vern, 15 Dec): the owner gets the inbox, everyone else the send form
+  if (isOwner()) T.push(['inbox','💬','Feedback', IB.items ? (ibOpen() ? ibOpen() + ' new' : 'Nothing new') : 'From your friends']); else if (canSync()) T.push(['!feedback','💬','Feedback','Ideas & problems']);
   return hdr('More', false, mode === 'db' ? infoBtn('more', 'About More') : '') + `<div class="tiles">${T.map(([p, e, n, s]) => `<button class="tile" ${p[0] === '!' ? `data-act="${p.slice(1)}"` : `data-go="${p}"`}><span>${e}</span><b>${esc(n)}</b><small>${esc(s)}</small></button>`).join('')}</div>`;
 }
 // Settings opens as a list of groups (route.a = group key); each group is its own page. Groups that don't apply here are left out.
@@ -1817,7 +1818,7 @@ const OPT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const INFO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
 const infoBtn = (key, label) => `<button type="button" class="cardopt" data-info="${key}" aria-label="${esc(label)}" title="${esc(label)}">${INFO_ICON}</button>`;
 const INFO = {
-  inbox:['Feedback inbox', () => `<p>Ideas and problems your friends send from More › Send feedback. Mark each one done when you've dealt with it.</p>${window.VFAndroid?.feedbackWatch ? '<p>Alerts for new feedback: Settings › Notifications.</p>' : ''}`],
+  inbox:['Feedback', () => `<p>Ideas and problems your friends send from More › Feedback. Mark each one done when you've dealt with it.</p>${window.VFAndroid?.feedbackWatch ? '<p>Alerts for new feedback: Settings › Notifications.</p>' : ''}`],
   more:['More', `<p>Sending feedback to Vern isn't available in Claude mode. To send feedback, use ZARly without Claude.</p>`],
   bizset:['Business', `<p><b>Business money:</b> mark business accounts in More › Accounts (<b>Business account</b>): everything in them counts as business. In your other accounts, choose <b>Business</b> when you add a transaction.</p><p><b>Tax set-aside:</b> ZARly doesn't work out your tax: ask your accountant, or check SARS's tables, for a percentage that suits you. Provisional tax is due at the end of August and the end of February. A savings pocket works well as the tax pocket.</p><p>Reminders for provisional tax and your salary: Settings › Notifications › Business reminders.</p>`],
   dataset:['Backup', () => `<p>${IS_PHONE || IS_WEB ? (syOn() ? 'Saved on this phone and works offline; changes sync to your account when you are online.' : 'Saved on this phone only and works offline. Turn on sync above, or back it up now and then with Export as CSV (restore it with Import from Cashew).') + ' Long-press the app icon and choose Switch mode to use your Claude account instead.' : mode === 'db' ? 'Your data is saved privately to your Claude account and syncs across your devices. Only you can see it.' : esc(status || 'Saved in this browser only.')}</p>`],
@@ -1927,7 +1928,6 @@ function renderPrefs() {
     about: () => `<p class="note" style="margin:0"><span class="wm"><b>ZAR</b><i>ly</i></span> helps you see what you can spend, plan ahead and stay on budget. Originally inspired by the open-source Cashew app (GPL-3.0).</p>
   ${!IS_PHONE && window.claude?.use ? '<p class="note" style="margin:0">In Claude</p>' : ''}
   ${updCard()}
-  ${isOwner() ? `<div class="list"><label class="tog row"><span class="grow"><b>Demo data</b><small>Owner only. Example money for testing features; nothing you change is saved. Switch off here or with the button at the bottom.</small></span><input type="checkbox" id="p-owndemo"${ownDemo ? ' checked' : ''}></label></div>` : ''}
   ${apkShareCard()}
   <div class="list"><button class="row" data-act="whatsnew"><span class="grow"><b>What's new</b><small>Changes in recent updates</small></span>›</button><button class="row" data-go="tour"><span class="grow"><b>App tour</b><small>A quick look at the basics</small></span>›</button><button class="row" data-go="guides"><span class="grow"><b>Guides</b><small>An in-depth guide for every feature</small></span>›</button></div>`
   }[g[0]];
@@ -2405,6 +2405,7 @@ $('#page').addEventListener('click', async e => {
   else if (act === 'seldone') { txSel = null; render(); }
   else if (act === 'seldel') { const olds = [...new Set([...txSel].map(id => TX.get(id)).filter(Boolean).flatMap(t => t.xfer ? xferPair(t) : [t]))]; olds.forEach(t => delTx(t.id)); txSel = null; render(); toast(`Deleted ${olds.length} transaction${olds.length === 1 ? '' : 's'}`, () => olds.forEach(putTx)); }
   else if (act === 'selcat') { if (!txSel.size) return; openSheet(`<h2>Change category</h2><select name="c">${S.cats.map(c => `<option value="${esc(c.id)}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('')}</select>${acts('')}`, fd => { const c = cat(fd.get('c')); const olds = [...txSel].map(id => TX.get(id)).filter(Boolean); olds.forEach(t => putTx({...t, cat:c.id, type:c.income ? 'income' : 'expense'})); txSel = null; render(); toast('Category changed', () => olds.forEach(putTx)); }); }
+  else if (act === 'exdemo') ownDemoSet(!ownDemo);
   else if (act === 'selsav') { if (!txSel.size) return; openSheet(`<h2>Paid from savings</h2><p class="note" style="margin:0 0 10px">For the selected spending. It still counts in your totals, but not in your usual spending.</p><select name="p"><option value="">Not from savings</option>${S.accounts.filter(a => isPkt(a.id)).map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select>${acts('')}`, fd => { const p = fd.get('p'), olds = [...txSel].map(id => TX.get(id)).filter(t => t && t.type === 'expense' && !t.xfer && !isPkt(t.acct || defAcct().id)); olds.forEach(t => { const n = {...t}; if (p) n.fromSav = p; else delete n.fromSav; putTx(n); }); txSel = null; render(); toast(olds.length ? (p ? `${olds.length} marked as paid from savings` : 'Savings tag removed') : 'No spending selected', () => olds.forEach(putTx)); }); }
   else if (act === 'clearcss') { const old = S.css; S.css = ''; touchS(); toast('Custom style removed', () => { S.css = old; touchS(); }); }
   else if (act === 'pickcsv') $('#csvfile').click();
@@ -2881,11 +2882,11 @@ function demoData() {
 }
 let demoBiz = false;
 function demoOn() { if (DEMO) return; const realBiz = bizOn(); DEMO = {S, TX, ov:simpleOv, route}; const dd = demoData(); S = dd.S; S.biz.on = realBiz || demoBiz; if (S.biz.on && realBiz && Array.isArray(DEMO.S.homeBiz)) S.homeBiz = DEMO.S.homeBiz; if (!S.biz.on) { const bz = new Set(S.accounts.filter(x => x.biz).map(x => x.id)); S.accounts = S.accounts.filter(x => !x.biz); S.clients = []; dd.tx = dd.tx.filter(t => !bz.has(t.acct) && !/^dm[st]/.test(t.xfer || '')); } TX = new Map(dd.tx.map(t => [t.id, t])); simpleOv = null; fmtr = null; }
-// Owner's Demo data switch (Vern, 15 Dec): the example money stays on to test features until switched off or the app restarts.
+// Example money (Vern, 15 Dec; for everyone, from More › Guides): stays on until switched off or the app restarts.
 // Like the tour, nothing is saved, synced or notified meanwhile; sync changes from other devices apply when it's switched off.
 let ownDemo = false;
 function ownDemoSet(on) {
-  if (on) { if (DEMO || !isOwner()) return; demoOn(); ownDemo = true; route = {p:'home', a:null, off:0}; render(); window.scrollTo(0, 0); toast("Demo data: nothing you change is saved"); }
+  if (on) { if (DEMO) return; demoOn(); ownDemo = true; route = {p:'home', a:null, off:0}; render(); window.scrollTo(0, 0); toast("Example money: nothing you change is saved"); }
   else { if (!ownDemo) return; ownDemo = false; demoOff(); demoBiz = false; try { bizView = localStorage.getItem('vf-view') === 'b'; } catch {} render(); toast('Back to your data'); }
 }
 function demoOff() { if (!DEMO) return; const was = DEMO; DEMO = null; S = was.S; TX = was.TX; simpleOv = was.ov; fmtr = null; applyTheme(); if (was.snap) onSnap(was.snap); }
@@ -3234,7 +3235,7 @@ const GUIDES = [
   ['look', 'Your data and settings', '🎨', 'Make it yours', 'Themes, start page and bottom bar', `<ol><li><b>Settings › Appearance:</b> pick a theme, light or dark, and an accent colour.</li>
     <li><b>Settings › Layout:</b> choose the page ZARly opens on, your Home page cards, and the bottom bar.</li>
     <li><b>Bottom bar:</b> up to 6 tabs, in any order. Anything not on the bar is in More.</li></ol>`, ['more'], ['prefs', 'appearance']],
-  ['feedback', 'Your data and settings', '💬', 'Send feedback', 'Ideas and problems', `<p>Tell Vern what you think, or report a problem: <b>More › Send feedback</b>. It goes straight to him.</p><p>Choose idea, problem or other, write what's on your mind, and add your name or contact details if you'd like a reply.</p>`, ['feedback'], null],
+  ['feedback', 'Your data and settings', '💬', 'Feedback', 'Ideas and problems', `<p>Tell Vern what you think, or report a problem: <b>More › Feedback</b>. It goes straight to him.</p><p>Choose idea, problem or other, write what's on your mind, and add your name or contact details if you'd like a reply.</p>`, ['feedback'], null],
 ];
 const guide = id => GUIDES.find(g => g[0] === id);
 // which (i) explanation links to which guide
@@ -3242,7 +3243,7 @@ const INFO_GUIDE = {stats:'stats', bizprofit:'bizdash', invoices:'invoices', tax
 const guideSteps = g => (g[6] || []).map(id => TOUR.find(x => x.id === id)).filter(st => st && (st.biz || !st.when || st.when()));
 function renderGuides() {
   const list = GUIDES.filter(g => g[0] !== 'feedback' || canSync());
-  return hdr('Guides', true) + `<p class="note" style="margin:-4px 0 12px">Stuck? Every feature has its own guide: what it's for, how to set it up and what counts.</p>${GUIDE_GROUPS.map(gr => { const gs = list.filter(g => g[1] === gr); return gs.length ? `<div class="sec">${esc(gr)}</div><div class="list" style="margin-bottom:6px">${gs.map(g => `<button class="row" data-go="guide" data-a="${esc(g[0])}"><span class="bki" style="--bk:var(--ink);width:34px;height:34px;font-size:20px">${g[2]}</span><span class="grow"><b>${esc(g[3])}</b><small>${esc(g[4])}</small></span>›</button>`).join('')}</div>` : ''; }).join('')}`;
+  return hdr('Guides', true) + `<p class="note" style="margin:-4px 0 12px">Stuck? Every feature has its own guide: what it's for, how to set it up and what counts.</p><div class="list" style="margin-bottom:6px"><button class="row" data-act="exdemo"><span class="bki" style="--bk:var(--ink);width:34px;height:34px;font-size:20px">🧪</span><span class="grow"><b>${ownDemo ? 'Back to your money' : 'Try with example money'}</b><small>${ownDemo ? 'Leave the example money' : "Look around with made-up money. Nothing you change is saved."}</small></span>›</button></div>${GUIDE_GROUPS.map(gr => { const gs = list.filter(g => g[1] === gr); return gs.length ? `<div class="sec">${esc(gr)}</div><div class="list" style="margin-bottom:6px">${gs.map(g => `<button class="row" data-go="guide" data-a="${esc(g[0])}"><span class="bki" style="--bk:var(--ink);width:34px;height:34px;font-size:20px">${g[2]}</span><span class="grow"><b>${esc(g[3])}</b><small>${esc(g[4])}</small></span>›</button>`).join('')}</div>` : ''; }).join('')}`;
 }
 function renderGuide(id) {
   const g = guide(id); if (!g) return hdr('Guide', true) + '<p class="empty">This guide has moved.</p>';
