@@ -138,7 +138,9 @@ textarea{resize:vertical}
 .chip.on{background:var(--card2);border-color:var(--acct);color:var(--acct)}
 .selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:25;background:var(--ink);color:var(--bg);border-radius:20px;padding:8px 8px 8px 16px;display:flex;gap:6px;align-items:center;width:max-content;max-width:94vw}
 .selbar button{border:0;background:none;color:inherit;font-weight:700;min-height:40px;padding:0 10px}
-.demopill{position:fixed;left:16px;bottom:calc(var(--navh,76px) + 21px);z-index:21;display:flex;gap:8px;align-items:center;border:0;border-radius:14px;padding:9px 12px;background:var(--ink);color:var(--bg);font:inherit;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+/* Example money strip (16 Dec): pinned to the top, the page moves down by --dmb so nothing is covered */
+:root{--dmb:0px}html.exdemo{--dmb:30px}
+.demopill{position:fixed;top:var(--sat,0px);left:0;right:0;height:30px;z-index:80;display:flex;gap:10px;justify-content:center;align-items:center;border:0;border-radius:0;padding:0 12px;background:var(--ink);color:var(--bg);font:inherit;font-size:13px}
 .demopill[hidden]{display:none}
 .fab{position:fixed;right:16px;bottom:calc(var(--navh,76px) + 16px);z-index:21;width:50px;height:50px;border-radius:16px;border:0;background:var(--fab);color:#111;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .aifab{position:fixed;right:19px;bottom:calc(var(--navh,76px) + 78px);z-index:21;width:44px;height:44px;border-radius:22px;border:0;background:var(--fab);color:#111;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
@@ -192,7 +194,7 @@ textarea{resize:vertical}
 .acl.flt .acr.on,.acl.flt .acg.selb .acr{opacity:1}
 .acl.flt .acr.on{--pt:color-mix(in srgb,var(--bk,var(--acct)) 18%,transparent);background:var(--pt);box-shadow:0 0 0 5px var(--pt);border-radius:6px}
 .acl.flt .acr.sub.on .ab{color:var(--ink)}
-.fltbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:7px 7px 7px 14px;border-radius:14px;background:color-mix(in srgb,var(--bk) 20%,var(--card));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px rgb(0 0 0/.14);font-size:15px;color:var(--ink)}
+.fltbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--dmb,0px) + 8px);z-index:6;display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:7px 7px 7px 14px;border-radius:14px;background:color-mix(in srgb,var(--bk) 20%,var(--card));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px rgb(0 0 0/.14);font-size:15px;color:var(--ink)}
 .fltbar>i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--bk)}
 .fltbar>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fltbar .fltx{flex:none;border:0;border-radius:10px;padding:7px 12px;background:var(--bk);color:#fff;font:inherit;font-size:14px;font-weight:700}
@@ -268,7 +270,7 @@ textarea{resize:vertical}
 .ptog[hidden]{display:none}
 .ptog{position:absolute;top:12px;right:12px;border:0;background:none;width:40px;height:40px;display:grid;place-items:center}
 .ptog .tri{transform:scale(1.4)}
-.bud2{display:block;width:100%;border:0;padding:0;border-radius:24px;overflow:hidden;text-align:left;background:var(--card);color:var(--ink)}
+.bud2{display:flex;flex-direction:column;width:100%;border:0;padding:0;border-radius:24px;overflow:hidden;text-align:left;background:var(--card);color:var(--ink)}
 .hscroll .bud2{width:min(420px,calc(100vw - 48px))}
 .bud2 .bt{background:light-dark(color-mix(in srgb,var(--bc) 32%,#fff),color-mix(in srgb,var(--bc) 62%,#1c1c1c));padding:18px 20px 16px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .bud2 h3{margin:0;font-size:26px;font-weight:800;line-height:1.15}
@@ -276,7 +278,7 @@ textarea{resize:vertical}
 .bud2 .bl b{font-size:22px;font-weight:800}
 .bud2 .hi{flex:none;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:light-dark(rgba(255,255,255,.45),rgba(0,0,0,.18))}
 .bud2 .hi svg{width:22px;height:22px}
-.bud2 .bb{padding:26px 16px 16px}
+.bud2 .bb{padding:26px 16px 16px;flex:1} /* 16 Dec: a block <button> centred a shorter card's content in the Home swipe row (grey band above the colour) */
 .bud2 .br{display:flex;align-items:center;gap:10px}
 .bud2 .br>span{font-size:15px;white-space:nowrap}
 .bar2{position:relative;flex:1;height:18px;border-radius:9px;background:light-dark(#e2e3e6,#333538)}
@@ -357,19 +359,28 @@ textarea{resize:vertical}
 html:has(body.simple),body.simple{overflow:hidden;overscroll-behavior:none}
 body.simple .main{padding-bottom:var(--navh,76px)}
 @media(min-width:900px){body.simple .main{padding-bottom:0}}
-.smw{height:calc(var(--vh,100dvh) - var(--navh,76px) - var(--sat,0px));min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:20px 16px 12px;max-width:592px;margin:-12px auto 0} /* side and top room so card glows and shadows fade out instead of being cut off in a box */
+.smw{height:calc(var(--vh,100dvh) - var(--navh,76px) - var(--sat,0px) - var(--dmb,0px));min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:20px 16px 12px;max-width:592px;margin:-12px auto 0} /* side and top room so card glows and shadows fade out instead of being cut off in a box */
 @media(max-width:640px){.smw{margin-inline:-16px}}
-@media(min-width:900px){.smw{height:calc(var(--vh,100dvh) - var(--sat,0px));padding-bottom:24px}}
+@media(min-width:900px){.smw{height:calc(var(--vh,100dvh) - var(--sat,0px) - var(--dmb,0px));padding-bottom:24px}}
 .smw .smh{padding:12px 0 0}
 .smg{flex:0 0 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:10px 16px 10px;text-align:center}
-.smg .gw{position:relative;flex:0 0 auto;aspect-ratio:200/104;container-type:inline-size;width:100%;max-width:290px}
+.smg .gw{position:relative;flex:0 0 auto;aspect-ratio:200/104;container-type:inline-size;width:100%;max-width:340px} /* 16 Dec: up to 340px, shrunk to fit by fitSimple, never below 180px */
 .smg .gw svg{position:absolute;inset:0;width:100%;height:100%}
 .smg .gv{position:absolute;left:0;right:0;bottom:4%;display:grid;gap:0}
 .smg .gv small{color:var(--mute);font-size:14px;font-size:clamp(11px,5cqw,15px);font-weight:600}
 .smg .gv b{font-size:clamp(28px,8.5vw,44px);font-size:clamp(20px,15cqw,46px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .smg p{margin:0;font-size:15px;color:var(--mute)}
 .smg p b{color:var(--ink)}
-.wm b{font-weight:900;letter-spacing:-.02em}.wm i{font-family:'Dancing Script','Segoe Script','Brush Script MT',cursive;font-style:normal;font-weight:700;font-size:1.12em;margin-left:.04em}.smg{position:relative}.pk .ln{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--mute) 45%,transparent) 0 5px,transparent 5px 9px)}.upt{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:2px 0 4px;min-width:0}.upt b{font-size:clamp(15px,4.6vw,21px);font-weight:800;white-space:nowrap;letter-spacing:-.3px}.upd{align-self:stretch;flex:0 0 2px;width:2px;min-width:2px;margin:3px 0;border-radius:1px;background:color-mix(in srgb,var(--mute) 45%,transparent)}.smedit{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;z-index:2}.smedit svg{width:20px;height:20px}.smsplit{width:100%;text-align:left;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+.wm b{font-weight:900;letter-spacing:-.02em}.wm i{font-family:'Dancing Script','Segoe Script','Brush Script MT',cursive;font-style:normal;font-weight:700;font-size:1.12em;margin-left:.04em}.smg{position:relative}.pk .ln{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--mute) 45%,transparent) 0 5px,transparent 5px 9px)}.upt{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:2px 0 4px;min-width:0}.upt b{font-size:clamp(15px,4.6vw,21px);font-weight:800;white-space:nowrap;letter-spacing:-.3px}.upd{align-self:stretch;flex:0 0 2px;width:2px;min-width:2px;margin:3px 0;border-radius:1px;background:color-mix(in srgb,var(--mute) 45%,transparent)}.smedit{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;z-index:2}.smedit svg{width:20px;height:20px}.smlg .lgg{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.smlg .lgg>span{display:flex;align-items:center;gap:7px;padding:5px 0;font-size:15px;white-space:nowrap}
+.smlg button{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;padding:5px 0;font-size:15px;white-space:nowrap}
+.smlg .lgg b{margin-left:auto;font-weight:600}
+.smlg .lgt{display:flex;justify-content:space-between;width:100%;color:var(--mute);font-size:14px;margin-top:4px}
+.sgd{width:10px;height:10px;border-radius:5px;flex:none;background:var(--sg)}
+.sgs{stroke:var(--sg)}
+.sg-free{--sg:var(--inc)}.sg-up{--sg:#26A69A}.sg-over{--sg:var(--exp)}.sg-bud{--sg:#E0A030}.sg-fuel{--sg:#8D6E63}.sg-owe{--sg:#9C6ADE}.sg-goal{--sg:#3B82F6}
+:root[data-th=midnight] .sg-free{--sg:var(--ink)}:root[data-th=midnight] .sg-up{--sg:color-mix(in srgb,var(--ink) 70%,transparent)}:root[data-th=midnight] .sg-over{--sg:var(--ink)}:root[data-th=midnight] .sg-bud{--sg:color-mix(in srgb,var(--ink) 55%,transparent)}:root[data-th=midnight] .sg-fuel{--sg:color-mix(in srgb,var(--ink) 42%,transparent)}:root[data-th=midnight] .sg-owe{--sg:color-mix(in srgb,var(--ink) 32%,transparent)}:root[data-th=midnight] .sg-goal{--sg:color-mix(in srgb,var(--ink) 22%,transparent)}
+.smsplit{width:100%;text-align:left;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
 .smsplit .mr{font-size:15px;padding:3px 0}
 .smsplit .aside{color:var(--mute);font-size:14px}
 .smsplit .aside .ln{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--mute) 45%,transparent) 0 5px,transparent 5px 9px)} /* pockets dashed, as on Home */
@@ -380,8 +391,15 @@ body.simple .main{padding-bottom:var(--navh,76px)}
 .smab{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
 .sma .smsplit{border-top:0}.mr>.ln{align-self:center;flex:1 1 6px}.mr>span:first-child{flex:0 1 auto}.smbk .kids{--tx:5px;margin-left:var(--tx);padding-left:16px}.smbk .kids>*::before{left:-16px}.smbk .kids>*:not(:last-child)::after{left:-16px;width:10px}.smbk .kids>*:last-child::before{width:10px}.smsplit .smbk .smi{padding:1px 0}.smbk+.smbk{margin-top:4px}
 .smsplit .smi{padding:1px 0 1px 20px;font-size:14px}
-.smone{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;padding:6px 0;gap:0}
-.smone>.smsep{display:block;flex:none;height:1px;margin:0 16px;background:var(--line)}
+.smone{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;padding:10px 0 16px;gap:12px}
+/* 16 Dec: gauge stays at the top, accounts at the bottom; every gap (above and below each line) is the same: 12px when tight, growing equally when there's room */
+.smone>:not(.smg){margin-top:auto}
+.smone>.smg{padding-bottom:0}.smone>.smu,.smone>.sma{padding-top:0;padding-bottom:0}
+.smone>.smlg{padding:0 16px;flex:0 0 auto}
+/* 16 Dec: every list row on the Dashboard (legend, Coming in, accounts) has the same spacing, --rp: 8px when there's room, down to 2px (fitSimple) */
+.smone .smlg .lgg{gap:0 16px}
+.smone .smlg .lgg>*,.smone .smlg .lgt,.smone>.smu .mr,.smone .sma .smsplit .mr,.smone .sma .smsplit .smi{padding-top:var(--rp,4px)!important;padding-bottom:var(--rp,4px)!important;margin-top:0}
+.smone>.smsep{display:block;flex:none;height:1px;margin:auto 16px 0;background:var(--line)}
 .smone>.smu{flex:0 0 auto;background:none;box-shadow:none}.smu .smul{min-height:0;overflow:auto;overscroll-behavior:contain}
 .smone>.sma{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}.smone>.sma>.smsplit{min-height:0;overflow:auto;overscroll-behavior:contain}
 .smone>.smg{flex:0 0 auto}
@@ -444,7 +462,7 @@ body.simple .main{padding-bottom:var(--navh,76px)}
 .btn.d{background:none;color:var(--exp)}
 .btn.w{width:100%}
 #add{place-items:stretch}
-#add .page{background:var(--bg);overflow:auto;height:100%;padding:var(--sat,0px) 16px 24px}body{padding-top:var(--sat,0px)}
+#add .page{background:var(--bg);overflow:auto;height:100%;padding:calc(var(--sat,0px) + var(--dmb,0px)) 16px 24px}body{padding-top:calc(var(--sat,0px) + var(--dmb,0px))}
 .addin{max-width:1000px;margin:0 auto;display:grid;gap:16px}
 @media(min-width:860px){.addin{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.addin .hdr{grid-column:1/-1}}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:24px;padding:4px}
@@ -525,7 +543,7 @@ th{color:var(--mute);font-weight:600}
   </div>
 </div>
 <button class="lfab" id="lfab" aria-label="Dashboard" aria-pressed="false" title="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17l4.2-5.2"/><circle cx="12" cy="17" r="1.6" fill="currentColor" stroke="none"/></svg></button>
-<button type="button" class="demopill" id="demopill" hidden>Example money <b>Back to mine ✕</b></button>
+<button type="button" class="demopill" id="demopill" hidden>Example money · <b>Back to mine ✕</b></button>
 <button class="fab" id="fab" aria-label="Add transaction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <button class="aifab" id="aifab" aria-label="Ask the assistant" title="Assistant"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg></button>
 <div class="ov" id="sheet" hidden><form class="sheet" id="sheetf"></form></div>
@@ -569,7 +587,7 @@ applyLite();
 document.addEventListener('change', e => { if (e.target.id === 'p-lite') { try { localStorage.setItem('vf-lite', e.target.checked ? '1' : '0'); } catch {} applyLite(); } });
 // What's new: shown once after an update. Add an entry here with every publish (newest first).
 const NEWS = [
-  [50, ['Using savings for a trip no longer looks like saving less: money taken out of a pocket shows as used, and you can mark spending as Paid from savings.', 'Try ZARly with example money: More › Guides.']],
+  [50, ['Using savings for a trip no longer looks like saving less: money taken out of a pocket shows as used, and you can mark spending as Paid from savings.', 'Try ZARly with example money: More › Guides.', 'Dashboard: see what\'s held back from Free to spend, or switch on a colour breakdown of the gauge.']],
   [49, ['Clearer Stats: every card\'s ⓘ explains its numbers.', 'New Savings category, goals without a target, and a tidier Dashboard.']],
   [48, ['Goals can now link to a savings pocket and have a savings plan, with on track, behind and ahead. What a plan still needs is held back in Free to spend. New: a Savings card shows what you saved this month (add it in Settings › Layout › Home page). New: More › Guides has a guide for every feature, and the app tour is shorter.', 'Press and hold a transaction to select several. New built-in Balance correction category: use it to fix an account\'s balance without it counting as income or spending. New for freelancers and small businesses: switch on Settings › Business to keep business money apart, with a business dashboard, clients, tax set-aside and a salary you pay yourself.']],
   [47, ['ZARly now works on iPhone too: open the link in Safari and add it to your Home Screen. Reminders included.']],
@@ -606,13 +624,13 @@ function updInfo() { try { return window.VFAndroid && VFAndroid.updateStatus ? J
 function updCard() { const u = updInfo(); if (!u) return window.VFAndroid ? `<div class="card"><b>App updates</b><div class="note">Install the latest ZARly APK once by hand to get update checks here.</div></div>` : '';
   const st = u.state || 'not checked yet', ready = /^ready/.test(st), when = u.at ? new Date(u.at).toLocaleTimeString('en-ZA', {hour:'2-digit', minute:'2-digit'}) : '';
   return `<div class="card" id="updcard" style="display:grid;gap:8px"><div><b>App updates</b><div class="note">ZARly app v${esc(u.name)}${isOwner() || WEB_BUILD ? ` · Version ${WEB_V}${WEB_BUILD ? ' test ' + WEB_BUILD : ''}` : ''}${u.latest > u.code ? ' · a newer version is available' : ''}</div><div class="note" id="updst">Status: ${esc(st)}${when ? ' (' + when + ')' : ''}${!u.canInstall ? ' · installing needs "Allow from this source", ZARly will ask' : ''}</div></div>
-    <div class="two"><button type="button" class="btn t" data-act="updcheck">Check now</button>${ready ? `<button type="button" class="btn" data-act="updinstall">Install update</button>` : ''}</div>${isOwner() && VFAndroid.setOwnerTest ? `<label class="tog row" style="padding:0"><span class="grow"><b>Get test versions first</b><div class="note">Owner only. New versions reach this phone before anyone else so you can check them. Friends get them only once they're released.</div></span><input type="checkbox" id="p-otest"${otestOn() ? ' checked' : ''}></label>` : ''}</div>`; }
+    <div class="two"><button type="button" class="btn t" data-act="updcheck">Check now</button>${ready ? `<button type="button" class="btn" data-act="updinstall">Install update</button>` : ''}</div>${isOwner() && VFAndroid.setOwnerTest ? `<label class="tog row" style="padding:0"><span class="grow"><b>Get test versions first</b><div class="note">Owner only. Test versions reach this phone first; friends get them on release.</div></span><input type="checkbox" id="p-otest"${otestOn() ? ' checked' : ''}></label>` : ''}</div>`; }
 const otestOn = () => { try { return isOwner() && localStorage.getItem('vf-otest') !== '0'; } catch { return false; } };
 function otestSync() { try { if (window.VFAndroid?.setOwnerTest && canSync()) VFAndroid.setOwnerTest(otestOn()); } catch {} } // Claude mode can't tell who the owner is, so it leaves the setting alone
 document.addEventListener('change', e => { if (e.target.id === 'p-otest') { try { localStorage.setItem('vf-otest', e.target.checked ? '1' : '0'); } catch {} otestSync(); if (e.target.checked) { try { VFAndroid.checkUpdate(); } catch {} pollUpd(); } } });
 // Owner only: copy the download link for the released APK (the same file publish-apk.sh puts in the public repo) to paste in chats
 const APK_URL = 'https://raw.githubusercontent.com/VernardHELT/verns-financials-app/main/apk/ZARly.apk';
-const apkShareCard = () => isOwner() && window.VFAndroid ? `<div class="card" style="display:grid;gap:8px"><div><b>Share the app</b><div class="note">Owner only. Copies the download link for the released ZARly app, never a test version. Paste it in a chat and friends tap it on their phone to install. iPhone friends open their link in Safari, then tap Share › Add to Home Screen.</div></div><div class="two"><button type="button" class="btn t" data-act="apklink">Copy APK link</button><button type="button" class="btn t" data-act="weblink">Copy iPhone link</button></div></div>` : '';
+const apkShareCard = () => isOwner() && window.VFAndroid ? `<div class="card" style="display:grid;gap:8px"><div><b>Share the app</b><div class="note">Owner only. Copies the released app's link. iPhone: open it in Safari, then Share › Add to Home Screen.</div></div><div class="two"><button type="button" class="btn t" data-act="apklink">Copy APK link</button><button type="button" class="btn t" data-act="weblink">Copy iPhone link</button></div></div>` : '';
 function copyLink(url, what) {
   const shown = () => openSheet(`<h2>${esc(what)}</h2><p class="note" style="margin-top:-6px">Copying didn't work here. Press and hold the link to copy it.</p><input readonly value="${esc(url)}" onfocus="this.select()"><button type="button" class="btn w" data-cancel style="margin-top:10px">Done</button>`, () => true);
   try { navigator.clipboard.writeText(url).then(() => toast(what + ' copied. Paste it in a chat'), shown); } catch { shown(); } }
@@ -629,7 +647,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 50; // set by publish-web.sh
-const WEB_BUILD = 2; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 3; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -941,19 +959,34 @@ function freeNow(all_ = false) {
 }
 const liveBudgets = () => { const t0 = today(); return S.budgets.filter(b => !b.archived && (b.cats || []).length && period(b).s <= t0 && period(b).e >= t0); };
 function budLeftOf(b, bills) { const cs = new Set(b.cats); return Math.max(0, b.amt - spentIn(b, period(b)).tot - sumAmt(bills.filter(t => cs.has(t.cat)))); }
+// Breakdown on the Dashboard gauge (Vern, 16 Dec): on = a colour per part with a tappable list; off = one green arc (as in 49) and a
+// single Held back line that opens this sheet. Off unless switched on, except for the owner (who tests it).
+const freeBrk = () => S.freeBrk ?? isOwner();
+// Held back (Vern, 16 Dec): just a list of what's held back, each opening its page; switches stay on the sliders sheet
+function heldSheet() {
+  const a = freeNow(), m = n => esc(money(Math.round(n))), bud = a.budLeft > 0 ? liveBudgets().filter(b => !freeOff().has('b:' + b.id)).map(b => [b.name, budLeftOf(b, a.bills)]).filter(x => x[1] > 0) : [];
+  const L = [['Upcoming payments', a.billTot, 'scheduled'], ['Left in your budgets', a.budLeft, 'budgets'], ['Fuel (projected)', a.fuel, 'transactions'], ['Borrowed', a.owed, 'loans'], ['Still to save for goals', a.goals, 'goals']].filter(x => x[1] > 0);
+  const row = (l, v, g, sub) => `<button type="button" class="mr" data-hgo="${g}" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;width:100%;padding:${sub ? '4px 0 4px 14px' : '10px 0'};${sub ? 'color:var(--mute);font-size:14px' : ''}"><span>${esc(l)}</span><span class="num">${m(v)}${sub ? '' : ' ›'}</span></button>`;
+  openSheet(`<h2>Held back</h2><div>${L.map(([l, v, g]) => row(l, v, g) + (g === 'budgets' && bud.length > 1 ? bud.map(([n, v2]) => row(n, v2, g, true)).join('') : '')).join('')}</div>
+    <div class="mr" style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;font-weight:700"><span>Total</span><span class="num">${m(L.reduce((s2, x) => s2 + x[1], 0))}</span></div>
+    <label class="tog" style="margin:4px 0 12px"><span class="grow"><b style="font-size:15px">Show the breakdown</b><div class="note">A colour for each part on the gauge, with a list under it</div></span><input type="checkbox" id="hbrk"${freeBrk() ? ' checked' : ''}></label>
+    <button type="button" class="btn t" data-cancel>Close</button>`, null, e => { const b = e.target.closest('[data-hgo]'); if (b) { closeSheet(); go(b.dataset.hgo); } });
+  $('#hbrk')?.addEventListener('change', e => { S.freeBrk = e.target.checked; touchS(); closeSheet(); render(); });
+}
 function freeForm() {
   const a = freeNow(true), off = freeOff(), m = n => esc(money(Math.round(n))), bud = liveBudgets();
   const row = (k, label, amt, note) => `<label class="tog"><span class="grow"><b style="font-size:15px">${esc(label)}</b> <span class="num note">−${m(amt)}</span>${note ? `<div class="note">${esc(note)}</div>` : ''}</span><input type="checkbox" name="${k}"${off.has(k) ? '' : ' checked'}></label>`;
   openSheet(`<h2>What counts in Free to spend</h2><p class="note" style="margin-top:-6px">Free to spend starts with what's in your spending accounts (${m(a.left)}) and takes off whatever is switched on here.</p>
+    <label class="tog"><span class="grow"><b style="font-size:15px">Show the breakdown</b><div class="note">A colour for each part on the gauge, with a list under it</div></span><input type="checkbox" name="brk"${freeBrk() ? ' checked' : ''}></label>
     ${row('bills', 'Upcoming payments', a.billTot, 'Scheduled and recurring payments due before this period ends')}
     ${row('budgets', 'Left in your budgets', bud.reduce((s2, b) => s2 + budLeftOf(b, a.bills), 0), bud.length ? 'Money you still plan to spend in each budget' : 'You have no budgets with categories yet')}
     ${bud.length > 1 ? `<div id="fbuds" style="display:grid;gap:2px;padding-left:14px">${bud.map(b => `<label class="tog"><span class="grow">${esc(b.name)} <span class="num note">−${m(budLeftOf(b, a.bills))}</span></span><input type="checkbox" name="b:${esc(b.id)}"${off.has('b:' + b.id) ? '' : ' checked'}></label>`).join('')}</div>` : ''}
     ${row('fuel', 'Fuel (projected)', fuelAhead(), 'Your average fuel spend, minus what you\'ve spent on fuel so far')}
-    ${row('owed', 'Owed back to people', a.owed, 'Money you borrowed and haven\'t paid back')}
+    ${row('owed', 'Borrowed', a.owed, 'Money you borrowed and haven\'t paid back')}
     ${row('goals', 'Still to save for goals', a.goals, S.goals.some(g => g.plan) ? 'What your goals\' savings plans still need this period' : 'Add a savings plan to a goal in More › Goals')}
     <div class="two"><button type="button" class="btn t" data-cancel>Cancel</button><button class="btn">Save</button></div>`,
     fd => { const offN = []; for (const k of ['bills', 'budgets', 'fuel', 'owed', 'goals', ...bud.map(b => 'b:' + b.id)]) if (!fd.has(k)) offN.push(k);
-      S.freeOff = offN; touchS(); render(); toast(offN.length ? 'Free to spend updated' : 'Everything is counted again'); });
+      S.freeOff = offN; S.freeBrk = fd.has('brk'); touchS(); render(); toast(offN.length ? 'Free to spend updated' : 'Everything is counted again'); });
   const fb = $('#fbuds'), mb = $('#sheetf [name=budgets]'); if (fb && mb) { const sync = () => fb.querySelectorAll('input').forEach(i => i.disabled = !mb.checked); mb.addEventListener('change', sync); sync(); }
 }
 // Fuel still to come this money month: your average fuel spend over the last 3 months, minus what you've spent on fuel so far.
@@ -1061,8 +1094,8 @@ function notifCard() {
     ${row('remind', 'Reminder to log spending', 'A nudge to add anything you missed.', `<label class="note">How often${sel('remind', NF.remind.every)}</label>`)}
     ${row('insight', 'Insight messages', 'How much you spent, what’s free to spend, and any budgets over.', `<label class="note">How often${sel('insight', NF.insight.every)}</label>`)}
     ${row('bills', 'Upcoming payment reminders', 'Before each upcoming payment or subscription is due.', `<label class="note">When<select data-nf="bills.ahead">${[[0, 'On the day'], [1, '1 day before'], [2, '2 days before'], [3, '3 days before']].map(([d, n]) => `<option value="${d}"${+NF.bills.ahead === d ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`)}
-    ${bizOn() ? `<label class="tog row"><span class="grow"><b>Business reminders</b><small>Before each provisional tax deadline, and before your money month ends if your salary isn't fully paid. Uses the timing of payment reminders.</small></span><input type="checkbox" data-nf="biz.on"${NF.biz.on ? ' checked' : ''}></label>` : ''}
-    <label class="tog row"><span class="grow"><b>Savings plan reminders</b><small>When a goal's savings plan is still short, a reminder before its money month (or week) ends. Uses the timing of payment reminders.</small></span><input type="checkbox" data-nf="savings.on"${NF.savings.on ? ' checked' : ''}></label>
+    ${bizOn() ? `<label class="tog row"><span class="grow"><b>Business reminders</b><small>Before each provisional tax deadline, and before month-end if your salary isn't paid yet.</small></span><input type="checkbox" data-nf="biz.on"${NF.biz.on ? ' checked' : ''}></label>` : ''}
+    <label class="tog row"><span class="grow"><b>Savings plan reminders</b><small>Before the month (or week) ends, if a savings plan is still short.</small></span><input type="checkbox" data-nf="savings.on"${NF.savings.on ? ' checked' : ''}></label>
     ${(NF.savings.on || (bizOn() && NF.biz.on)) && !NF.bills.on ? `<div class="two" style="margin:-2px 0 6px"><label class="note">When<select data-nf="bills.ahead">${[[0, 'On the last day'], [1, '1 day before'], [2, '2 days before'], [3, '3 days before']].map(([d, n]) => `<option value="${d}"${+NF.bills.ahead === d ? ' selected' : ''}>${n}</option>`).join('')}</select></label><label class="note">At<input type="time" data-nf="bills.time" value="${esc(NF.bills.time)}"></label></div>` : ''}
     ${(NF.remind.on || NF.insight.on || NF.bills.on || NF.savings.on) && perm === 'denied' ? `<p class="note c-exp" style="margin:0">Notifications are switched off for ZARly in your phone’s settings, so these can’t show. ${isAndroidNF() ? `<button type="button" class="chip" data-act="nfperm" style="display:inline-flex">Allow notifications</button>` : 'Turn them on in Settings › Notifications › ZARly.'}</p>` : ''}
     ${!isAndroidNF() && (NF.remind.on || NF.insight.on || NF.bills.on || NF.savings.on) && perm === 'prompt' ? `<p class="note" style="margin:0">ZARly needs permission to send these. <button type="button" class="chip" data-act="nfperm" style="display:inline-flex">Allow notifications</button></p>` : ''}
@@ -1093,21 +1126,6 @@ function readBackup(text) {
   const tx = j.tx.filter(valid); return {S:j.S, tx, when:j.exported || ''};
 }
 // Claude mode → phone mode, without an APK update: save a full backup, switch mode, then restore it in phone mode (Home offers it)
-// One-off for the release that makes "Use without Claude" the default: asks existing Claude-mode users in the
-// Android app once whether they'd like to move, and says what Claude mode is missing. S.migAsked syncs with the
-// Claude account, so it's asked once per person. Can be removed in a later release.
-function maybeMigAsk() {
-  if (mode !== 'db' || S.migAsked || !window.VFAndroid || !all().length) return;
-  if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add').hidden) { setTimeout(maybeMigAsk, 4000); return; }
-  const done = () => { S.migAsked = true; touchS(); };
-  openSheet(`<h2>Use ZARly without Claude?</h2><p class="note" style="margin-top:-6px">"Use without Claude" is now the main way to use ZARly. You can move your data across in a few steps, or stay in Claude mode.</p>
-    <div class="sec" style="margin:8px 0 0">What Claude mode is missing</div>
-    <ul class="note" style="font-size:15px;padding-left:20px;margin:4px 0"><li>Sending feedback to Vern</li><li>Working offline: Claude mode needs an internet connection</li></ul>
-    <p class="note">Reminders, insight messages, app updates and backups work in both. Without Claude, the assistant uses your own Gemini (free) or Claude key.</p>
-    <div class="two"><button type="button" class="btn t" data-cancel>Not now</button><button type="button" class="btn" data-migyes>Show me how</button></div>
-    <p class="note" style="margin-bottom:0">You can do this later in Settings › Backup › Move to phone mode.</p>`, () => true, e => { if (e.target.closest('[data-migyes]')) { done(); migrateForm(); } });
-  done();
-}
 function migrateForm() {
   openSheet(`<h2>Move to phone mode</h2><p class="note" style="margin-top:-6px">Phone mode ("Use without Claude") keeps its own data, so bring yours across with a backup.</p>
     <ol class="note" style="font-size:15px;padding-left:20px;margin:6px 0;display:grid;gap:8px">
@@ -1146,7 +1164,7 @@ async function fbAnyToken() { // the sync account if signed in, otherwise a priv
   A = {uid:k.localId, token:k.idToken, refresh:k.refreshToken, exp:Date.now() + (+k.expiresIn - 120) * 1000}; try { localStorage.setItem('vf-anon', JSON.stringify(A)); } catch {} return A.token;
 }
 function feedbackForm() {
-  openSheet(`<h2>Send feedback</h2><p class="note" style="margin-top:-6px">Ideas, problems or anything you'd change. It goes straight to Vern.</p>
+  openSheet(`<h2>Send feedback</h2><p class="note" style="margin-top:-6px">Ideas or problems. It goes straight to Vern.</p>
     <label class="note">What is it?<select name="kind"><option value="idea">💡 Idea or suggestion</option><option value="problem">🐞 Something's not working</option><option value="other">💬 Something else</option></select></label>
     <label class="note">Your message<textarea name="text" rows="5" maxlength="4000" required placeholder="Tell Vern what you think…"></textarea></label>
     <label class="note">Your name (optional)<input name="name" maxlength="80" autocomplete="name"></label>
@@ -1221,7 +1239,7 @@ function syncCard() {
   if (syOn()) return `<div style="display:grid;gap:10px"><div><div class="sec" style="margin:0">Sync across devices</div><div class="note">Signed in as ${esc(SY.email || '')}. ${syBusy ? 'Syncing…' : ago ? 'Last synced at ' + ago + '.' : 'Not synced yet.'} Changes sync automatically when you're online.</div></div>${msg}
     <div class="two"><button class="btn" data-act="synow">Sync now</button><button class="btn t" data-act="syout">Sign out</button></div>
     <div class="list"><button class="row" data-act="syoutclear"><span class="grow"><b>Sign out and remove from this phone</b><small>Your data stays in your account for your other devices</small></span></button><button class="row" data-act="sydel"><span class="grow"><b class="c-exp">${Date.now() - syDelArm < 4000 ? 'Tap again to delete your sync account' : 'Delete sync account'}</b><small>Removes your synced copy and account. This phone keeps its data.</small></span></button></div></div>`;
-  return `<div style="display:grid;gap:10px"><div><div class="sec" style="margin:0">Sync across devices</div><div class="note">Optional. Sign in with any email address to back up your data and use it on more than one phone. No Claude account needed.</div></div>
+  return `<div style="display:grid;gap:10px"><div><div class="sec" style="margin:0">Sync across devices</div><div class="note">Optional. Sign in with any email to back up your data and use it on more phones.</div></div>
     <label class="note">Email<input type="email" id="syEmail" autocomplete="username" inputmode="email" value="${esc(SY.email || '')}"></label>
     <label class="note">Password<input type="password" id="syPass" autocomplete="current-password" minlength="6"></label>${msg}
     <div class="two"><button class="btn" data-act="syin">Sign in</button><button class="btn t" data-act="syup">Create account</button></div>
@@ -1230,7 +1248,7 @@ function syncCard() {
 
 async function init() {
   setTimeout(() => ownerCheck(false), 4000);
-  loadLocal(); if (!location.hash && START_PAGES[S.startPage] && route.p === 'home') route.p = S.startPage; applyTheme(); render(); setTimeout(maybeNews, 2500); setTimeout(maybeMigAsk, 3500);
+  loadLocal(); if (!location.hash && START_PAGES[S.startPage] && route.p === 'home') route.p = S.startPage; applyTheme(); render(); setTimeout(maybeNews, 2500);
   if (!window.claude?.use) { initKeyAI(); status = IS_PHONE || IS_WEB ? '' : 'Open this in Claude to save to your account. For now, data stays in this browser.'; loaded = true; autopay(); render(); syncStart(); setTimeout(pushNotif, 1500); return; }
   initAI();
   const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
@@ -1471,12 +1489,16 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 function fitSimple() {
   const w = document.querySelector('.smw'), gw = w && w.querySelector('.smg .gw'); if (!w || !gw) return;
   const rows = [];
-  gw.style.width = ''; w.querySelectorAll('.sma .smi, .smg .smsplit').forEach(e => { e.style.display = ''; });
-  const over = () => w.scrollHeight > w.clientHeight + 1;
+  gw.style.width = ''; w.querySelectorAll('.sma .smi, .smone>.smlg').forEach(e => { e.style.display = ''; });
+  let rp = 8; w.style.setProperty('--rp', rp + 'px');
+  const over = () => w.scrollHeight > w.clientHeight + 1, sl = w.querySelector('.sma>.smsplit');
+  const squeezed = () => !!sl && sl.clientHeight < Math.min(sl.scrollHeight, 130) - 1; /* 16 Dec: the gauge shrinks (not below 180px) before the accounts list is squeezed */
+  const scrolls = () => !!sl && sl.scrollHeight > sl.clientHeight + 1;
+  while ((over() || scrolls()) && rp > 2) { rp--; w.style.setProperty('--rp', rp + 'px'); } /* rows tighten first, then the gauge shrinks */
   let width = gw.getBoundingClientRect().width;
-  while (over() && width > 180) { width -= 8; gw.style.width = width + 'px'; }
+  while ((over() || squeezed()) && width > 180) { width -= 8; gw.style.width = width + 'px'; }
   for (let i = rows.length - 1; i >= 0 && over(); i--) rows[i].style.display = 'none';
-  const extra = [...w.querySelectorAll('.sma .smi'), w.querySelector('.smg .smsplit')].filter(Boolean); extra.forEach(e => { e.style.display = ''; });
+  const extra = [...w.querySelectorAll('.sma .smi'), w.querySelector('.smone>.smlg')].filter(Boolean); extra.forEach(e => { e.style.display = ''; });
   for (const e of extra) { if (!over()) break; e.style.display = 'none'; }
   w.querySelectorAll('.smul, .sma>.smsplit').forEach(e => { const f = () => e.classList.toggle('ovf', e.scrollTop + e.clientHeight < e.scrollHeight - 2); f(); e.onscroll = f; }); /* fade the bottom of a list that scrolls */
   const more = w.querySelector('.smu .mr:first-child .num'); if (more && rows.some(r => r.style.display === 'none')) more.title = 'Some upcoming payments are hidden to fit the screen. Tap to see them all.';
@@ -1491,15 +1513,30 @@ function renderSimple() {
   const untilL = S.cycleDay === 1 ? `for ${dl} more day${dl === 1 ? '' : 's'}` : `until ${shortD(cy.e)}`;
   const up = sortTx(unpaid().filter(t => t.date >= addDays(t0, -60) && t.date <= cy.e), 1), upShow = up.slice(0, 3), upTot = up.reduce((s2, t) => s2 + signed(t), 0);
   const m = n => esc(money(Math.round(n)));
-  const brk = [['In your spending accounts', left, ''], billTot ? ['Upcoming payments', billTot, '−'] : null, budLeft ? ['Left in your budgets', budLeft, '−'] : null, fuel ? ['Fuel (projected)', fuel, '−'] : null, owed ? ['Owed back to people', owed, '−'] : null, goals ? ['Still to save for goals', goals, '−'] : null].filter(Boolean);
+  // Split gauge (Vern, 16 Dec): the whole arc is what's in the spending accounts; green is free, each colour is money held back,
+  // and each legend item opens where it's shown in full. Replaces the list of lines and the "Upcoming this period" section.
+  const parts = [['Upcoming', billTot, 'sg-up', 'scheduled'], ['Budgets', budLeft, 'sg-bud', 'budgets'], ['Fuel', fuel, 'sg-fuel', 'transactions'], ['Borrowed', owed, 'sg-owe', 'loans'], ['Goals', goals, 'sg-goal', 'goals']].filter(p => p[1] > 0);
+  const arcTot0 = Math.max(left, parts.reduce((s2, p) => s2 + p[1], 0) + Math.max(0, free)), A = 'M16 100a84 84 0 0 1 168 0';
+  // overspent (Vern, 16 Dec): green disappears and the parts fill the whole arc, still in proportion to each other; the red
+  // negative number says the rest (rejected: parts cut off when the money runs out, a red second arc, a red end segment, an empty grey gauge)
+  const over = free < 0 ? -free : 0;
+  const segs = (over ? parts.filter(p => p[0] !== 'Over').map(p => [p[1], p[2]]) : [[Math.max(0, free), 'sg-free']].concat(parts.map(p => [p[1], p[2]]))).filter(x => x[0] > 0);
+  const arcTot = over ? segs.reduce((s2, x) => s2 + x[0], 0) : arcTot0;
+  let arcAt = 0; const pieces = segs.map(([v, c]) => { const len = Math.min(arcTot > 0 ? v / arcTot * 100 : 0, 100 - arcAt), o = arcAt; arcAt += len; return [len, o, c]; }).filter(p => p[0] > .01), lastI = pieces.length - 1;
+  const brk = freeBrk(), heldAll = parts.reduce((s2, p) => s2 + p[1], 0);
+  const arcs = !brk ? (frac > 0 ? `<path d="${A}" fill="none" stroke="${gc}" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/>` : '') : pieces.map(([len, o, c], i) => `<path class="sgs ${c}" d="${A}" fill="none" stroke-width="16" pathLength="100" stroke-dasharray="${Math.max(.4, i === lastI ? len : len - .8).toFixed(2)} 200" stroke-dashoffset="${(-o).toFixed(2)}"/>`).join('')
+;
   return `<div class="smw"><div class="card smone">
   <div class="smg"><button type="button" class="smedit sminfo" data-info="free" aria-label="About Free to spend" title="About Free to spend">${INFO_ICON}</button><button class="smedit" data-act="freeinc" aria-label="Choose what counts in Free to spend" title="Choose what counts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-    <div class="gw" style="--gf:${frac.toFixed(3)}"><svg viewBox="0 6 200 104" role="img" aria-label="${Math.round(frac * 100)}% of your spending money is free to spend"><path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="var(--card2)" stroke-width="16" stroke-linecap="round" pathLength="100"/>${frac > 0 ? `<path d="M16 100a84 84 0 0 1 168 0" fill="none" stroke="${gc}" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/>` : ''}</svg>
+    <div class="gw" style="--gf:${frac.toFixed(3)}"><svg viewBox="0 6 200 104" role="img" aria-label="${Math.round(frac * 100)}% of your spending money is free to spend"><path d="${A}" fill="none" stroke="var(--card2)" stroke-width="16"${brk ? '' : ' stroke-linecap="round"'} pathLength="100"/>${arcs}</svg>
     <div class="gv"><small>Free to spend</small><b class="num ${free < 0 ? 'c-exp' : ''}">${m(free)}</b></div></div>
     <p>${free > 0 ? `About <b>${m(perDay)}</b> a day ${esc(untilL)}.` : free < 0 ? 'What’s planned is more than what’s in your spending accounts.' : 'Everything in your spending accounts is spoken for.'}</p>
-    ${brk.length > 1 ? `<div class="smsplit">${brk.map(([l, v, sg], i) => `<div class="mr"${i ? '' : ' style="color:var(--mute)"'}><span>${esc(l)}</span><span class="num">${sg}${m(v)}</span></div>`).join('')}</div>` : ''}
   </div>
-  <i class="smsep"></i><button class="smu" data-go="scheduled"><div class="mr" style="font-size:14px;color:var(--mute);font-weight:700"><span>Upcoming this period</span><span>${up.length ? `<b class="num ${upTot < 0 ? 'c-exp' : 'c-inc'}" style="font-size:17px">${upTot < 0 ? '−' : '+'}${m(Math.abs(upTot))}</b> ›` : '›'}</span></div><div class="note">${up.length ? `${up.length} payment${up.length === 1 ? '' : 's'}${(od => od ? ` · <span class="c-exp">${od} overdue</span>` : '')(up.filter(t => t.date < t0).length)}` : 'Nothing else due this period.'}</div></button>
+  ${!brk && heldAll ? `<i class="smsep"></i><button class="smu" data-act="heldback"><div class="mr"><span>Held back</span><span><b class="num">${m(heldAll)}</b> ›</span></div></button>` : ''}
+  ${brk && parts.length ? `<i class="smsep"></i><div class="smlg"><div class="lgg">${parts.map(p => p[3] ? `<button type="button" data-go="${p[3]}"><i class="sgd ${p[2]}"></i>${p[0]}<b class="num">${m(p[1])}</b></button>` : `<span class="c-exp"><i class="sgd ${p[2]}"></i>${p[0]}<b class="num">${m(p[1])}</b></span>`).join('')}</div><button type="button" class="lgt" data-go="accounts"><span>In your spending accounts</span><span class="num">${m(left)} ›</span></button></div>` : ''}
+    ${(() => { const inc = up.filter(t => t.type === 'income'), od = up.filter(t => t.date < t0), incT = sumAmt(inc); // shown only when there's something (Vern, 16 Dec)
+    const rows = [inc.length ? `<div class="mr"><span>Coming in</span><span><b class="num c-inc">+${m(incT)}</b> ›</span></div>` : '', od.length ? `<div class="mr c-exp"><span>${od.length} overdue</span><span>›</span></div>` : ''].join('');
+    return rows ? `<i class="smsep"></i><button class="smu" data-go="scheduled">${rows}</button>` : ''; })()}
   <i class="smsep"></i>${balCard(spendA, asideA, left, aside)}</div>
   <button class="btn smadd" data-act="addtx">+ Add transaction</button>
   </div>`;
@@ -1540,7 +1577,7 @@ function renderTransactions() {
   (txSel ? `<div class="selbar"><span>${txSel.size} selected</span><button data-act="selcat">Category</button>${S.accounts.some(a => isPkt(a.id)) ? '<button data-act="selsav">Savings</button>' : ''}<button data-act="seldel">Delete</button><button data-act="seldone">Done</button></div>` : '');
 }
 function renderBudgets() {
-  return hdr('Budgets', false, `<button class="ib" data-new="budget" aria-label="Add budget">${IC.plus}</button>`) + `<div class="list">${S.budgets.map(b => budgetCard(b, true)).join('')}<button class="addcard" data-new="budget">+ Add budget</button></div>` + (S.budgets.length ? '' : `<p class="note" style="margin-top:12px">Budgets track spending over a period, such as a month, a week or a one-off trip. Pick all categories or just a few.</p>`);
+  return hdr('Budgets', false, `<button class="ib" data-new="budget" aria-label="Add budget">${IC.plus}</button>`) + `<div class="list">${S.budgets.map(b => budgetCard(b, true)).join('')}<button class="addcard" data-new="budget">+ Add budget</button></div>` + (S.budgets.length ? '' : `<p class="note" style="margin-top:12px">Track spending over a month, a week or a trip, for all categories or just some.</p>`);
 }
 function renderBudget(id) {
   const b = S.budgets.find(x => x.id === id); if (!b) return hdr('Budget', true) + '<p class="empty">This budget was deleted.</p>';
@@ -1555,7 +1592,7 @@ function renderBudget(id) {
   `<div class="months" style="justify-content:space-between"><button data-off="-1">‹ Previous</button><button class="on">${esc(shortD(p.s))} – ${esc(shortD(p.e))}</button><button data-off="1">Next ›</button></div>` +
   `<div class="col">${route.off === 0 ? card : `<div class="bud" style="--bc:${okColor(b.color)}"><h3>${esc(b.name)}</h3><div class="big num">${esc(money(sp.tot))} <span>spent of ${esc(money(amt))}</span></div><div class="prog"><i class="${sp.tot > amt ? 'over' : ''}" style="width:${amt ? Math.min(100, sp.tot / amt * 100) : 0}%"></i></div></div>`}
   <div class="card"><div class="sec" style="margin-top:0">History</div><div class="hist" style="--bc:${okColor(b.color)}">${hist.map(([q, v]) => `<div><span class="num">${esc(v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 'k' : Math.round(v))}</span><i class="${v > amt ? 'over' : ''}" style="height:${v / hmax * 80}%"></i><span>${esc(shortD(q.s))}</span></div>`).join('')}</div></div>
-  <div class="card"><div class="sec" style="margin-top:0">Categories<button data-limits="${esc(b.id)}">${Object.keys(lims).length ? 'Edit limits' : 'Add category limits'}</button></div>${Object.keys(lims).length ? '' : '<p class="note" style="margin:0 0 6px">Give categories their own amount inside this budget, e.g. Groceries R3 000 and Eating out R800.</p>'}<div class="pl">${rows || '<p class="note">No spending in this period.</p>'}</div></div>
+  <div class="card"><div class="sec" style="margin-top:0">Categories<button data-limits="${esc(b.id)}">${Object.keys(lims).length ? 'Edit limits' : 'Add category limits'}</button></div>${Object.keys(lims).length ? '' : '<p class="note" style="margin:0 0 6px">Give categories their own limit, e.g. Groceries R3 000.</p>'}<div class="pl">${rows || '<p class="note">No spending in this period.</p>'}</div></div>
   <div><div class="sec">Transactions</div>${sp.list.length ? grouped(sortTx(sp.list)) : '<p class="note">None yet.</p>'}</div></div>`;
 }
 function renderGoals() { return hdr('Goals', true, `${infoBtn('goals', 'About goals and savings plans')}<button class="ib" data-new="goal" aria-label="Add goal">${IC.plus}</button>`) + `<div class="list">${S.goals.map(goalCard).join('')}<button class="addcard" data-new="goal">+ Add goal</button></div>`; }
@@ -1663,7 +1700,7 @@ function outlForm() {
     const flagged = o.months.filter(x => x.auto || mo[x.p.s] || ouShown.has('m:' + x.p.s)), rest = o.months.filter(x => !flagged.includes(x)).slice(0, 12);
     flagged.forEach(x => ouShown.add('m:' + x.p.s));
     const L = OU_LV[lv], ex = txs.filter(x => x.t.type === 'expense'), ic = txs.filter(x => x.t.type === 'income'), q = o.pend.size;
-    $('#sheetf').innerHTML = `<h2>Outliers</h2><p class="note" style="margin-top:-6px">Left out of averages, insights and projections so outliers don't skew them. Balances, totals and budgets still count everything.</p>
+    $('#sheetf').innerHTML = `<h2>Outliers</h2><p class="note" style="margin-top:-6px">Left out of averages so one-offs don't skew them. Totals still count everything.</p>
       ${q ? `<p class="note oupend" style="margin:0">${q === 1 ? 'One item needs' : q + ' items need'} your call. Until you choose, ${q === 1 ? 'it is' : 'they are'} still counted.</p>` : ''}
       <div class="sec" style="margin-left:0">How sensitive</div>
       <div class="seg" style="grid-template-columns:repeat(3,1fr)">${[['off', 'Manual'], ['gentle', 'Gentle'], ['strict', 'Strict']].map(([k, n]) => `<button type="button" data-oulv="${k}" class="${lv === k ? 'on' : ''}">${n}</button>`).join('')}</div>
@@ -1709,7 +1746,7 @@ function notCountedSheet() {
   const left = new Set(statNC.map(t => t.id)), M = n => esc(money(n));
   const parts = G.map(([h, why, f]) => { const l = sortTx(statNC.filter(t => left.has(t.id) && f(t))); l.forEach(t => left.delete(t.id)); if (!l.length) return '';
     return `<div class="sec" style="margin-left:0">${esc(h)}<span class="note">${M(l.reduce((a, t) => a + t.amt, 0))}</span></div><p class="note" style="margin:0 0 6px">${esc(why)}</p>${l.map(t => `<div class="upr"><span>${esc(cat(t.cat).emoji)} ${esc(t.title || cat(t.cat).name)} · ${esc(shortD(t.date))}</span><span>${M(t.amt)}</span></div>`).join('')}`; }).join('');
-  openSheet(`<h2>Not counted as spending</h2><p class="note" style="margin:0">Money that left your accounts this period but isn't in Spending.</p>${parts || '<p class="note">Nothing this period.</p>'}<button type="button" class="btn w" data-cancel style="margin-top:14px">Done</button>`, () => true);
+  openSheet(`<h2>Not counted as spending</h2><p class="note" style="margin:0">Money out this period that isn't in Spending.</p>${parts || '<p class="note">Nothing this period.</p>'}<button type="button" class="btn w" data-cancel style="margin-top:14px">Done</button>`, () => true);
 }
 function renderStats(onlyInsights) { const keepOff = statOff; if (onlyInsights) statOff = 0; try {
   const first = all().filter(spendable).map(t => t.date).sort()[0];
@@ -1858,7 +1895,7 @@ const INFO = {
     <li>Other accounts, when Home is filtered to one bank or account: tap it in the Accounts card on Home to filter, tap again to show all.</li></ul>
     <p>The bar turns red once you go over.</p>`],
   heatmap:['Spending heat map', `<p>Your last 4 weeks, one square per day, ending with today (outlined).</p><p><b>White</b> means nothing was spent that day. The darker a square, the more you spent, up to your biggest day in these 4 weeks.</p><p>Tap a day to see what you spent and on what.</p><p>Counts the same spending as your other totals, bills included.</p>`],
-  free:['Free to spend', `<p>What you can still spend until the end of this period. It starts with what's in your spending accounts and takes off what's still to come this money month: upcoming payments, what's left in your budgets, projected fuel, money you owe back and what your savings plans still need.</p><p>Savings pockets are never counted. Choose which accounts are pockets in More › Accounts, and what else counts with the sliders button.</p>`],
+  free:['Free to spend', `<p>What you can still spend until the end of this period. It starts with what's in your spending accounts and takes off what's still to come this money month: upcoming payments, what's left in your budgets, projected fuel, money you've borrowed and what your savings plans still need.</p><p>The whole gauge is what's in your spending accounts. Green is free to spend; each colour is money held back for something. Tap one to see it in full.</p><p>Savings pockets are never counted. Choose which accounts are pockets in More › Accounts, and what else counts with the sliders button.</p>`],
   outliers:['Exclude outliers', `<p>Outliers are unusually big or small amounts, or whole months, that would skew your averages, like a car repair or a bonus.</p>
     <p><b>Previous periods:</b> leaves them out of the averages your spending is compared with.<br><b>Current period:</b> also leaves this period's outliers out of the comparison.</p>
     <p>Balances and totals always count everything. Tap <b>View all</b> to see and change what's left out.</p>`]
@@ -1876,7 +1913,7 @@ const optBtn = (act, label) => `<button type="button" class="cardopt" data-act="
 // Spending pace options from the card: the same settings as Settings › Insights (and the alert from Settings › Notifications)
 function paceForm() { const o = paceOpt();
   openSheet(`<h2>Spending pace</h2>
-    <label class="tog row"><span class="grow"><b>Leave out repeating payments</b><small>Subscriptions and bills that repeat with no end date. Payments with an end date, like Payflex, still count.</small></span><input type="checkbox" name="bills"${o.bills ? ' checked' : ''}></label>
+    <label class="tog row"><span class="grow"><b>Leave out repeating payments</b><small>Repeating payments with no end date. Ones with an end date, like Payflex, still count.</small></span><input type="checkbox" name="bills"${o.bills ? ' checked' : ''}></label>
     <label class="note">Weekly target (optional)<input type="number" name="target" inputmode="decimal" min="0" step="50" placeholder="None: compare with your usual week" value="${o.target > 0 ? o.target : ''}"></label>
     ${canNotify() ? `<label class="tog row"><span class="grow"><b>Spending pace alerts</b><small>Once a week, when you pass it.</small></span><input type="checkbox" name="notify"${o.notify ? ' checked' : ''}></label>` : ''}
     <div class="two"><button type="button" class="btn t" data-cancel>Cancel</button><button class="btn">Save</button></div>`,
@@ -1884,7 +1921,7 @@ function paceForm() { const o = paceOpt();
 }
 const paceSettings = () => { const o = paceOpt();
   return `<div class="oupref" style="margin-bottom:6px"><div class="ouhd" style="margin-top:0">Spending pace</div>
-  <label class="tog row"><span class="grow"><b>Leave out repeating payments</b><small>Subscriptions and bills that repeat with no end date. Payments with an end date, like Payflex, still count.</small></span><input type="checkbox" id="p-pbills"${o.bills ? ' checked' : ''}></label>
+  <label class="tog row"><span class="grow"><b>Leave out repeating payments</b><small>Repeating payments with no end date. Ones with an end date, like Payflex, still count.</small></span><input type="checkbox" id="p-pbills"${o.bills ? ' checked' : ''}></label>
   <label class="note">Weekly target (optional)<input type="number" id="p-ptarget" inputmode="decimal" min="0" step="50" placeholder="None: compare with your usual week" value="${o.target > 0 ? o.target : ''}"></label>
 </div>`; };
 const paceAlertRow = () => canNotify() ? `<label class="tog row"><span class="grow"><b>Spending pace alerts</b><small>Once a week, when this week passes your usual week or your weekly target.</small></span><input type="checkbox" id="p-pnotify"${paceOpt().notify ? ' checked' : ''}></label>` : '';
@@ -1905,7 +1942,7 @@ function renderPrefs() {
   const body = {
     appearance: () => `<div><div class="sec" style="margin-left:0">Theme</div><div class="thg">${Object.entries(THEMES).filter(([k, t]) => !t.draft || S.look === k).map(([k, t]) => { const v = t.vars || {bg:'var(--bg)', card:'var(--card)', acc:okColor(S.accent), ink:'var(--ink)', mute:'var(--mute)'};
     return `<button type="button" class="thb${themeKey() === k ? ' on' : ''}" data-look="${k}" style="${esc(`background-color:${v.bg};${t.tex ? `background-image:${t.tex};` : ''}color:${v.ink}`)}"><i style="background:${v.card};border-radius:${t.rad || '12px'}"><u style="background:${v.acc}"></u><s style="background:${v.mute}"></s></i><b>${esc(t.name)}</b><small style="color:${v.mute}">${esc(t.desc)}</small></button>`; }).join('')}</div></div>
-  ${THEMES[themeKey()]?.glow?.fillImg && !THEMES[themeKey()].liteOnly ? `<label class="tog row"><span class="grow"><b>Lighter effects</b><div class="note">Card colours fade along the page instead of with the screen, so scrolling is smoother on phones.</div></span><input type="checkbox" id="p-lite"${isLite() ? ' checked' : ''}></label>` : ''}
+  ${THEMES[themeKey()]?.glow?.fillImg && !THEMES[themeKey()].liteOnly ? `<label class="tog row"><span class="grow"><b>Lighter effects</b><div class="note">Smoother scrolling on phones.</div></span><input type="checkbox" id="p-lite"${isLite() ? ' checked' : ''}></label>` : ''}
   ${themeKey() === 'classic' ? `<div><div class="sec" style="margin-left:0">Light or dark</div><div class="seg" style="grid-template-columns:repeat(3,1fr)" id="p-theme">${['system','light','dark'].map(t => `<button class="${S.theme === t ? 'on' : ''}" data-theme-set="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
   <div><div class="sec" style="margin-left:0">Accent colour</div><div class="pal" id="p-acc">${PALETTE.map(c => `<label><input type="radio" name="acc" value="${c}"${c.toLowerCase() === S.accent.toLowerCase() ? ' checked' : ''}><i style="background:${c}"></i></label>`).join('')}</div></div>` : ''}
   ${S.css ? `<div><div class="sec" style="margin-left:0">Custom style<button data-act="clearcss">Remove</button></div><textarea id="p-css" rows="7" spellcheck="false" style="font-family:ui-monospace,monospace;font-size:14px">${esc(S.css)}</textarea><p class="note">Added by the assistant. If the app ever looks broken, add <b>#nostyle</b> to the end of its link to open it without this style.</p></div>` : ''}`,
@@ -1913,7 +1950,7 @@ function renderPrefs() {
   <div class="list"><button class="row" data-go="edithome"><span class="grow"><b>Home page</b><small>Choose and order the sections</small></span>›</button><button class="row" data-go="editnav"><span class="grow"><b>Bottom bar</b><small>Choose and order the tabs</small></span>›</button></div>`,
     money: () => `<label class="note">Month starts on day<select id="p-cycle">${Array.from({length:28}, (_, i) => `<option value="${i + 1}"${S.cycleDay === i + 1 ? ' selected' : ''}>${i + 1}${i === 0 ? ' (calendar month)' : ''}</option>`).join('')}</select></label>
   <div class="list"><button class="row" data-act="freeinc"><span class="grow"><b>What counts in Free to spend</b><small>Choose the accounts and items the Dashboard uses</small></span>›</button></div>
-  <label class="tog row"><span class="grow"><b>Automatically pay due transactions</b><small>Marks upcoming, repetitive and subscription transactions as paid on their date.</small></span><input type="checkbox" id="p-auto"${S.autopay ? ' checked' : ''}></label>`,
+  <label class="tog row"><span class="grow"><b>Automatically pay due transactions</b><small>Marks scheduled payments as paid on their date.</small></span><input type="checkbox" id="p-auto"${S.autopay ? ' checked' : ''}></label>`,
     business: bizSettings,
     insights: () => `${paceSettings()}<div class="oupref"><label class="tog row"><span class="grow"><b>Outlier compensation</b><small>${ouOn() ? 'Spots outliers and leaves them out of averages' : 'Off: raw averages, no outlier prompts'}</small></span><input type="checkbox" id="p-outlon"${ouOn() ? ' checked' : ''}></label>${ouOn() ? `<label class="note">How strict<select id="p-outl">${[['off', 'Manual only: nothing flagged'], ['gentle', 'Gentle: clear outliers only'], ['strict', 'Strict: catch more']].map(([k, n]) => `<option value="${k}"${ouLevel() === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>${ouLevel() === 'off' ? '' : `<label class="tog row"><span class="grow"><b>Leave out without asking</b><small>Off: ZARly asks before leaving anything out</small></span><input type="checkbox" id="p-outlauto"${S.outlAuto ? ' checked' : ''}></label>`}<div class="ouhd">Exclude outliers</div><label class="tog row ouper"><span class="grow"><b>Previous periods</b></span><input type="checkbox" id="p-outlprev"${ouPrevOff() ? '' : ' checked'}></label><label class="tog row ouper"><span class="grow"><b>Current period</b></span><input type="checkbox" id="p-outlcur"${S.outlCur ? ' checked' : ''}></label><button type="button" class="ounote" data-act="outl">View all outliers ›</button>` : ''}</div>`,
     notify: () => `${notifCard()}
@@ -1940,7 +1977,7 @@ function renderEditHome() { const bz = bizOn() && route.a === 'biz', L = bz ? S.
 let imp = null;
 const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 function renderImport() {
-  return hdr('Import from Cashew', true) + `<div class="col" style="max-width:680px"><div class="card"><b>1. Export from Cashew</b><p class="note" style="font-size:15px">In Cashew, open More, then Settings, and use <b>Export CSV</b> in the backup and export section. Choose all dates, then save or share the file to your phone or computer.</p><b>2. Choose the file here</b><p class="note" style="font-size:15px">ZARly reads your transactions, accounts, categories (with colours and icons), subscriptions, lent and borrowed entries, and goal names. Importing the same file again won't create duplicates.</p><button class="btn" data-act="pickcsv">Choose Cashew CSV file</button></div>
+  return hdr('Import from Cashew', true) + `<div class="col" style="max-width:680px"><div class="card"><b>1. Export from Cashew</b><p class="note" style="font-size:15px">In Cashew, open More, then Settings, and use <b>Export CSV</b> in the backup and export section. Choose all dates, then save or share the file to your phone or computer.</p><b>2. Choose the file here</b><p class="note" style="font-size:15px">Brings in transactions, accounts, categories, subscriptions, loans and goals. Importing the same file twice won't duplicate anything.</p><button class="btn" data-act="pickcsv">Choose Cashew CSV file</button></div>
   ${imp ? imp.err ? `<div class="card c-exp">${esc(imp.err)}</div>` : `<div class="card"><div class="sec" style="margin-top:0">Ready to import</div><p style="margin:0 0 8px"><b>${imp.tx.length}</b> transactions from ${esc(shortD(imp.first))} ${imp.first.slice(0, 4)} to ${esc(shortD(imp.last))} ${imp.last.slice(0, 4)}<br>${pl(imp.newCats.length, 'new category', 'new categories')} · ${pl(imp.newAccts.length, 'new account', 'new accounts')} · ${pl(imp.newGoals.length, 'goal', 'goals')}${imp.dupes ? `<br>${imp.dupes} already imported (will be updated, not duplicated)` : ''}${imp.skipped ? `<br>${imp.skipped} rows skipped (no amount or date)` : ''}</p>${imp.currency && imp.currency !== S.currency ? `<label class="tog row" style="margin:8px 0"><span class="grow"><b>Use ${esc(imp.currency)} as the app currency</b><small>Your Cashew data is in ${esc(imp.currency)}.</small></span><input type="checkbox" id="impcur" checked></label>` : ''}${imp.budgets ? `<p class="note">Your CSV mentions ${imp.budgets} budget${imp.budgets === 1 ? '' : 's'}. Cashew's CSV doesn't include budget amounts, so re-create them in Budgets (or ask the assistant).</p>` : ''}<button class="btn w" data-act="doimport">Import ${imp.tx.length} transactions</button></div>` : ''}</div>`;
 }
 
@@ -1964,7 +2001,7 @@ function doRender() {
   $('#fab').hidden = !['home','transactions','budget','goal'].includes(p) || !!txSel;
   document.body.classList.toggle('simple', p === 'dashboard');
   $('#lfab').hidden = true;
-  $('#demopill').hidden = !ownDemo || !!txSel;
+  $('#demopill').hidden = !ownDemo; document.documentElement.classList.toggle('exdemo', ownDemo);
   $('#aifab').hidden = !aiReady || !S.aiBubble || !['home','transactions','budgets','budget','goal','stats','more','goals','accounts','subscriptions','scheduled'].includes(p) || !!txSel;
   if (drag) { pendingRender = true; return; }
   const ae = document.activeElement; if (ae && $('#page').contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.type !== 'checkbox' && ae.type !== 'radio') { pendingRender = true; return; }
@@ -2081,22 +2118,6 @@ const evalExpr = s => { const toks = String(s).match(/\d*\.?\d+|\d+\.|[+\-×÷]/
   if (nums.length === 0) return 0; if (ops.length >= nums.length) ops.pop();
   const n2 = [nums[0]], o2 = []; ops.forEach((o, i) => { const v = nums[i + 1]; if (o === '×') n2.push(n2.pop() * v); else if (o === '÷') n2.push(v ? n2.pop() / v : 0); else { o2.push(o); n2.push(v); } });
   let r = n2[0]; o2.forEach((o, i) => r = o === '+' ? r + n2[i + 1] : r - n2[i + 1]); return Math.round(Math.abs(r) * 100) / 100; };
-// most-used transactions from the last 4 months (same title, category and type), newest copy of each
-function frequentTx(n) { const since = addDays(today(), -120), groups = new Map();
-  for (const t of all()) { if (t.date < since || t.date > today() || t.xfer || !counted(t) || SCHED.has(t.kind) || isLoan(t) || cat(t.cat).noSpend) continue; const k = (t.title || '').trim().toLowerCase() + '|' + t.cat + '|' + t.type; const g = groups.get(k);
-    if (g) { g.n++; if (t.date > g.t.date || (t.date === g.t.date && (t.created || 0) > (g.t.created || 0))) g.t = t; } else groups.set(k, {n:1, t}); }
-  return [...groups.values()].filter(g => g.n >= 2).sort((a, b) => b.n - a.n || b.t.date.localeCompare(a.t.date)).slice(0, n).map(g => g.t); }
-function addAgain(t) { const c = {...t, id:newId(), created:Date.now(), date:today(), paid:true, kind:'default'}; delete c.rep; delete c.series; delete c.noAuto; delete c.settled; putTx(c); toast(`Added ${money(c.amt)}${c.title ? ' · ' + c.title : ''}`, () => delTx(c.id)); }
-function quickSheet() { const q = frequentTx(10);
-  if (!q.length) { toast('Your most-used transactions will show here once you have a few'); return; }
-  openSheet(`<h2>Add again</h2><p class="note" style="margin-top:-6px">Tap one to add it for today. Long-press + any time to get here.</p><div class="list">${q.map(t => `<button type="button" class="row" data-again="${esc(t.id)}"><span class="ci" style="--c:${okColor(cat(t.cat).color)}">${esc(cat(t.cat).emoji || '🏷️')}</span><span class="grow"><b>${esc(t.title || cat(t.cat).name)}</b><small>${esc(cat(t.cat).name)} · ${esc(acct(t.acct).name)}</small></span><b class="num ${t.type === 'income' ? 'c-inc' : 'c-exp'}">${t.type === 'income' ? '+' : '−'}${esc(money(t.amt))}</b></button>`).join('')}</div><button type="button" class="btn t w" data-cancel>Close</button>`, () => true,
-    e => { const b = e.target.closest('[data-again]'); if (b) { const t = TX.get(b.dataset.again); closeSheet(); if (t) addAgain(t); } }); }
-// long-press on an add button opens Add again
-function longPress(el, fn) { let tm = null, fired = false;
-  el.addEventListener('pointerdown', () => { fired = false; tm = setTimeout(() => { fired = true; try { navigator.vibrate?.(15); } catch {} fn(); }, 480); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => clearTimeout(tm)));
-  el.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
-  el.addEventListener('contextmenu', e => e.preventDefault()); }
 // transfers are a linked pair: money out of one account and into another, in a no-spend category
 function transferCat() { let c = S.cats.find(x => x.noSpend && !x.corr && /transfer/i.test(x.name));
   if (!c) { c = {id:newId('c'), name:'Transfer', emoji:'🔄', color:'#78909C', income:false, noSpend:true}; S.cats.push(c); touchS(); } return c.id; }
@@ -2128,7 +2149,7 @@ function drawAdd() {
   ${A.calc ? `<div class="pad">${['7','8','9','÷','4','5','6','×','1','2','3','−','.','0','⌫','+'].map(k => `<button data-key="${k}" class="${/[÷×−+]/.test(k) ? 'op' : ''}" aria-label="${k === '⌫' ? 'Backspace' : k}">${k}</button>`).join('')}</div>
   <button class="btn t" data-key="C" style="justify-self:end;min-height:40px">Clear</button>` : ''}</div>
   ${isX ? `<div class="col"><div class="two"><label class="note">From<select id="a-from">${S.accounts.map(a => `<option value="${esc(a.id)}"${a.id === A.from ? ' selected' : ''}>${esc(a.name)}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}</select></label><label class="note">To<select id="a-to">${S.accounts.filter(a => a.id !== A.from).map(a => `<option value="${esc(a.id)}"${a.id === A.to ? ' selected' : ''}>${esc(a.name)}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}</select></label></div>
-  ${S.accounts.length < 2 ? '<p class="note c-exp" style="margin:0">Add a second account first (More › Accounts).</p>' : `<p class="note" style="margin:0">Moves money between your accounts. It isn't counted as spending or income.</p>`}
+  ${S.accounts.length < 2 ? '<p class="note c-exp" style="margin:0">Add a second account first (More › Accounts).</p>' : `<p class="note" style="margin:0">Not counted as spending or income.</p>`}
   <label class="note">Date<input type="date" id="a-date" value="${esc(A.date)}"></label>
   <label class="note">Note<textarea id="a-note" rows="2">${esc(A.note)}</textarea></label>
   <button class="btn w" data-addsave>${A.id ? 'Save transfer' : 'Add transfer'}</button></div></div>` : `
@@ -2255,7 +2276,7 @@ function limitsForm(b) {
 function goalForm(g) {
   const x = g || {name:'', target:'', emoji:'🎯', color:PALETTE[(S.goals.length + 6) % PALETTE.length], end:''};
   const pk = S.accounts.filter(a => !isSpendAcct(a)), pl = x.plan || {}, pm = pl.mode || '';
-  const extra = `<label>Savings pocket<select name="acct"><option value="">None: count transactions I tag to this goal</option><option value="__all"${x.all ? ' selected' : ''}>All savings: pockets and the Savings category</option>${pk.map(a => `<option value="${esc(a.id)}"${x.acct === a.id ? ' selected' : ''}>${esc(a.name)}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}</select></label>${pk.length ? '' : '<p class="note" style="margin:-4px 0 0">No savings pockets yet. Set an account\'s type to Savings pocket in More › Accounts to link it here.</p>'}
+  const extra = `<label>Savings pocket<select name="acct"><option value="">None: count transactions I tag to this goal</option><option value="__all"${x.all ? ' selected' : ''}>All savings: pockets and the Savings category</option>${pk.map(a => `<option value="${esc(a.id)}"${x.acct === a.id ? ' selected' : ''}>${esc(a.name)}${a.bank ? ' · ' + esc(a.bank) : ''}</option>`).join('')}</select></label>${pk.length ? '' : '<p class="note" style="margin:-4px 0 0">No savings pockets yet. Make one in More › Accounts.</p>'}
     <div class="sec" style="margin:4px 0 0">Savings plan</div>
     <label id="gpm">Plan<select name="pmode"><option value=""${!pm ? ' selected' : ''}>No plan</option><option value="fixed"${pm === 'fixed' ? ' selected' : ''}>A set amount</option><option value="date"${pm === 'date' ? ' selected' : ''}>Work it out from the target date</option></select></label>
     <div class="two" id="gplan"><label id="gpamt">Amount<input name="pamt" inputmode="decimal" value="${esc(pl.amt || '')}" placeholder="0.00"></label><label>How often<select name="pper"><option value="month"${pl.per !== 'week' ? ' selected' : ''}>Every money month</option><option value="week"${pl.per === 'week' ? ' selected' : ''}>Every week</option></select></label></div>
@@ -2286,7 +2307,7 @@ function bankForm(name) {
 }
 function accountForm(a) {
   const x = a || {name:'', color:PALETTE[(S.accounts.length * 3 + 6) % PALETTE.length], start:0};
-  openSheet(`<h2>${a ? 'Edit account' : 'New account'}</h2><label>Name<input name="name" required value="${esc(x.name)}" placeholder="e.g. Credit card"></label><div class="two"><label>Bank<select name="banksel" id="banksel">${(() => { const banks = [...new Set(S.accounts.map(y => (y.bank || '').trim()).filter(Boolean))]; const cur = (x.bank || '').trim(); return `<option value=""${cur ? '' : ' selected'}>No bank</option>` + banks.map(b => `<option value="${esc(b)}"${b === cur ? ' selected' : ''}>${esc(b)}</option>`).join('') + `<option value="__new">New bank…</option>`; })()}</select></label><label>Type<select name="type">${Object.entries(ACCT_TYPES).map(([k, n]) => `<option value="${k}"${(x.type || 'main') === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div><label id="banknew" hidden>New bank name<input name="banknew" placeholder="e.g. GoTyme" autocomplete="off"></label><label>Starting balance<input name="start" inputmode="decimal" value="${esc(x.start || '')}" placeholder="0.00"></label><label class="tog row"><span class="grow"><b>Spending money</b><small>Counts toward what's available to spend. Turn off for money set aside for a purpose.</small></span><input type="checkbox" name="spend"${!a || isSpendAcct(a) ? (a || (x.type || 'main') !== 'savings' ? ' checked' : '') : ''}></label>${bizOn() ? `<label class="tog row"><span class="grow"><b>Business account</b><small>Everything in it counts as business money, and shows in the Business view.</small></span><input type="checkbox" name="biz"${a?.biz || (!a && viewBiz()) ? ' checked' : ''}></label>` : ''}<label class="tog row"><span class="grow"><b>Default account</b><small>New transactions go here unless you pick another.</small></span><input type="checkbox" name="isdef"${a && a.id === defAcct().id ? ' checked' : ''}></label>${a && S.accounts.length > 1 ? `<label>If deleted, move its transactions to<select name="moveto">${S.accounts.filter(y => y.id !== a.id).map(y => `<option value="${esc(y.id)}">${esc(y.name)}</option>`).join('')}</select></label>` : ''}${acts(a && S.accounts.length > 1 ? 'Delete' : '')}`, (fd, act) => {
+  openSheet(`<h2>${a ? 'Edit account' : 'New account'}</h2><label>Name<input name="name" required value="${esc(x.name)}" placeholder="e.g. Credit card"></label><div class="two"><label>Bank<select name="banksel" id="banksel">${(() => { const banks = [...new Set(S.accounts.map(y => (y.bank || '').trim()).filter(Boolean))]; const cur = (x.bank || '').trim(); return `<option value=""${cur ? '' : ' selected'}>No bank</option>` + banks.map(b => `<option value="${esc(b)}"${b === cur ? ' selected' : ''}>${esc(b)}</option>`).join('') + `<option value="__new">New bank…</option>`; })()}</select></label><label>Type<select name="type">${Object.entries(ACCT_TYPES).map(([k, n]) => `<option value="${k}"${(x.type || 'main') === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div><label id="banknew" hidden>New bank name<input name="banknew" placeholder="e.g. GoTyme" autocomplete="off"></label><label>Starting balance<input name="start" inputmode="decimal" value="${esc(x.start || '')}" placeholder="0.00"></label><label class="tog row"><span class="grow"><b>Spending money</b><small>Counts toward Free to spend. Turn off for money set aside.</small></span><input type="checkbox" name="spend"${!a || isSpendAcct(a) ? (a || (x.type || 'main') !== 'savings' ? ' checked' : '') : ''}></label>${bizOn() ? `<label class="tog row"><span class="grow"><b>Business account</b><small>Everything in it counts as business money, and shows in the Business view.</small></span><input type="checkbox" name="biz"${a?.biz || (!a && viewBiz()) ? ' checked' : ''}></label>` : ''}<label class="tog row"><span class="grow"><b>Default account</b><small>New transactions go here unless you pick another.</small></span><input type="checkbox" name="isdef"${a && a.id === defAcct().id ? ' checked' : ''}></label>${a && S.accounts.length > 1 ? `<label>If deleted, move its transactions to<select name="moveto">${S.accounts.filter(y => y.id !== a.id).map(y => `<option value="${esc(y.id)}">${esc(y.name)}</option>`).join('')}</select></label>` : ''}${acts(a && S.accounts.length > 1 ? 'Delete' : '')}`, (fd, act) => {
     if (act === 'delete') { const to = fd.get('moveto'); all().filter(t => (t.acct || defAcct().id) === a.id).forEach(t => putTx({...t, acct:to})); S.accounts = S.accounts.filter(y => y.id !== a.id); if (homeAcct === a.id) homeAcct = 'all'; touchS(); return; }
     const na = {...(a || {id:newId('a')}), name:String(fd.get('name')).trim().slice(0, 40), start:amtVal(fd.get('start')) || 0, bank:String((fd.get('banksel') === '__new' ? fd.get('banknew') : fd.get('banksel')) || '').trim().slice(0, 40), type:ACCT_TYPES[fd.get('type')] ? fd.get('type') : 'main', spend:fd.get('spend') === 'on'}; if (bizOn()) { if (fd.get('biz') === 'on') na.biz = true; else delete na.biz; }
     if (fd.get('isdef') === 'on') S.defaultAcct = na.id; else if (S.defaultAcct === na.id) S.defaultAcct = '';
@@ -2296,10 +2317,10 @@ function accountForm(a) {
 function catForm(c, income) {
   const x = c || {name:'', emoji:'🏷️', color:PALETTE[(S.cats.length * 5) % PALETTE.length], income:!!income};
   openSheet(`<h2>${c ? 'Edit category' : 'New category'}</h2><div class="two"><label>Icon<input name="emoji" id="c-emoji" value="${esc(x.emoji)}" maxlength="4"></label><label>Name<input name="name" required value="${esc(x.name)}"></label></div><div class="emj">${EMOJI.map(e => `<button type="button" data-emj="${e}">${e}</button>`).join('')}</div>
-  ${x.corr ? `<p class="note" style="margin:0">Built in. Use it for money in or out that only fixes an account's balance: it changes the balance and never counts as income, spending or saving. It can't be deleted.</p><input type="hidden" name="income" value="0">` : `<div class="seg"><button type="button" data-cinc="0" class="${x.income ? '' : 'on'}">Expense</button><button type="button" data-cinc="1" class="${x.income ? 'on' : ''}">Income</button></div><input type="hidden" name="income" id="c-inc" value="${x.income ? 1 : 0}">
-  <label class="tog row"><span class="grow"><b>Leave out of spending totals</b><small>For transfers and the like: not spending anywhere (Stats, budgets, pace). Still counts toward account balances.</small></span><input type="checkbox" name="nospend"${x.noSpend ? ' checked' : ''}></label>
-  <label class="tog row"><span class="grow"><b>Leave out of Spending pace</b><small>Still counts as spending everywhere else. For big fixed costs like rent or a bond that aren't day-to-day spending.</small></span><input type="checkbox" name="nopace"${x.noPace ? ' checked' : ''}></label>
-  <label class="tog row"><span class="grow"><b>This is savings</b><small>Money paid to savings outside ZARly. Not spending; counts as saved and toward All savings goals, and lowers Net.</small></span><input type="checkbox" name="sav"${x.sav ? ' checked' : ''}></label>`}<div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${c && !c.corr ? `<label>If deleted, move its transactions to<select name="moveto">${S.cats.filter(y => y.id !== c.id).map(y => `<option value="${esc(y.id)}">${esc(y.emoji)} ${esc(y.name)}</option>`).join('')}</select></label>` : ''}${acts(c && !c.corr ? 'Delete' : '')}`, (fd, act) => {
+  ${x.corr ? `<p class="note" style="margin:0">Built in. Fixes an account's balance without counting as income, spending or saving.</p><input type="hidden" name="income" value="0">` : `<div class="seg"><button type="button" data-cinc="0" class="${x.income ? '' : 'on'}">Expense</button><button type="button" data-cinc="1" class="${x.income ? 'on' : ''}">Income</button></div><input type="hidden" name="income" id="c-inc" value="${x.income ? 1 : 0}">
+  <label class="tog row"><span class="grow"><b>Leave out of spending totals</b><small>Not counted as spending anywhere. Still changes balances.</small></span><input type="checkbox" name="nospend"${x.noSpend ? ' checked' : ''}></label>
+  <label class="tog row"><span class="grow"><b>Leave out of Spending pace</b><small>Still spending, but left out of Spending pace. For big fixed costs like rent.</small></span><input type="checkbox" name="nopace"${x.noPace ? ' checked' : ''}></label>
+  <label class="tog row"><span class="grow"><b>This is savings</b><small>Money saved outside ZARly. Counts as saved, not spending.</small></span><input type="checkbox" name="sav"${x.sav ? ' checked' : ''}></label>`}<div><div class="sec" style="margin-left:0">Colour</div>${pal('color', x.color)}</div>${c && !c.corr ? `<label>If deleted, move its transactions to<select name="moveto">${S.cats.filter(y => y.id !== c.id).map(y => `<option value="${esc(y.id)}">${esc(y.emoji)} ${esc(y.name)}</option>`).join('')}</select></label>` : ''}${acts(c && !c.corr ? 'Delete' : '')}`, (fd, act) => {
     if (act === 'delete' && c?.corr) return;
     if (act === 'delete') { const to = fd.get('moveto'); all().filter(t => t.cat === c.id).forEach(t => putTx({...t, cat:to})); S.cats = S.cats.filter(y => y.id !== c.id); S.budgets.forEach(b => { if (b.cats) b.cats = b.cats.filter(k => k !== c.id); }); touchS(); return; }
     const nc = {...(c || {id:newId('c')}), name:String(fd.get('name')).trim().slice(0, 40), emoji:String(fd.get('emoji') || '🏷️').slice(0, 4), color:okColor(fd.get('color')), income:fd.get('income') === '1', noSpend:fd.get('nospend') === 'on' || (fd.get('sav') === 'on' && fd.get('income') !== '1'), sav:fd.get('sav') === 'on' && fd.get('income') !== '1', noPace:fd.get('nopace') === 'on'}; if (!nc.sav) delete nc.sav; if (!nc.noPace) delete nc.noPace; if (c?.corr) { nc.corr = true; nc.noSpend = true; nc.income = false; }
@@ -2368,6 +2389,7 @@ $('#page').addEventListener('click', async e => {
   if (d.hup || d.hdn) { const i = +(d.hup || d.hdn), j = d.hup ? i - 1 : i + 1; [S.home[i], S.home[j]] = [S.home[j], S.home[i]]; touchS(); return; }
   const act = d.act;
   if (act === 'freeinc') { freeForm(); return; }
+  if (act === 'heldback') { heldSheet(); return; }
   if (act === 'migrate') { migrateForm(); return; }
   if (act === 'apklink') { copyApkLink(); return; }
   if (act === 'weblink') { copyLink(WEB_URL, 'iPhone link'); return; }
@@ -2393,7 +2415,7 @@ $('#page').addEventListener('click', async e => {
     p.bills.items = sortTx(unpaid().filter(t => t.type === 'expense' && t.date >= today() && t.date <= addDays(today(), 45)), 1).slice(0, 40).map(t => ({id:t.id, date:t.date, title:t.title || cat(t.cat).name, amt:money(t.amt)}));
     notifyNow(m.title, m.body).then(ok => { if (!ok) { toast('Allow notifications first.'); return; }
       webPushSave(p, [{at:Date.now(), tag:'test', title:'Test from ZARly', body:'Reminders reach you even when ZARly is closed.'}]);
-      openSheet(`<h2>Test sent</h2><p class="note" style="margin-top:-6px">One notification came from the app just now. A second one, "Test from ZARly", comes through the reminder service within about 10 minutes. If it arrives, your reminders work even when ZARly is closed.</p><button type="button" class="btn w" data-cancel>OK</button>`, () => true); });
+      openSheet(`<h2>Test sent</h2><p class="note" style="margin-top:-6px">One test notification came now. A second should arrive within 10 minutes; if it does, reminders work with ZARly closed.</p><button type="button" class="btn w" data-cancel>OK</button>`, () => true); });
     return; }
   if (act === 'feedback') return feedbackForm();
   if (act === 'inbox') { try { VFAndroid.openInbox(); } catch {} return; }
@@ -2517,7 +2539,7 @@ function doImport() {
 
 /* ---------- assistant ---------- */
 let maxTools = 64, sample = null, canTools = false, canImg = false, turns = [], busy = null, att = [], maxImg = 0, imgTypes = [];
-function aiIntro() { $('#chat').innerHTML = `<div class="card" id="intro"><b style="font-size:20px">Hi, I'm your money assistant</b><p class="note" style="font-size:15px">Tell me what you spent and I'll log it, attach a receipt, bank statement or spreadsheet with the 📎 button, or ask how your money is going. I can also set things up for you: budgets, goals, categories, accounts, colours, theme, home layout and the bottom bar.</p><div class="chips" id="sugg">${['Spent R85 on coffee today','Make a R6 000 monthly groceries and dining budget','How am I doing this month?','Make the accent green and use dark mode','Show net worth and the heat map, move goals to the top','Put Stats and Assistant in the bottom bar','Move every Uber transaction to Transit'].map(s => `<button class="chip" type="button">${esc(s)}</button>`).join('')}</div></div>`; }
+function aiIntro() { $('#chat').innerHTML = `<div class="card" id="intro"><b style="font-size:20px">Hi, I'm your money assistant</b><p class="note" style="font-size:15px">Tell me what you spent, add a receipt or statement with 📎, or ask how your month is going. I can also set things up for you.</p><div class="chips" id="sugg">${['Spent R85 on coffee today','Make a R6 000 monthly groceries and dining budget','How am I doing this month?','Make the accent green and use dark mode','Show net worth and the heat map, move goals to the top','Put Stats and Assistant in the bottom bar','Move every Uber transaction to Transit'].map(s => `<button class="chip" type="button">${esc(s)}</button>`).join('')}</div></div>`; }
 async function initAI() {
   sample = await claude.use('sample'); aiReady = !!sample; render();
   if (!sample) { aiOff('The assistant works when this app is opened in Claude.'); return; }
@@ -2590,13 +2612,13 @@ function keySampler(k) {
 function keySetup(msg) {
   const k = aiKey(), p = k?.p || localStorage.getItem('vf-aiprov') || 'gemini';
   $('#chat').innerHTML = `<div class="card" id="keyset"><b style="font-size:20px">Add an assistant</b>
-    <p class="note" style="font-size:15px">Outside Claude, the assistant runs on your own AI key. It can log spending from a sentence, read receipts and statements, answer questions about your month and set things up for you.</p>
+    <p class="note" style="font-size:15px">Outside Claude, the assistant uses your own AI key to log spending, read receipts and answer questions.</p>
     ${msg ? `<p class="note c-exp" style="font-size:15px">${esc(msg)}</p>` : ''}
     <div class="seg" style="grid-template-columns:1fr 1fr;margin:8px 0"><button type="button" data-kp="gemini" class="${p === 'gemini' ? 'on' : ''}">Gemini</button><button type="button" data-kp="claude" class="${p === 'claude' ? 'on' : ''}">Claude</button></div>
     ${p === 'gemini' ? `<ol class="note" style="font-size:15px;padding-left:20px;margin:6px 0">
       <li>Open <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a> and sign in with your Google account.</li>
       <li>Tap <b>Create API key</b> and copy it.</li><li>Paste it below and tap Save.</li></ol>
-      <p class="note" style="font-size:14px">Free Gemini keys cost nothing, but Google may use what you send (including the transactions you discuss) to improve its products, and people at Google may read it. A key from a project with billing turned on avoids that.</p>`
+      <p class="note" style="font-size:14px">Free Gemini keys: Google may use and read what you send. A key from a billed project avoids that.</p>`
     : `<ol class="note" style="font-size:15px;padding-left:20px;margin:6px 0">
       <li>Open <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a> and sign in or sign up.</li>
       <li>Add some credit under Billing (you pay per use).</li><li>Tap <b>Create Key</b>, copy it, paste it below and tap Save.</li></ol>`}
@@ -2995,7 +3017,7 @@ function invoicesCard() {
 }
 function taxCard() {
   const x = taxState();
-  if (!x.ready) return `<div class="card">${cardHd('Tax set-aside', '', 'tax')}<p class="note" style="margin:0">Put part of every business payment aside for SARS. Choose a tax pocket and a percentage in <b>Settings › Business</b>.</p><button class="btn t" data-go="prefs" data-a="business" style="margin-top:10px">Set it up</button></div>`;
+  if (!x.ready) return `<div class="card">${cardHd('Tax set-aside', '', 'tax')}<p class="note" style="margin:0">Put part of each business payment aside for SARS.</p><button class="btn t" data-go="prefs" data-a="business" style="margin-top:10px">Set it up</button></div>`;
   const w = x.target ? Math.min(100, x.aside / x.target * 100) : 100;
   return `<div class="card">${cardHd('Tax set-aside', 'Tax year to ' + shortD(x.ty.e), 'tax')}<div class="pcb"><b>${R0(x.aside)}</b> set aside of ${R0(x.target)}</div>
     <div class="pcbar${x.due > 0 ? ' over' : ''}"><i style="width:${w.toFixed(1)}%"></i></div>
@@ -3004,7 +3026,7 @@ function taxCard() {
 }
 function salaryCard(home) {
   const x = salaryState();
-  if (!x) return home ? '' : `<div class="card">${cardHd('Your salary', '', 'salary')}<p class="note" style="margin:0">Pay yourself the same amount each month from your business, so lean months don't hit your personal budget. Set it up in <b>Settings › Business</b>.</p></div>`;
+  if (!x) return home ? '' : `<div class="card">${cardHd('Your salary', '', 'salary')}<p class="note" style="margin:0">Pay yourself a set amount each month so lean months don't hit your personal budget. Set it up in <b>Settings › Business</b>.</p></div>`;
   if (x.bad) return `<div class="card">${cardHd('Your salary', '', 'salary')}<p class="note" style="margin:0">Choose which account pays you and which account it goes to in Settings › Business.</p></div>`;
   return `<div class="card">${cardHd('Your salary', 'This month', 'salary')}<div class="pcb"><b>${R0(x.paid)}</b> of ${R0(x.amt)} paid to you</div><div class="pcbar"><i style="width:${Math.min(100, x.paid / x.amt * 100).toFixed(1)}%"></i></div>
     ${x.due > 0 ? `<button class="btn" data-salsave style="margin-top:10px">Pay yourself ${R0(x.due)}</button>` : '<p class="note" style="margin:6px 0 0">Paid for this month.</p>'}</div>`;
@@ -3015,7 +3037,7 @@ function donut(rows) {
 }
 function clientsCard() {
   const ty = taxYear(), rows = clientTotals(ty.s, ty.e);
-  if (!rows.length || (rows.length === 1 && !rows[0].id)) return `<div class="card">${cardHd('Clients', 'This tax year', 'clients')}<p class="note" style="margin:0">Tag business income with a client when you add it to see who brings in your money. Add clients in More › Clients.</p></div>`;
+  if (!rows.length || (rows.length === 1 && !rows[0].id)) return `<div class="card">${cardHd('Clients', 'This tax year', 'clients')}<p class="note" style="margin:0">Tag business income with a client to see who brings in your money.</p></div>`;
   const tot = rows.reduce((s, r) => s + r.v, 0), top = rows.slice(0, 5), rest = rows.slice(5), show = rest.length ? [...top, {id:'_', name:'Others', color:'#b0b0b0', v:rest.reduce((s, r) => s + r.v, 0)}] : top;
   return `<div class="card">${cardHd('Clients', 'This tax year', 'clients')}<div class="cpie">${donut(show)}<div class="cleg">${show.map(r => `<button class="cl" ${r.id && r.id !== '_' ? `data-go="client" data-a="${esc(r.id)}"` : 'disabled'}><i style="background:${okColor(r.color)}"></i><span class="grow">${esc(r.name)}</span><b>${Math.round(r.v / tot * 100)}%</b></button>`).join('')}</div></div><p class="note" style="margin:8px 0 0">${R0(tot)} from ${rows.filter(r => r.id).length} client${rows.filter(r => r.id).length === 1 ? '' : 's'} since ${esc(shortD(ty.s))}.</p></div>`;
 }
@@ -3068,13 +3090,13 @@ function clientForm(c, cb) {
 /* Settings › Business */
 function bizSettings() {
   const B = S.biz, own = S.accounts, sel = (id, v, none, f = () => true) => `<select id="${id}"><option value="">${none}</option>${own.filter(f).map(a => `<option value="${esc(a.id)}"${a.id === v ? ' selected' : ''}>${esc(a.name)}${a.bank ? ' · ' + esc(a.bank) : ''}${a.biz ? ' (business)' : ''}</option>`).join('')}</select>`;
-  return `<label class="tog row"><span class="grow"><b>Add business features</b><small>For freelance work or a small business: a Personal and Business switch on Home, Dashboard, Transactions and Stats, a business dashboard, clients, tax set-aside and a salary.</small></span><input type="checkbox" id="p-biz"${bizOn() ? ' checked' : ''}></label>
+  return `<label class="tog row"><span class="grow"><b>Add business features</b><small>For freelancers or a small business: a business view, clients, tax set-aside and a salary.</small></span><input type="checkbox" id="p-biz"${bizOn() ? ' checked' : ''}></label>
   ${bizOn() ? `<div class="sec" style="margin:8px 0 0">Business money</div>
     <div class="list"><button class="row" data-go="clients"><span class="grow"><b>Clients</b><small>${pl(S.clients.length, 'client', 'clients')}</small></span>›</button><button class="row" data-go="edithome" data-a="biz"><span class="grow"><b>Business home page</b><small>Choose and order its cards</small></span>›</button></div>
     <div class="sec" style="margin:8px 0 0">Tax set-aside</div>
     <div class="two"><label class="note">Tax pocket${sel('p-taxacct', B.taxAcct, 'None', a => !isSpendAcct(a) || a.biz)}</label><label class="note">% of business income<input id="p-taxpct" inputmode="decimal" value="${esc(B.taxPct || '')}" placeholder="e.g. 25"></label></div>
     <div class="sec" style="margin:8px 0 0">Smoother months</div>
-    <label class="tog row"><span class="grow"><b>Pay yourself a salary</b><small>The same amount from your business to your personal account each money month, so lean months don't hit your personal budget.</small></span><input type="checkbox" id="p-salon"${B.salary.on ? ' checked' : ''}></label>
+    <label class="tog row"><span class="grow"><b>Pay yourself a salary</b><small>A set amount from business to personal each month.</small></span><input type="checkbox" id="p-salon"${B.salary.on ? ' checked' : ''}></label>
     ${B.salary.on ? `<div class="two"><label class="note">From${sel('p-salfrom', B.salary.from, 'Choose…', a => a.biz)}</label><label class="note">To${sel('p-salto', B.salary.to, 'Choose…', a => !a.biz)}</label></div><label class="note">Amount each month<input id="p-salamt" inputmode="decimal" value="${esc(B.salary.amt || '')}" placeholder="0.00"></label>${own.some(a => a.biz) ? '' : '<p class="note c-exp" style="margin:0">Mark your business account as a Business account first (More › Accounts).</p>'}` : ''}` : ''}`;
 }
 document.addEventListener('change', e => { const id = e.target.id; if (!/^p-(biz|taxacct|taxpct|salon|salfrom|salto|salamt)$/.test(id)) return; const B = S.biz, v = e.target.value;
@@ -3100,7 +3122,7 @@ const GUIDES = [
     <li>Add a title and, if you like, a note, the date and the account.</li>
     <li>For something that hasn't happened yet, choose a kind: <b>Upcoming</b> (once), <b>Subscription</b> or <b>Repetitive</b> (repeats every so many days, weeks, months or years, optionally until an end date).</li>
     <li>Money you lend or borrow goes under <b>Lent</b> or <b>Borrowed</b>, so it doesn't count as spending.</li></ol>
-    <p><b>Tips:</b> tap the calculator to do a sum (like 120+85). Tag a transaction to a goal to count it towards that goal. Tap a transaction later to edit or delete it. Long-press <b>+</b> to add something you've logged before again, for today.</p>`, ['add'], 'add'],
+    <p><b>Tips:</b> tap the calculator to do a sum (like 120+85). Tag a transaction to a goal to count it towards that goal. Tap a transaction later to edit or delete it.</p>`, ['add'], 'add'],
   ['money', 'Getting started', '🗓️', 'Your money month', 'Totals that follow your month start', `<p>Most totals in ZARly run for your <b>money month</b>: from the day you choose (often payday) to the day before it comes round again, instead of the calendar month.</p>
     <ol><li>Go to <b>Settings › Money month</b>.</li><li>Set <b>Month starts on day</b> to the day your month should start, often payday. Day 1 means the calendar month.</li></ol>
     <p><b>What it changes:</b> Home's month summary, Free to spend, budgets that run monthly, Stats, savings plans and the Savings card.</p>
@@ -3123,8 +3145,8 @@ const GUIDES = [
     <p><b>What follows the filter:</b> the month summary, insights, Spending pace, the heat map and the Savings card. The filter lasts until you close the app.</p>`, ['acctfilter'], ['home']],
   ['free', 'Everyday', '⏱️', 'Dashboard and Free to spend', 'What you can still spend until the period ends', `<p>The Dashboard shows your month on one screen, led by <b>Free to spend</b>.</p>
     <p><b>How it's worked out:</b> what's in your spending accounts, minus what's still to come this money month:</p>
-    <ul><li>upcoming payments due before the period ends</li><li>what's left in your budgets</li><li>projected fuel (your usual fuel spend, minus what you've spent so far)</li><li>money you owe back</li><li>what your savings plans still need</li></ul>
-    <p>The gauge shows how much is still free, and the daily amount spreads it over the days left in the period.</p>
+    <ul><li>upcoming payments due before the period ends</li><li>what's left in your budgets</li><li>projected fuel (your usual fuel spend, minus what you've spent so far)</li><li>money you've borrowed</li><li>what your savings plans still need</li></ul>
+    <p><b>The gauge</b> is everything in your spending accounts. Green is what's free, and each colour is money held back; tap one in the list under it to see it in full. The daily amount spreads what's free over the days left.</p>
     <p><b>Change it:</b> tap the sliders on the Free to spend card (or Settings › Money month) to switch any of these off. Savings pockets are never counted.</p>`, ['dash', 'free', 'avail'], ['dashboard']],
   ['tx', 'Everyday', '🧾', 'Transactions', 'Everything you\'ve logged', `<p>The Transactions page lists everything by money month.</p>
     <ol><li>Tap the months at the top to move between them.</li>
@@ -3243,7 +3265,7 @@ const INFO_GUIDE = {stats:'stats', bizprofit:'bizdash', invoices:'invoices', tax
 const guideSteps = g => (g[6] || []).map(id => TOUR.find(x => x.id === id)).filter(st => st && (st.biz || !st.when || st.when()));
 function renderGuides() {
   const list = GUIDES.filter(g => g[0] !== 'feedback' || canSync());
-  return hdr('Guides', true) + `<p class="note" style="margin:-4px 0 12px">Stuck? Every feature has its own guide: what it's for, how to set it up and what counts.</p><div class="list" style="margin-bottom:6px"><button class="row" data-act="exdemo"><span class="bki" style="--bk:var(--ink);width:34px;height:34px;font-size:20px">🧪</span><span class="grow"><b>${ownDemo ? 'Back to your money' : 'Try with example money'}</b><small>${ownDemo ? 'Leave the example money' : "Look around with made-up money. Nothing you change is saved."}</small></span>›</button></div>${GUIDE_GROUPS.map(gr => { const gs = list.filter(g => g[1] === gr); return gs.length ? `<div class="sec">${esc(gr)}</div><div class="list" style="margin-bottom:6px">${gs.map(g => `<button class="row" data-go="guide" data-a="${esc(g[0])}"><span class="bki" style="--bk:var(--ink);width:34px;height:34px;font-size:20px">${g[2]}</span><span class="grow"><b>${esc(g[3])}</b><small>${esc(g[4])}</small></span>›</button>`).join('')}</div>` : ''; }).join('')}`;
+  return hdr('Guides', true) + `<p class="note" style="margin:-4px 0 12px">Every feature has a guide: what it's for, how to set it up and what counts.</p><div class="list" style="margin-bottom:6px"><button class="row" data-act="exdemo"><span class="bki" style="--bk:var(--ink);width:34px;height:34px;font-size:20px">🧪</span><span class="grow"><b>${ownDemo ? 'Back to your money' : 'Try with example money'}</b><small>${ownDemo ? 'Leave the example money' : "Look around with made-up money. Nothing you change is saved."}</small></span>›</button></div>${GUIDE_GROUPS.map(gr => { const gs = list.filter(g => g[1] === gr); return gs.length ? `<div class="sec">${esc(gr)}</div><div class="list" style="margin-bottom:6px">${gs.map(g => `<button class="row" data-go="guide" data-a="${esc(g[0])}"><span class="bki" style="--bk:var(--ink);width:34px;height:34px;font-size:20px">${g[2]}</span><span class="grow"><b>${esc(g[3])}</b><small>${esc(g[4])}</small></span>›</button>`).join('')}</div>` : ''; }).join('')}`;
 }
 function renderGuide(id) {
   const g = guide(id); if (!g) return hdr('Guide', true) + '<p class="empty">This guide has moved.</p>';
