@@ -391,15 +391,15 @@ body.simple .main{padding-bottom:var(--navh,76px)}
 .smab{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
 .sma .smsplit{border-top:0}.mr>.ln{align-self:center;flex:1 1 6px}.mr>span:first-child{flex:0 1 auto}.smbk .kids{--tx:5px;margin-left:var(--tx);padding-left:16px}.smbk .kids>*::before{left:-16px}.smbk .kids>*:not(:last-child)::after{left:-16px;width:10px}.smbk .kids>*:last-child::before{width:10px}.smsplit .smbk .smi{padding:1px 0}.smbk+.smbk{margin-top:4px}
 .smsplit .smi{padding:1px 0 1px 20px;font-size:14px}
-.smone{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;padding:10px 0 16px;gap:12px}
+.smone{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;padding:10px 0 16px;gap:0}
 /* 16 Dec: gauge stays at the top, accounts at the bottom; every gap (above and below each line) is the same: 12px when tight, growing equally when there's room */
-.smone>:not(.smg){margin-top:auto}
+.smone>:not(.smg){margin-top:var(--smgap,12px)} /* 16 Dec: 12px when tight, up to 32px when there's room (fitSimple); any room left over stays at the bottom */
 .smone>.smg{padding-bottom:0}.smone>.smu,.smone>.sma{padding-top:0;padding-bottom:0}
 .smone>.smlg{padding:0 16px;flex:0 0 auto}
 /* 16 Dec: every list row on the Dashboard (legend, Coming in, accounts) has the same spacing, --rp: 8px when there's room, down to 2px (fitSimple) */
 .smone .smlg .lgg{gap:0 16px}
 .smone .smlg .lgg>*,.smone .smlg .lgt,.smone>.smu .mr,.smone .sma .smsplit .mr,.smone .sma .smsplit .smi{padding-top:var(--rp,4px)!important;padding-bottom:var(--rp,4px)!important;margin-top:0}
-.smone>.smsep{display:block;flex:none;height:1px;margin:auto 16px 0;background:var(--line)}
+.smone>.smsep{display:block;flex:none;height:1px;margin:var(--smgap,12px) 16px 0;background:var(--line)}
 .smone>.smu{flex:0 0 auto;background:none;box-shadow:none}.smu .smul{min-height:0;overflow:auto;overscroll-behavior:contain}
 .smone>.sma{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}.smone>.sma>.smsplit{min-height:0;overflow:auto;overscroll-behavior:contain}
 .smone>.smg{flex:0 0 auto}
@@ -647,7 +647,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 50; // set by publish-web.sh
-const WEB_BUILD = 3; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 4; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -953,18 +953,21 @@ function freeNow(all_ = false) {
   const off = all_ ? new Set() : freeOff(), t0 = today(), cy = cycle(), dl = Math.max(1, dBetween(t0, cy.e) + 1), spendIds = new Set(S.accounts.filter(a => isSpendAcct(a) && persAcct(a)).map(a => a.id));
   const inSpend = t => spendIds.has(t.acct || defAcct().id), left = S.accounts.filter(a => isSpendAcct(a) && persAcct(a)).reduce((s2, a) => s2 + balance(a.id), 0);
   const bills = unpaid().filter(t => t.type === 'expense' && t.date <= cy.e && inSpend(t)), billTot = off.has('bills') ? 0 : sumAmt(bills);
-  const budLeft = off.has('budgets') ? 0 : liveBudgets().filter(b => !off.has('b:' + b.id)).reduce((s2, b) => s2 + budLeftOf(b, off.has('bills') ? [] : bills), 0);
+  const lb = liveBudgets(), budLeft = off.has('budgets') ? 0 : budLeftAll(lb.length > 1 ? lb.filter(b => !off.has('b:' + b.id)) : lb, off.has('bills') ? [] : bills); // a lone budget can't be switched off on its own (repairs the old save bug)
   const owed = off.has('owed') ? 0 : all().filter(t => t.kind === 'borrowed' && !t.settled).reduce((s2, t) => s2 + t.amt, 0), fuel = off.has('fuel') ? 0 : fuelAhead(), goals = off.has('goals') ? 0 : planDue(), free = left - billTot - budLeft - owed - fuel - goals;
   return {left, bills, billTot, budLeft, owed, fuel, goals, free, dl, perDay:Math.max(0, Math.floor(free / dl)), until:S.cycleDay === 1 ? `for ${dl} more day${dl === 1 ? '' : 's'}` : `until ${shortD(cy.e)}`};
 }
-const liveBudgets = () => { const t0 = today(); return S.budgets.filter(b => !b.archived && (b.cats || []).length && period(b).s <= t0 && period(b).e >= t0); };
-function budLeftOf(b, bills) { const cs = new Set(b.cats); return Math.max(0, b.amt - spentIn(b, period(b)).tot - sumAmt(bills.filter(t => cs.has(t.cat)))); }
+// 16 Dec: budgets for all categories count too (they used to be skipped, so an everything-budget held nothing back)
+const liveBudgets = () => { const t0 = today(); return S.budgets.filter(b => !b.archived && period(b).s <= t0 && period(b).e >= t0); };
+// what's left across budgets without counting the same spending twice: an all-categories budget already covers the category ones
+const budLeftAll = (bs, bills) => { const L = b => budLeftOf(b, bills), every = bs.filter(b => !(b.cats || []).length), some = bs.filter(b => (b.cats || []).length); return Math.max(some.reduce((s2, b) => s2 + L(b), 0), ...every.map(L), 0); };
+function budLeftOf(b, bills) { const cs = (b.cats || []).length ? new Set(b.cats) : null; return Math.max(0, b.amt - spentIn(b, period(b)).tot - sumAmt(bills.filter(t => !cs || cs.has(t.cat)))); }
 // Breakdown on the Dashboard gauge (Vern, 16 Dec): on = a colour per part with a tappable list; off = one green arc (as in 49) and a
 // single Held back line that opens this sheet. Off unless switched on, except for the owner (who tests it).
 const freeBrk = () => S.freeBrk ?? isOwner();
 // Held back (Vern, 16 Dec): just a list of what's held back, each opening its page; switches stay on the sliders sheet
 function heldSheet() {
-  const a = freeNow(), m = n => esc(money(Math.round(n))), bud = a.budLeft > 0 ? liveBudgets().filter(b => !freeOff().has('b:' + b.id)).map(b => [b.name, budLeftOf(b, a.bills)]).filter(x => x[1] > 0) : [];
+  const a = freeNow(), m = n => esc(money(Math.round(n))), bud = a.budLeft > 0 ? liveBudgets().filter((b, i, l) => l.length < 2 || !freeOff().has('b:' + b.id)).map(b => [b.name, budLeftOf(b, a.bills)]).filter(x => x[1] > 0) : [];
   const L = [['Upcoming payments', a.billTot, 'scheduled'], ['Left in your budgets', a.budLeft, 'budgets'], ['Fuel (projected)', a.fuel, 'transactions'], ['Borrowed', a.owed, 'loans'], ['Still to save for goals', a.goals, 'goals']].filter(x => x[1] > 0);
   const row = (l, v, g, sub) => `<button type="button" class="mr" data-hgo="${g}" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;width:100%;padding:${sub ? '4px 0 4px 14px' : '10px 0'};${sub ? 'color:var(--mute);font-size:14px' : ''}"><span>${esc(l)}</span><span class="num">${m(v)}${sub ? '' : ' ›'}</span></button>`;
   openSheet(`<h2>Held back</h2><div>${L.map(([l, v, g]) => row(l, v, g) + (g === 'budgets' && bud.length > 1 ? bud.map(([n, v2]) => row(n, v2, g, true)).join('') : '')).join('')}</div>
@@ -979,13 +982,13 @@ function freeForm() {
   openSheet(`<h2>What counts in Free to spend</h2><p class="note" style="margin-top:-6px">Free to spend starts with what's in your spending accounts (${m(a.left)}) and takes off whatever is switched on here.</p>
     <label class="tog"><span class="grow"><b style="font-size:15px">Show the breakdown</b><div class="note">A colour for each part on the gauge, with a list under it</div></span><input type="checkbox" name="brk"${freeBrk() ? ' checked' : ''}></label>
     ${row('bills', 'Upcoming payments', a.billTot, 'Scheduled and recurring payments due before this period ends')}
-    ${row('budgets', 'Left in your budgets', bud.reduce((s2, b) => s2 + budLeftOf(b, a.bills), 0), bud.length ? 'Money you still plan to spend in each budget' : 'You have no budgets with categories yet')}
+    ${row('budgets', 'Left in your budgets', budLeftAll(bud, a.bills), bud.length ? 'Money you still plan to spend in each budget' : 'You have no budgets for this period yet')}
     ${bud.length > 1 ? `<div id="fbuds" style="display:grid;gap:2px;padding-left:14px">${bud.map(b => `<label class="tog"><span class="grow">${esc(b.name)} <span class="num note">−${m(budLeftOf(b, a.bills))}</span></span><input type="checkbox" name="b:${esc(b.id)}"${off.has('b:' + b.id) ? '' : ' checked'}></label>`).join('')}</div>` : ''}
     ${row('fuel', 'Fuel (projected)', fuelAhead(), 'Your average fuel spend, minus what you\'ve spent on fuel so far')}
     ${row('owed', 'Borrowed', a.owed, 'Money you borrowed and haven\'t paid back')}
     ${row('goals', 'Still to save for goals', a.goals, S.goals.some(g => g.plan) ? 'What your goals\' savings plans still need this period' : 'Add a savings plan to a goal in More › Goals')}
     <div class="two"><button type="button" class="btn t" data-cancel>Cancel</button><button class="btn">Save</button></div>`,
-    fd => { const offN = []; for (const k of ['bills', 'budgets', 'fuel', 'owed', 'goals', ...bud.map(b => 'b:' + b.id)]) if (!fd.has(k)) offN.push(k);
+    fd => { const offN = []; for (const k of ['bills', 'budgets', 'fuel', 'owed', 'goals', ...(bud.length > 1 ? bud.map(b => 'b:' + b.id) : [])]) if (!fd.has(k)) offN.push(k); // 16 Dec: with one budget there's no per-budget tick, so saving used to switch it off
       S.freeOff = offN; S.freeBrk = fd.has('brk'); touchS(); render(); toast(offN.length ? 'Free to spend updated' : 'Everything is counted again'); });
   const fb = $('#fbuds'), mb = $('#sheetf [name=budgets]'); if (fb && mb) { const sync = () => fb.querySelectorAll('input').forEach(i => i.disabled = !mb.checked); mb.addEventListener('change', sync); sync(); }
 }
@@ -1490,7 +1493,7 @@ function fitSimple() {
   const w = document.querySelector('.smw'), gw = w && w.querySelector('.smg .gw'); if (!w || !gw) return;
   const rows = [];
   gw.style.width = ''; w.querySelectorAll('.sma .smi, .smone>.smlg').forEach(e => { e.style.display = ''; });
-  let rp = 8; w.style.setProperty('--rp', rp + 'px');
+  let rp = 8; w.style.setProperty('--rp', rp + 'px'); w.style.setProperty('--smgap', '12px');
   const over = () => w.scrollHeight > w.clientHeight + 1, sl = w.querySelector('.sma>.smsplit');
   const squeezed = () => !!sl && sl.clientHeight < Math.min(sl.scrollHeight, 130) - 1; /* 16 Dec: the gauge shrinks (not below 180px) before the accounts list is squeezed */
   const scrolls = () => !!sl && sl.scrollHeight > sl.clientHeight + 1;
@@ -1500,6 +1503,8 @@ function fitSimple() {
   for (let i = rows.length - 1; i >= 0 && over(); i--) rows[i].style.display = 'none';
   const extra = [...w.querySelectorAll('.sma .smi'), w.querySelector('.smone>.smlg')].filter(Boolean); extra.forEach(e => { e.style.display = ''; });
   for (const e of extra) { if (!over()) break; e.style.display = 'none'; }
+  { const one = w.querySelector('.smone'), kids = one ? [...one.children].filter(e => !e.classList.contains('smg') && e.offsetParent) : [];
+    if (one && kids.length && !over()) { const spare = one.getBoundingClientRect().bottom - 16 - kids[kids.length - 1].getBoundingClientRect().bottom; if (spare > 0) w.style.setProperty('--smgap', (12 + Math.min(20, spare / kids.length)).toFixed(1) + 'px'); } }
   w.querySelectorAll('.smul, .sma>.smsplit').forEach(e => { const f = () => e.classList.toggle('ovf', e.scrollTop + e.clientHeight < e.scrollHeight - 2); f(); e.onscroll = f; }); /* fade the bottom of a list that scrolls */
   const more = w.querySelector('.smu .mr:first-child .num'); if (more && rows.some(r => r.style.display === 'none')) more.title = 'Some upcoming payments are hidden to fit the screen. Tap to see them all.';
 }
@@ -1532,8 +1537,8 @@ function renderSimple() {
     <div class="gv"><small>Free to spend</small><b class="num ${free < 0 ? 'c-exp' : ''}">${m(free)}</b></div></div>
     <p>${free > 0 ? `About <b>${m(perDay)}</b> a day ${esc(untilL)}.` : free < 0 ? 'What’s planned is more than what’s in your spending accounts.' : 'Everything in your spending accounts is spoken for.'}</p>
   </div>
-  ${!brk && heldAll ? `<i class="smsep"></i><button class="smu" data-act="heldback"><div class="mr"><span>Held back</span><span><b class="num">${m(heldAll)}</b> ›</span></div></button>` : ''}
-  ${brk && parts.length ? `<i class="smsep"></i><div class="smlg"><div class="lgg">${parts.map(p => p[3] ? `<button type="button" data-go="${p[3]}"><i class="sgd ${p[2]}"></i>${p[0]}<b class="num">${m(p[1])}</b></button>` : `<span class="c-exp"><i class="sgd ${p[2]}"></i>${p[0]}<b class="num">${m(p[1])}</b></span>`).join('')}</div><button type="button" class="lgt" data-go="accounts"><span>In your spending accounts</span><span class="num">${m(left)} ›</span></button></div>` : ''}
+  ${!brk ? (heldAll ? `<i class="smsep"></i><button class="smu" data-act="heldback"><div class="mr"><span>Held back</span><span><b class="num">${m(heldAll)}</b> ›</span></div></button>` : `<i class="smsep"></i><div class="smu"><div class="mr"><span>Held back</span><span class="num" style="color:var(--mute)">Nothing</span></div></div>`) : ''}
+  ${brk ? `<i class="smsep"></i><div class="smlg">${parts.length ? '' : '<div class="lgt" style="color:inherit;font-size:15px;display:flex;justify-content:space-between"><span>Held back</span><span style="color:var(--mute)">Nothing</span></div>'}<div class="lgg">${parts.map(p => p[3] ? `<button type="button" data-go="${p[3]}"><i class="sgd ${p[2]}"></i>${p[0]}<b class="num">${m(p[1])}</b></button>` : `<span class="c-exp"><i class="sgd ${p[2]}"></i>${p[0]}<b class="num">${m(p[1])}</b></span>`).join('')}</div><button type="button" class="lgt" data-go="accounts"><span>In your spending accounts</span><span class="num">${m(left)} ›</span></button></div>` : ''}
     ${(() => { const inc = up.filter(t => t.type === 'income'), od = up.filter(t => t.date < t0), incT = sumAmt(inc); // shown only when there's something (Vern, 16 Dec)
     const rows = [inc.length ? `<div class="mr"><span>Coming in</span><span><b class="num c-inc">+${m(incT)}</b> ›</span></div>` : '', od.length ? `<div class="mr c-exp"><span>${od.length} overdue</span><span>›</span></div>` : ''].join('');
     return rows ? `<i class="smsep"></i><button class="smu" data-go="scheduled">${rows}</button>` : ''; })()}
