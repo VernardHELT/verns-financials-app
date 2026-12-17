@@ -38,11 +38,12 @@ input:focus-visible,button:focus-visible{outline:3px solid #8fb4ff;outline-offse
 <div id="view"></div>
 <script>
 {
-const FB = {apiKey:'AIzaSyAKEF2trPRMqbiD4zIpdys8oprM2jNYGKE', project:'verns-financials'};
+const FB_PROJECTS = {'verns-financials':'AIzaSyAKEF2trPRMqbiD4zIpdys8oprM2jNYGKE', 'zarly-8c7b3':'AIzaSyCxmMxY85oS1f2IRooBAzW2prOg-FzkAsM'};
+const FB = (() => { let p = 'verns-financials'; try { const t = localStorage.getItem('vf-fbproj'); if (t && FB_PROJECTS[t]) p = t; } catch {} return {apiKey:FB_PROJECTS[p], project:p}; })(); // the main app records the project it uses
 const FSP = `projects/${FB.project}/databases/(default)/documents`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let A = {}; try { A = JSON.parse(localStorage.getItem('vf-inbox') || '{}'); } catch {}
+let A = {}; try { A = JSON.parse(localStorage.getItem('vf-inbox') || '{}'); } catch {} if ((A.project || 'verns-financials') !== FB.project) A = {};
 let items = [], tab = 'open', err = '', state = 'idle', delArm = '';
 const save = () => { try { localStorage.setItem('vf-inbox', JSON.stringify(A)); } catch {} };
 const MSG = {EMAIL_EXISTS:'That email already has an account. Choose Sign in.', INVALID_LOGIN_CREDENTIALS:'Email or password is wrong.', INVALID_PASSWORD:'Email or password is wrong.', EMAIL_NOT_FOUND:'Email or password is wrong.', WEAK_PASSWORD:'Use a password of at least 6 characters.', INVALID_EMAIL:"That email address doesn't look right.", TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes.'};
@@ -68,7 +69,7 @@ async function load() {
 }
 async function auth(kind) {
   const email = $('#em').value.trim(), password = $('#pw').value; A.email = email; err = ''; state = 'busy'; draw();
-  try { const j = await post(`https://identitytoolkit.googleapis.com/v1/accounts:${kind}?key=${FB.apiKey}`, {email, password, returnSecureToken:true}); A = {email:j.email || email, uid:j.localId, token:j.idToken, refresh:j.refreshToken, exp:Date.now() + (+j.expiresIn - 120) * 1000}; save(); load(); }
+  try { const j = await post(`https://identitytoolkit.googleapis.com/v1/accounts:${kind}?key=${FB.apiKey}`, {email, password, returnSecureToken:true}); A = {project:FB.project, email:j.email || email, uid:j.localId, token:j.idToken, refresh:j.refreshToken, exp:Date.now() + (+j.expiresIn - 120) * 1000}; save(); load(); }
   catch (e) { state = 'idle'; err = e.message; draw(); }
 }
 async function claim() {
