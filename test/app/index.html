@@ -647,7 +647,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 50; // set by publish-web.sh
-const WEB_BUILD = 4; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 5; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -659,6 +659,64 @@ const VAPID_PUB = 'BOc2PbZm2pkv8aBNUCRPQHT3BpwJ7yCIXohcikLrwGljW-JF2WS_OYVQgbUcH
 if (IS_WEB && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 const webPushOK = () => IS_WEB && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && (!IS_IOS || IS_STANDALONE);
 const needsHomeScreen = () => IS_WEB && IS_IOS && !IS_STANDALONE;
+// Moving home (Vern, 17 Dec): when the old public repo's version.json names "movedWeb" (one of MOVED_WEB), iPhone users get a sheet
+// that copies their data and opens the new address. Their data can't follow by itself: it belongs to the old web address.
+const MOVED_WEB = ['https://vernzarly.github.io/zarly-app/app/index.html'];
+const atMovedHome = () => IS_WEB && MOVED_WEB.some(u => location.href.startsWith(u.replace(/index\.html$/, '')));
+const mvAsking = () => { try { return atMovedHome() && localStorage.getItem('vf-mvwel') !== 'new' && !all().length && !S.toured; } catch { return false; } }; // the tour waits for "Used ZARly before?"
+async function movedCheck() {
+  if (!IS_WEB || DEMO) return;
+  if (atMovedHome()) return movedWelcome();
+  let to = '', by = ''; try { const j = await (await fetch('../version.json?t=' + Date.now(), {cache:'no-store'})).json(); to = j.movedWeb || ''; by = /^\d{4}-\d\d-\d\d$/.test(j.movedBy || '') ? j.movedBy : ''; } catch { return; }
+  // movedBy (optional): the date the old address stops getting updates. Before it, Not now; after it, no way to put it off.
+  const late = by && today() > by, byTxt = by ? parse(by).toLocaleDateString('en-ZA', {day:'numeric', month:'long'}) : '';
+  const DUE = by ? `<p class="note" style="margin:0 0 10px;color:var(--ink)">${late ? `<b>The old ZARly stopped getting updates and reminders on ${esc(byTxt)}.</b> Move now to keep using ZARly.` : `<b>Please move by ${esc(byTxt)}.</b> After that, this old ZARly stops getting updates and reminders.`}</p>` : '';
+  const LATER = late ? '' : '<button type="button" class="btn t" data-cancel>Not now</button>';
+  if (!MOVED_WEB.includes(to)) return;
+  const SHOT = '<p class="note"><b>Take a screenshot of these steps first</b>, so you can follow them once you’ve left this app.</p>';
+  const OPEN = ['Tap <b>Open the new ZARly</b> below. It opens in Safari.',
+    'In Safari, tap the <b>Share</b> button (the square with an arrow pointing up), scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>.',
+    'Go to your Home Screen and open the <b>new</b> ZARly.'];
+  const END = ['Check your transactions are there. Want reminders? Tap <b>•••</b>, then <b>Settings</b>, then <b>Notifications</b>.',
+    'Only then delete the old ZARly: press and hold its icon and remove it. Both icons are called ZARly; the old one is the one that shows this message.'];
+  const steps = how => {
+    const sy = syOn(), st = how === 'sync' ? [
+      ...(sy ? [] : ['First, in <b>this</b> app: tap <b>Set up Sync here</b> below. Type an email and password, tap <b>Create account</b> (or <b>Sign in</b> if you have one), and wait until it says <b>Last synced at</b>. Then close ZARly and open it again: this message comes back. Choose <b>With Sync</b> and carry on from step 2.']),
+      ...OPEN,
+      'It asks <b>Used ZARly before?</b> Tap <b>Sign in with Sync</b>. Type the same email and password and tap <b>Sign in</b>. Your data comes back by itself.',
+      ...END] : [
+      'Tap <b>Copy my data</b> below. Wait for “Your data is copied”.',
+      ...OPEN,
+      'It asks <b>Used ZARly before?</b> Tap <b>Paste my data</b>.',
+      'Tap inside the box under “Or paste it here”, tap <b>Paste</b>, then <b>Restore</b>, then <b>Replace</b>.',
+      ...END];
+    return `<h2>${sy ? 'ZARly has a new home' : how === 'sync' ? 'Move with Sync' : 'Move by copy and paste'}</h2>${sy ? '<p class="note" style="margin-top:-6px">ZARly is moving to a new web address. You use Sync, so moving takes a minute and nothing is lost.</p>' + DUE : ''}${SHOT}
+    <ol style="margin:0 0 12px;padding-left:22px;display:grid;gap:8px">${st.map(x => `<li>${x}</li>`).join('')}</ol>
+    <p class="note">No question in the new ZARly? Tap <b>•••</b>, then <b>Settings</b>, then <b>Sync &amp; backup</b>${how === 'sync' ? '' : ', then <b>Restore a backup</b>'}.</p>
+    <div style="display:grid;gap:8px">${how === 'sync' ? (syOn() ? '' : '<button type="button" class="btn" data-mvsetup>Set up Sync here</button>') : '<button type="button" class="btn" data-mvcopy>Copy my data</button>'}<button type="button" class="btn${how === 'sync' && syOn() ? '' : ' t'}" data-mvopen>Open the new ZARly</button>${sy ? LATER : '<button type="button" class="btn t" data-mvback>Back</button>'}</div>`; };
+  const pick = `<h2>ZARly has a new home</h2><p class="note" style="margin-top:-6px">ZARly is moving to a new web address. It takes about two minutes, and nothing is lost.</p>${DUE}
+    <p style="margin:0 0 10px"><b>How do you want to bring your data across?</b></p>
+    <div style="display:grid;gap:8px"><button type="button" class="btn" data-mvhow="sync">With Sync (recommended)<br><span style="font-weight:400;font-size:13px">Sign in once and your data follows you</span></button><button type="button" class="btn t" data-mvhow="copy">Copy and paste<br><span style="font-weight:400;font-size:13px">No account needed</span></button>${LATER}</div>`;
+  openSheet(syOn() ? steps('sync') : pick, () => false, async e => {
+    const h = e.target.closest('[data-mvhow]'); if (h) { $('#sheetf').innerHTML = steps(h.dataset.mvhow); $('#sheetf').scrollTop = 0; return; }
+    if (e.target.closest('[data-mvback]')) { $('#sheetf').innerHTML = pick; return; }
+    if (e.target.closest('[data-mvsetup]')) { closeSheet(); go('prefs', 'data'); return; }
+    if (e.target.closest('[data-mvcopy]')) { try { await navigator.clipboard.writeText(backupText()); toast('Your data is copied'); } catch { toast("Couldn't copy. Use Settings › Backup instead"); } }
+    if (e.target.closest('[data-mvopen]')) window.open(to, '_blank');
+  });
+}
+// At the new address: a first open with no data asks "Used ZARly before?", and takes them straight to the paste box
+function movedWelcome() {
+  if (!mvAsking()) return; /* asked on every open until data arrives or they tap I'm new here */
+  tourShown = true;
+  openSheet(`<h2>Used ZARly before?</h2><p class="note" style="margin-top:-6px">Continue where you left off.</p>
+    <div style="display:grid;gap:8px"><button type="button" class="btn" data-mvsync>Sign in with Sync</button><button type="button" class="btn t" data-mvpaste>Paste my data</button><button type="button" class="btn t" data-mvnew>I’m new here</button></div>`, () => false, e => {
+    if (e.target.closest('[data-mvnew]')) { try { localStorage.setItem('vf-mvwel', 'new'); } catch {} closeSheet(); startTour(); }
+    if (e.target.closest('[data-mvpaste]')) restoreForm();
+    if (e.target.closest('[data-mvsync]')) { closeSheet(); go('prefs', 'data'); }
+  });
+}
+if (IS_WEB) setTimeout(movedCheck, atMovedHome() ? 600 : 3000);
 let aiReady = false;
 let S = defaults(), TX = new Map(), mode = 'local', col = null, status = '', loaded = false;
 let route = {p: TOPS.concat(SUBS).includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home', a: null, off: 0};
@@ -1418,7 +1476,7 @@ function homeSection(k) {
   const cyTx = all().filter(t => pdate(t) >= cy.s && pdate(t) <= cy.e && t.date <= t0 && spendable(t) && inA(t));
   if (k === 'accounts') { const amt = (v, cls) => `<span class="ab ${cls || (v < 0 ? 'c-exp' : 'c-inc')}"><i class="tri ${v < 0 ? 'dn' : 'up'}"></i>${esc(money(Math.abs(v)))}</span>`;
     const row = a => `<button class="acr sub${isSpendAcct(a) ? '' : ' pk'}${homeAcct === a.id ? ' on' : ''}" data-acct="${esc(a.id)}"><b>${esc(a.name)}</b><span class="ln"></span>${amt(balance(a.id), 'c-mu')}</button>`;
-    return `<div class="card acl${homeAcct !== 'all' ? ' flt' : ''}">${(gs => gs.reduce((n, g) => n + g.items.length, 0) > 1 ? `<button class="acr bankh acrt" data-acct="all"><b>All accounts</b><span class="ln"></span>${amt(gs.reduce((s2, g) => s2 + g.items.reduce((s3, a) => s3 + balance(a.id), 0), 0))}</button>` : '')(acctGroups(viewAcct))}${acctGroups(viewAcct).map(g => { if (!g.bank) { const x = g.items[0]; return `<div class="acg"><button class="acr bankh${homeAcct === x.id ? ' on' : ''}" data-acct="${esc(x.id)}"><b>${esc(x.name)}</b><span class="ln"></span>${amt(balance(x.id))}</button></div>`; }
+    return `<div class="card acl${homeAcct !== 'all' ? ' flt' : ''}">${(gs => gs.reduce((n, g) => n + g.items.length, 0) > 1 ? `<button class="acr bankh acrt" data-go="accounts"><b>All accounts</b><span class="ln"></span>${amt(gs.reduce((s2, g) => s2 + g.items.reduce((s3, a) => s3 + balance(a.id), 0), 0))}</button>` : '')(acctGroups(viewAcct))}${acctGroups(viewAcct).map(g => { if (!g.bank) { const x = g.items[0]; return `<div class="acg"><button class="acr bankh${homeAcct === x.id ? ' on' : ''}" data-acct="${esc(x.id)}"><b>${esc(x.name)}</b><span class="ln"></span>${amt(balance(x.id))}</button></div>`; }
       const tot = g.items.reduce((s, a) => s + balance(a.id), 0), key = 'bank:' + g.bank;
       return `<div class="acg${homeAcct === key ? ' selb' : ''}" style="--bk:${bankColor(g.bank)}"><button class="acr bankh${homeAcct === key ? ' on' : ''}" data-acct="${esc(key)}"><i class="bki"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5v7h2.5v-7zm6.25 0v7h2.5v-7zm6.25 0v7h2.5v-7zM2.5 19v2.5h19V19z"/></svg></i><b>${esc(g.bank)}</b><span class="ln"></span>${amt(tot)}</button><div class="kids">${[...g.items.filter(isSpendAcct), ...g.items.filter(a => !isSpendAcct(a))].map(row).join('')}</div></div>`; }).join('')}</div>`; } /* total of every account shown (Vern, 13 Dec) */
   if (k === 'budgets') { const bs = S.budgets.filter(b => !b.archived); return bs.length ? `<div class="hscroll">${bs.map(b => budgetCard(b)).join('')}<button class="addcard" data-new="budget" style="width:120px">+ Budget</button></div>` : `<button class="addcard" data-new="budget">+ Add a budget</button>`; }
@@ -1484,7 +1542,7 @@ function balCard(spendA, asideA, left, aside) {
     return `<div class="smbk" style="--bk:${col}"><div class="mr"><span><i class="sw" style="background:${col};border-radius:50%"></i><b>${esc(name)}</b></span><i class="ln"></i><b class="num">${M(perBankAvail ? avail : avail + asTot)}</b></div>`
       + (kids.length ? `<div class="kids">${kids.join('')}</div>` : '') + '</div>'; }).join('');
   const head = t => `<div class="mr" style="font-size:14px;color:var(--mute);font-weight:700;padding:0"><span>${t}</span></div>`;
-  return `<div class="sma"><div class="two" style="gap:8px"><div>${head('Available')}<b class="num smab ${left < 0 ? 'c-exp' : ''}">${M(left)}</b></div><div>${head('Set aside')}<b class="num smab" style="color:var(--mute)">${M(aside)}</b></div></div><div class="smsplit" style="margin-top:6px">${rows(true)}<div class="mr" style="margin-top:4px;color:var(--mute)"><span>Total in all accounts</span><i class="ln"></i><span class="num">${M(left + aside)}</span></div></div></div>`;
+  return `<div class="sma"><div class="two" style="gap:8px"><div>${head('Available')}<b class="num smab ${left < 0 ? 'c-exp' : ''}">${M(left)}</b></div><div>${head('Set aside')}<b class="num smab" style="color:var(--mute)">${M(aside)}</b></div></div><div class="smsplit" style="margin-top:6px">${rows(true)}<button type="button" class="mr" data-go="accounts" style="margin-top:4px;color:var(--mute);border:0;background:none;width:100%;font:inherit;text-align:left"><span>Total in all accounts</span><i class="ln"></i><span class="num">${M(left + aside)} ›</span></button></div></div>`;
 }
 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushNotif(); else if (canNotify() && route.p === 'prefs') render(); });
@@ -1548,7 +1606,7 @@ function renderSimple() {
 }
 function renderHome() {
   const on = homeList().filter(x => x.on).map(x => x.k), left = on.filter(k => k !== 'transactions');
-  const mig = (IS_PHONE || IS_WEB) && mode !== 'db' && !S.migDone && !all().length ? `<div class="card" style="display:grid;gap:10px;margin-bottom:12px"><div><b>Coming from Claude mode?</b><div class="note">Restore the backup you saved there to bring your data across.</div></div><div class="two"><button type="button" class="btn" data-act="migrestore">Restore</button><button type="button" class="btn t" data-act="migno">Not now</button></div></div>` : '';
+  const mig = (IS_PHONE || IS_WEB) && mode !== 'db' && !S.migDone && !all().length ? `<div class="card" style="display:grid;gap:10px;margin-bottom:12px"><div><b>Bringing your data across?</b><div class="note">Restore a backup, or paste the data you copied.</div></div><div class="two"><button type="button" class="btn" data-act="migrestore">Restore</button><button type="button" class="btn t" data-act="migno">Not now</button></div></div>` : '';
   // While Home is filtered to a bank or account, a bar stays at the top saying so, with Show all
   const fa = homeAcct === 'all' ? null : homeAcct.startsWith('bank:') ? {n:homeAcct.slice(5), c:bankColor(homeAcct.slice(5))} : (a => a && {n:a.name, c:a.bank ? bankColor(a.bank) : 'var(--acct)'})(S.accounts.find(x => x.id === homeAcct));
   const flt = fa ? `<div class="fltbar" style="--bk:${fa.c}"><i></i><span>Showing <b>${esc(fa.n)}</b> only</span><button class="fltx" data-acct="${esc(homeAcct)}">Show all ✕</button></div>` : '';
@@ -2020,7 +2078,7 @@ function doRender() {
     if (p === 'transactions') $('#months .on')?.scrollIntoView({inline:'center', block:'nearest'});
     mountCharts(); liteFade();
   }
-  if (!tourShown && loaded && !S.toured && !TX.size && route.p === 'home' && tourI < 0) { tourShown = true; setTimeout(startTour, 700); }
+  if (!tourShown && loaded && !S.toured && !TX.size && (route.p === 'home' || route.p === S.startPage) && tourI < 0 && !mvAsking()) { /* 17 Dec: also on the start page (Dashboard) */ tourShown = true; setTimeout(startTour, 700); }
   const pg = $('#pager'); if (pg) pg.onscroll = () => { const i = Math.round(pg.scrollLeft / Math.max(1, pg.clientWidth)); $$('#dots i').forEach((d, j) => d.classList.toggle('on', i === j)); const tg = $('.ptog'); if (tg) tg.hidden = i !== 0; };
 }
 let pendingRender = false;
