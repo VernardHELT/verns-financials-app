@@ -624,9 +624,14 @@ function updInfo() { try { return window.VFAndroid && VFAndroid.updateStatus ? J
 function updCard() { const u = updInfo(); if (!u) return window.VFAndroid ? `<div class="card"><b>App updates</b><div class="note">Install the latest ZARly APK once by hand to get update checks here.</div></div>` : '';
   const st = u.state || 'not checked yet', ready = /^ready/.test(st), when = u.at ? new Date(u.at).toLocaleTimeString('en-ZA', {hour:'2-digit', minute:'2-digit'}) : '';
   return `<div class="card" id="updcard" style="display:grid;gap:8px"><div><b>App updates</b><div class="note">ZARly app v${esc(u.name)}${isOwner() || WEB_BUILD ? ` · Version ${WEB_V}${WEB_BUILD ? ' test ' + WEB_BUILD : ''}` : ''}${u.latest > u.code ? ' · a newer version is available' : ''}</div><div class="note" id="updst">Status: ${esc(st)}${when ? ' (' + when + ')' : ''}${!u.canInstall ? ' · installing needs "Allow from this source", ZARly will ask' : ''}</div></div>
-    <div class="two"><button type="button" class="btn t" data-act="updcheck">Check now</button>${ready ? `<button type="button" class="btn" data-act="updinstall">Install update</button>` : ''}</div>${isOwner() && VFAndroid.setOwnerTest ? `<label class="tog row" style="padding:0"><span class="grow"><b>Get test versions first</b><div class="note">Owner only. Test versions reach this phone first; friends get them on release.</div></span><input type="checkbox" id="p-otest"${otestOn() ? ' checked' : ''}></label>` : ''}</div>`; }
+    <div class="two"><button type="button" class="btn t" data-act="updcheck">Check now</button>${ready ? `<button type="button" class="btn" data-act="updinstall">Install update</button>` : ''}</div>${isOwner() && VFAndroid.setOwnerTest ? `<label class="tog row" style="padding:0"><span class="grow"><b>Get test versions first</b><div class="note">Owner only. Test versions reach this phone first; friends get them on release.</div></span><input type="checkbox" id="p-otest"${otestOn() ? ' checked' : ''}></label>` : ''}${isOwner() || FB.project !== FB_LIVE ? `<label class="tog row" style="padding:0"><span class="grow"><b>Try the new sync project</b><div class="note">Owner only, to test the move. Using ${FB.project === 'zarly-8c7b3' ? 'ZARly (new)' : 'ZARly1 (old)'}. Switching asks you to sign in to Sync again; this phone keeps its data.</div></span><input type="checkbox" id="p-fbtry"${FB.project === 'zarly-8c7b3' ? ' checked' : ''}></label>` : ''}</div>`; }
 const otestOn = () => { try { return isOwner() && localStorage.getItem('vf-otest') !== '0'; } catch { return false; } };
 function otestSync() { try { if (window.VFAndroid?.setOwnerTest && canSync()) VFAndroid.setOwnerTest(otestOn()); } catch {} } // Claude mode can't tell who the owner is, so it leaves the setting alone
+document.addEventListener('change', e => { if (e.target.id !== 'p-fbtry') return; try { if (e.target.checked) localStorage.setItem('vf-fbtry', 'zarly-8c7b3'); else localStorage.removeItem('vf-fbtry'); } catch {} location.reload(); });
+// After a sync move: one sheet asking to sign in again (Settings › Sync & backup shows the same form)
+setTimeout(() => { if (!syMoved || !SY.email && !all().length) return;
+  openSheet(`<h2>Sign in to Sync again</h2><p class="note" style="margin-top:-6px">ZARly's sync has a new home. Everything on this phone is safe. Sign in with the same email and password to keep syncing.</p>
+    <div style="display:grid;gap:8px"><button type="button" class="btn" data-symv>Sign in</button><button type="button" class="btn t" data-cancel>Later</button></div>`, () => false, e => { if (e.target.closest('[data-symv]')) { closeSheet(); go('prefs', 'data'); } }); }, 4000);
 document.addEventListener('change', e => { if (e.target.id === 'p-otest') { try { localStorage.setItem('vf-otest', e.target.checked ? '1' : '0'); } catch {} otestSync(); if (e.target.checked) { try { VFAndroid.checkUpdate(); } catch {} pollUpd(); } } });
 // Owner only: copy the download link for the released APK (the same file publish-apk.sh puts in the public repo) to paste in chats
 const APK_URL = 'https://raw.githubusercontent.com/VernardHELT/verns-financials-app/main/apk/ZARly.apk';
@@ -647,7 +652,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 50; // set by publish-web.sh
-const WEB_BUILD = 6; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 7; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -674,7 +679,7 @@ async function movedCheck() {
   const to = j.movedWeb || '', by = /^\d{4}-\d\d-\d\d$/.test(j.movedBy || '') ? j.movedBy : '';
   // movedBy (optional): the date the old address stops getting updates. Before it, Not now; after it, no way to put it off.
   const late = by && today() > by, byTxt = by ? parse(by).toLocaleDateString('en-ZA', {day:'numeric', month:'long'}) : '';
-  const DUE = by ? `<p class="note" style="margin:0 0 10px;color:var(--ink)">${late ? `<b>The old ZARly stopped getting updates and reminders on ${esc(byTxt)}.</b> Move now to keep using ZARly.` : `<b>Please move by ${esc(byTxt)}.</b> After that, this old ZARly stops getting updates and reminders.`}</p>` : '';
+  const DUE = by ? `<p class="note" style="margin:0 0 10px;color:var(--ink)">${late ? '<b>This version of ZARly has stopped working.</b> Move now to keep going. Your data is safe.' : `<b>On ${esc(byTxt)} this version of ZARly will stop working.</b> Move before then to keep going. Your data is safe.`}</p>` : '';
   const LATER = late ? '' : '<button type="button" class="btn t" data-cancel>Not now</button>';
   if (!MOVED_WEB.includes(to)) return;
   const SHOT = '<p class="note"><b>Take a screenshot of these steps first</b>, so you can follow them once you’ve left this app.</p>';
@@ -694,11 +699,11 @@ async function movedCheck() {
       'It asks <b>Used ZARly before?</b> Tap <b>Paste my data</b>.',
       'Tap inside the box under “Or paste it here”, tap <b>Paste</b>, then <b>Restore</b>, then <b>Replace</b>.',
       ...END];
-    return `<h2>${sy ? 'ZARly has a new home' : how === 'sync' ? 'Move with Sync' : 'Move by copy and paste'}</h2>${sy ? '<p class="note" style="margin-top:-6px">ZARly is moving to a new web address. You use Sync, so moving takes a minute and nothing is lost.</p>' + DUE : ''}${SHOT}
+    return `<h2>${sy ? 'ZARly is moving' : how === 'sync' ? 'Move with Sync' : 'Move by copy and paste'}</h2>${sy ? '<p class="note" style="margin-top:-6px">ZARly now lives at a new web address. You use Sync, so moving takes about a minute, and you won’t lose anything.</p>' + DUE : ''}${SHOT}
     <ol style="margin:0 0 12px;padding-left:22px;display:grid;gap:8px">${st.map(x => `<li>${x}</li>`).join('')}</ol>
     <p class="note">No question in the new ZARly? Tap <b>•••</b>, then <b>Settings</b>, then <b>Sync &amp; backup</b>${how === 'sync' ? '' : ', then <b>Restore a backup</b>'}.</p>
     <div style="display:grid;gap:8px">${how === 'sync' ? (syOn() ? '' : '<button type="button" class="btn" data-mvsetup>Set up Sync here</button>') : '<button type="button" class="btn" data-mvcopy>Copy my data</button>'}<button type="button" class="btn${how === 'sync' && syOn() ? '' : ' t'}" data-mvopen>Open the new ZARly</button>${sy ? LATER : '<button type="button" class="btn t" data-mvback>Back</button>'}</div>`; };
-  const pick = `<h2>ZARly has a new home</h2><p class="note" style="margin-top:-6px">ZARly is moving to a new web address. It takes about two minutes, and nothing is lost.</p>${DUE}
+  const pick = `<h2>ZARly is moving</h2><p class="note" style="margin-top:-6px">ZARly now lives at a new web address. Moving takes about two minutes, and you won’t lose anything.</p>${DUE}
     <p style="margin:0 0 10px"><b>How do you want to bring your data across?</b></p>
     <div style="display:grid;gap:8px"><button type="button" class="btn" data-mvhow="sync">With Sync (recommended)<br><span style="font-weight:400;font-size:13px">Sign in once and your data follows you</span></button><button type="button" class="btn t" data-mvhow="copy">Copy and paste<br><span style="font-weight:400;font-size:13px">No account needed</span></button>${LATER}</div>`;
   const show = () => openSheet(syOn() ? steps('sync') : pick, () => false, async e => {
@@ -883,10 +888,19 @@ function noteDel(m, id) { if (mode === 'db' || !canSync()) return; const d = SY.
 // Data lives in this browser's storage first; when signed in, each month and the settings are copied to
 // users/<uid>/docs/<id> as {j: JSON text, rev: change stamp, t: server time}. Firestore rules keep each
 // person's data readable and writable by them only.
-const FB = {apiKey:'AIzaSyAKEF2trPRMqbiD4zIpdys8oprM2jNYGKE', project:'verns-financials'};
+// Firebase projects (Vern, 17 Dec): moving from verns-financials ("ZARly1") to zarly-8c7b3 ("ZARly"), on the same day as the GitHub move.
+// FB_LIVE is the one everyone uses. The owner can try the other (Settings › About › App updates). Switch-over: FB_LIVE = 'zarly-8c7b3'.
+const FB_PROJECTS = {'verns-financials':'AIzaSyAKEF2trPRMqbiD4zIpdys8oprM2jNYGKE', 'zarly-8c7b3':'AIzaSyCxmMxY85oS1f2IRooBAzW2prOg-FzkAsM'};
+const FB_LIVE = 'verns-financials';
+const FB = (() => { let p = FB_LIVE; try { const t = localStorage.getItem('vf-fbtry'); if (t && FB_PROJECTS[t]) p = t; localStorage.setItem('vf-fbproj', p); } catch {} return {apiKey:FB_PROJECTS[p], project:p}; })();
 const SYNC_LS = 'vf-sync-v1';
 let SY = {}; try { SY = JSON.parse(localStorage.getItem(SYNC_LS) || 'null') || {}; } catch {}
+// Signed in to the other project (after the move, or the owner trying it): this phone keeps its data; Sync asks to sign in again,
+// and signing in uploads what's on the phone.
+let syMoved = false;
+if (SY.uid && (SY.project || 'verns-financials') !== FB.project) { SY = {email:SY.email || ''}; syMoved = true; }
 SY.lrev = SY.lrev || {}; SY.base = SY.base || {}; SY.del = SY.del || {};
+if (syMoved) saveSY();
 let syState = '', syBusy = false, syAgain = false, syTimer = null, syErr = '', syDelArm = 0;
 const canSync = () => !!(FB.apiKey && FB.project) && mode !== 'db';
 const syOn = () => canSync() && !!(SY.uid && SY.refresh);
@@ -968,14 +982,17 @@ async function syncNow() {
   syBusy = false; render();
   if (syAgain) { syAgain = false; schedSync(500); }
 }
+let syNew = false; // Sync form in Create account mode: the password box is a new password, so phones suggest and save a strong one
+document.addEventListener('submit', e => { if (e.target.id !== 'syform') return; e.preventDefault(); const up = e.submitter?.value === 'up' || syNew; setTimeout(() => syAuth(up ? 'signUp' : 'signInWithPassword'), 0); });
 async function syAuth(kind) {
   const email = ($('#syEmail')?.value || '').trim(), password = $('#syPass')?.value || '';
   SY.email = email; syErr = ''; syState = kind === 'signUp' ? 'Creating your account…' : 'Signing in…'; render();
   try {
     const j = await fbPost(`https://identitytoolkit.googleapis.com/v1/accounts:${kind}?key=${FB.apiKey}`, {email, password, returnSecureToken:true});
-    Object.assign(SY, {email:j.email || email, uid:j.localId, refresh:j.refreshToken, token:j.idToken, exp:Date.now() + (+j.expiresIn - 120) * 1000, base:{}, since:'', last:0}); setTimeout(() => ownerCheck(true), 1500);
+    syMoved = false; Object.assign(SY, {project:FB.project, email:j.email || email, uid:j.localId, refresh:j.refreshToken, token:j.idToken, exp:Date.now() + (+j.expiresIn - 120) * 1000, base:{}, since:'', last:0}); setTimeout(() => ownerCheck(true), 1500);
     for (const id of localIds()) if (id !== 'settings' || SY.lrev.settings || kind === 'signUp') SY.lrev[id] = SY.lrev[id] || syStamp();
     saveSY(); syState = 'Syncing…'; render(); await syncNow();
+    syNew = false;
     if (!syErr) toast(kind === 'signUp' ? 'Account created. Sync is on.' : 'Signed in. Sync is on.');
   } catch (e) { syState = ''; syErr = authMsg(e.fb || e.message); render(); }
 }
@@ -1230,10 +1247,11 @@ $('#bkfile').addEventListener('change', () => { const f = $('#bkfile').files[0];
 async function fbAnyToken() { // the sync account if signed in, otherwise a private anonymous sign-in kept on this phone
   if (syOn()) return fbToken();
   let A = {}; try { A = JSON.parse(localStorage.getItem('vf-anon') || '{}'); } catch {}
+  if ((A.project || 'verns-financials') !== FB.project) A = {};
   if (A.token && Date.now() < A.exp) return A.token;
   const j = A.refresh ? await fbPost(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`, 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(A.refresh), true).then(r => ({idToken:r.id_token, refreshToken:r.refresh_token, localId:r.user_id, expiresIn:r.expires_in})).catch(() => null) : null;
   const k = j || await fbPost(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB.apiKey}`, {returnSecureToken:true});
-  A = {uid:k.localId, token:k.idToken, refresh:k.refreshToken, exp:Date.now() + (+k.expiresIn - 120) * 1000}; try { localStorage.setItem('vf-anon', JSON.stringify(A)); } catch {} return A.token;
+  A = {project:FB.project, uid:k.localId, token:k.idToken, refresh:k.refreshToken, exp:Date.now() + (+k.expiresIn - 120) * 1000}; try { localStorage.setItem('vf-anon', JSON.stringify(A)); } catch {} return A.token;
 }
 function feedbackForm() {
   openSheet(`<h2>Send feedback</h2><p class="note" style="margin-top:-6px">Ideas or problems. It goes straight to Vern.</p>
@@ -1271,7 +1289,7 @@ async function ownerCheck(force) { // quietly works out whether the sync account
   catch (e) { if (e.status === 403) { localStorage.removeItem('vf-owner'); otestSync(); try { VFAndroid.feedbackWatch('', ''); } catch {} } else return; }
   try { localStorage.setItem('vf-owner-chk', JSON.stringify({uid:SY.uid, t:Date.now()})); } catch {} }
 const ibNotifyOn = () => { try { return localStorage.getItem('vf-ib-notify') !== '0'; } catch { return true; } };
-function ownerWatch() { if (!window.VFAndroid?.feedbackWatch) return; try { VFAndroid.feedbackWatch(isOwner() && ibNotifyOn() ? SY.refresh : '', localStorage.getItem('vf-ib-last') || ''); } catch {} }
+function ownerWatch() { if (!window.VFAndroid?.feedbackWatch) return; try { VFAndroid.feedbackProject?.(FB.project); VFAndroid.feedbackWatch(isOwner() && ibNotifyOn() ? SY.refresh : '', localStorage.getItem('vf-ib-last') || ''); } catch {} }
 async function ibLoad() {
   IB.loading = true; IB.err = ''; if (route.p === 'inbox') render();
   try { const res = await fbOwnerCall(':runQuery', ibQuery(300));
@@ -1312,10 +1330,12 @@ function syncCard() {
     <div class="two"><button class="btn" data-act="synow">Sync now</button><button class="btn t" data-act="syout">Sign out</button></div>
     <div class="list"><button class="row" data-act="syoutclear"><span class="grow"><b>Sign out and remove from this phone</b><small>Your data stays in your account for your other devices</small></span></button><button class="row" data-act="sydel"><span class="grow"><b class="c-exp">${Date.now() - syDelArm < 4000 ? 'Tap again to delete your sync account' : 'Delete sync account'}</b><small>Removes your synced copy and account. This phone keeps its data.</small></span></button></div></div>`;
   return `<div style="display:grid;gap:10px"><div><div class="sec" style="margin:0">Sync across devices</div><div class="note">Optional. Sign in with any email to back up your data and use it on more phones.</div></div>
-    <label class="note">Email<input type="email" id="syEmail" autocomplete="username" inputmode="email" value="${esc(SY.email || '')}"></label>
-    <label class="note">Password<input type="password" id="syPass" autocomplete="current-password" minlength="6"></label>${msg}
-    <div class="two"><button class="btn" data-act="syin">Sign in</button><button class="btn t" data-act="syup">Create account</button></div>
-    <button class="btn d" data-act="syforgot" style="justify-self:start;padding:0 4px">Forgot password?</button></div>`;
+    <form id="syform" method="post" action="#" style="display:grid;gap:10px">${syNew ? '<div class="sec" style="margin:0">Create an account</div>' : ''}
+    <label class="note">Email<input type="email" id="syEmail" name="email" autocomplete="username" inputmode="email" value="${esc(SY.email || '')}"></label>
+    <label class="note">Password<input type="password" id="syPass" name="password" autocomplete="${syNew ? 'new-password' : 'current-password'}" minlength="6"></label>${msg}
+    ${syNew ? '<div class="two"><button type="button" class="btn t" data-act="synew">Back to sign in</button><button type="submit" class="btn" value="up">Create account</button></div>'
+      : '<div class="two"><button type="submit" class="btn" value="in">Sign in</button><button type="button" class="btn t" data-act="synew">Create account</button></div>'}</form>
+    ${syNew ? '' : '<button type="button" class="btn d" data-act="syforgot" style="justify-self:start;padding:0 4px">Forgot password?</button>'}</div>`;
 }
 
 async function init() {
@@ -2506,8 +2526,7 @@ $('#page').addEventListener('click', async e => {
   else if (act === 'clearcss') { const old = S.css; S.css = ''; touchS(); toast('Custom style removed', () => { S.css = old; touchS(); }); }
   else if (act === 'pickcsv') $('#csvfile').click();
   else if (act === 'doimport') doImport();
-  else if (act === 'syin') syAuth('signInWithPassword');
-  else if (act === 'syup') syAuth('signUp');
+  else if (act === 'synew') { SY.email = ($('#syEmail')?.value || '').trim() || SY.email; syNew = !syNew; syErr = ''; render(); setTimeout(() => $('#syEmail')?.focus(), 30); }
   else if (act === 'syforgot') syForgot();
   else if (act === 'synow') { syState = 'Syncing…'; render(); syncNow(); }
   else if (act === 'syout') sySignOut(false);
