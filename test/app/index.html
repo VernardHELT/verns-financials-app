@@ -647,7 +647,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 50; // set by publish-web.sh
-const WEB_BUILD = 5; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 6; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -667,7 +667,11 @@ const mvAsking = () => { try { return atMovedHome() && localStorage.getItem('vf-
 async function movedCheck() {
   if (!IS_WEB || DEMO) return;
   if (atMovedHome()) return movedWelcome();
-  let to = '', by = ''; try { const j = await (await fetch('../version.json?t=' + Date.now(), {cache:'no-store'})).json(); to = j.movedWeb || ''; by = /^\d{4}-\d\d-\d\d$/.test(j.movedBy || '') ? j.movedBy : ''; } catch { return; }
+  // Once seen, the move is remembered (vf-moved), so it still shows if the old address later goes offline or is deleted
+  let j = null; try { j = await (await fetch('../version.json?t=' + Date.now(), {cache:'no-store'})).json(); if (j.movedWeb) localStorage.setItem('vf-moved', JSON.stringify({movedWeb:j.movedWeb, movedBy:j.movedBy || ''})); } catch {}
+  if (!j?.movedWeb) try { j = JSON.parse(localStorage.getItem('vf-moved') || 'null') || j; } catch {}
+  if (!j) return;
+  const to = j.movedWeb || '', by = /^\d{4}-\d\d-\d\d$/.test(j.movedBy || '') ? j.movedBy : '';
   // movedBy (optional): the date the old address stops getting updates. Before it, Not now; after it, no way to put it off.
   const late = by && today() > by, byTxt = by ? parse(by).toLocaleDateString('en-ZA', {day:'numeric', month:'long'}) : '';
   const DUE = by ? `<p class="note" style="margin:0 0 10px;color:var(--ink)">${late ? `<b>The old ZARly stopped getting updates and reminders on ${esc(byTxt)}.</b> Move now to keep using ZARly.` : `<b>Please move by ${esc(byTxt)}.</b> After that, this old ZARly stops getting updates and reminders.`}</p>` : '';
@@ -697,13 +701,20 @@ async function movedCheck() {
   const pick = `<h2>ZARly has a new home</h2><p class="note" style="margin-top:-6px">ZARly is moving to a new web address. It takes about two minutes, and nothing is lost.</p>${DUE}
     <p style="margin:0 0 10px"><b>How do you want to bring your data across?</b></p>
     <div style="display:grid;gap:8px"><button type="button" class="btn" data-mvhow="sync">With Sync (recommended)<br><span style="font-weight:400;font-size:13px">Sign in once and your data follows you</span></button><button type="button" class="btn t" data-mvhow="copy">Copy and paste<br><span style="font-weight:400;font-size:13px">No account needed</span></button>${LATER}</div>`;
-  openSheet(syOn() ? steps('sync') : pick, () => false, async e => {
+  const show = () => openSheet(syOn() ? steps('sync') : pick, () => false, async e => {
     const h = e.target.closest('[data-mvhow]'); if (h) { $('#sheetf').innerHTML = steps(h.dataset.mvhow); $('#sheetf').scrollTop = 0; return; }
     if (e.target.closest('[data-mvback]')) { $('#sheetf').innerHTML = pick; return; }
-    if (e.target.closest('[data-mvsetup]')) { closeSheet(); go('prefs', 'data'); return; }
+    if (e.target.closest('[data-mvsetup]')) { if (late) sheetLock = false; closeSheet(); go('prefs', 'data'); return; }
     if (e.target.closest('[data-mvcopy]')) { try { await navigator.clipboard.writeText(backupText()); toast('Your data is copied'); } catch { toast("Couldn't copy. Use Settings › Backup instead"); } }
     if (e.target.closest('[data-mvopen]')) window.open(to, '_blank');
   });
+  if (!late) return show();
+  // After the deadline (Vern, 17 Dec) the old app stops working: only the moving screen, which can't be closed.
+  // The one way out is Set up Sync here, and the screen comes back as soon as they leave that page.
+  const ours = () => !$('#sheet').hidden && !!$('#sheetf [data-mvopen], #sheetf [data-mvhow]');
+  const hold = () => { if (route.p === 'prefs' && route.a === 'data' && !ours()) return;
+    if ($('#sheet').hidden) show(); if (ours()) sheetLock = true; };
+  hold(); setInterval(hold, 1000);
 }
 // At the new address: a first open with no data asks "Used ZARly before?", and takes them straight to the paste box
 function movedWelcome() {
@@ -1175,7 +1186,7 @@ async function webSave(name, txt, type) {
 }
 function backupText() { return JSON.stringify({app:'verns-financials', kind:'backup', v:1, exported:new Date().toISOString(), S, tx:all()}); }
 async function doBackup() {
-  const txt = backupText(), name = 'Verns-Financials-backup-' + today() + '.json';
+  const txt = backupText(), name = 'ZARly-backup-' + today() + '.json';
   if (window.VFAndroid && typeof VFAndroid.saveFile === 'function') { try { VFAndroid.saveFile(name, txt); return; } catch {} }
   if (await webSave(name, txt, 'application/json')) return;
   try { await navigator.clipboard.writeText(txt); openSheet(`<h2>Backup copied</h2><p class="note">Claude doesn't let pages save files here, so your full backup (${all().length} transactions) was copied as text instead. Paste it into a note or an email to yourself and keep it. To bring it back, use <b>Restore a backup</b> and paste it in. In the Android app this saves a file instead.</p><button class="btn w" data-cancel>Done</button>`, () => true); }
@@ -2505,8 +2516,8 @@ $('#page').addEventListener('click', async e => {
   else if (act === 'export') { const q = v => /[",\n]/.test(String(v ?? '')) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v ?? '');
     const rows = sortTx(all()).map(t => { const c = cat(t.cat); return [acct(t.acct).name, (t.type === 'income' ? 1 : -1) * t.amt, S.currency, t.title, t.note, t.date + ' 12:00:00.000', t.type === 'income', t.kind === 'default' ? 'null' : 'TransactionSpecialType.' + ({lent:'credit', borrowed:'debt'}[t.kind] || t.kind), c.name, '', '0xff' + okColor(c.color).slice(1).toLowerCase(), '', c.emoji, '', t.goal && goal(t.goal) ? goal(t.goal).name : ''].map(q).join(','); });
     const csv = 'account,amount,currency,title,note,date,income,type,category name,subcategory name,color,icon,emoji,budget,objective\n' + rows.join('\n');
-    if (window.VFAndroid && typeof VFAndroid.saveFile === 'function') { VFAndroid.saveFile('Verns-Financials-' + new Date().toISOString().slice(0, 10) + '.csv', csv); return; }
-    if (await webSave('Verns-Financials-' + new Date().toISOString().slice(0, 10) + '.csv', csv, 'text/csv')) return;
+    if (window.VFAndroid && typeof VFAndroid.saveFile === 'function') { VFAndroid.saveFile('ZARly-' + new Date().toISOString().slice(0, 10) + '.csv', csv); return; }
+    if (await webSave('ZARly-' + new Date().toISOString().slice(0, 10) + '.csv', csv, 'text/csv')) return;
     try { await navigator.clipboard.writeText(csv); toast('CSV copied to your clipboard'); } catch { const o = $('#csvout'); o.hidden = false; o.value = csv; o.select(); toast('Select all and copy the text below'); } }
   else if (act === 'backup') doBackup();
   else if (act === 'restore') restoreForm();
