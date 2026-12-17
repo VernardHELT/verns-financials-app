@@ -644,6 +644,10 @@ function copyApkLink() {
   try { navigator.clipboard.writeText(APK_URL).then(() => toast('APK link copied. Paste it in a chat'), shown); } catch { shown(); }
 }
 let updPoll = null;
+// Check now (Android): the app calls this when it's done. New pages: reload into them and say so after; nothing new: say so (17 Dec)
+window.vfWebUpdated = up => { if (up) { try { localStorage.setItem('vf-justupd', '1'); } catch {} location.reload(); return; }
+  const u = updInfo(); if (!u || !/^ready/.test(u.state || '')) toast('ZARly is up to date'); };
+setTimeout(() => { try { if (localStorage.getItem('vf-justupd')) { localStorage.removeItem('vf-justupd'); toast(isOwner() || WEB_BUILD ? `Updated to version ${WEB_V}${WEB_BUILD ? ' test ' + WEB_BUILD : ''}` : 'Updated to the latest version'); } } catch {} }, 1500);
 function pollUpd() { clearInterval(updPoll); let n = 0; updPoll = setInterval(() => { if (route.p !== 'prefs' || ++n > 40) { clearInterval(updPoll); return; } const c = $('#updcard'); if (c) c.outerHTML = updCard(); const u = updInfo(); if (u && /^(ready|up to date|error)/.test(u.state || '') && n > 2) clearInterval(updPoll); }, 1000); }
 function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add').hidden) { setTimeout(maybeNews, 4000); return; }
   let seen = null; try { seen = localStorage.getItem('vf-seen-v'); } catch {}
@@ -652,7 +656,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
 const WEB_V = 50; // set by publish-web.sh
-const WEB_BUILD = 7; // owner test build number, set by publish-web.sh --test (0 = released version)
+const WEB_BUILD = 11; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
 // Reminders reach it through web push, sent by the push sender (push/ in the repo) from the schedule this page saves.
@@ -940,7 +944,7 @@ function mergeMonth(a, b) { // newest change wins per transaction; a deletion wi
   const tx = {}, del = {}; const at = a.tx || {}, bt = b.tx || {}, ad = a.del || {}, bd = b.del || {};
   for (const id of new Set([...Object.keys(at), ...Object.keys(bt), ...Object.keys(ad), ...Object.keys(bd)])) {
     const t = !bt[id] || (at[id] && (at[id].mt || 0) >= (bt[id].mt || 0)) ? at[id] : bt[id]; const dt = Math.max(ad[id] || 0, bd[id] || 0);
-    if (t && (t.mt || 0) > dt) tx[id] = t; else if (dt) del[id] = dt; }
+    if (t && (!dt || (t.mt || 0) > dt)) tx[id] = t; else if (dt) del[id] = dt; } /* 17 Dec: never-edited transactions (no mt, e.g. Cashew imports) were dropped */
   return {tx, del};
 }
 const monthTx = m => { const o = {}; for (const t of TX.values()) if (mk(t.date) === m) o[t.id] = t; return o; };
@@ -972,6 +976,8 @@ async function syncNow() {
       }
     }
     if (changed) saveLocal();
+    // First sync with an account that has no settings yet (after the sync move, 17 Dec): this phone's settings become the account's
+    if (first && !remote.some(r => r.id === 'settings') && !(SY.lrev.settings > (SY.base.settings || 0))) SY.lrev.settings = syStamp();
     const out = [];
     for (const [id, L] of Object.entries(SY.lrev)) if (L > (SY.base[id] || 0)) out.push([id, JSON.stringify(id === 'settings' ? S : monthDoc(id.slice(2))), L]);
     if (out.length) await fbPush(out);
@@ -1440,18 +1446,20 @@ const inHomeAcct = t => homeAcct === 'all' || (homeAcct.startsWith('bank:') ? ac
 const monOf = d => addDays(d, -((parse(d).getDay() + 6) % 7)); // Monday of that week
 const kAmt = v => v >= 10000 ? Math.round(v / 1000) + 'k' : v >= 1000 ? (v / 1000).toFixed(1).replace('.0', '') + 'k' : String(Math.round(v));
 function spendByDay(inA, from, to) { const by = {}; all().forEach(t => { if (t.type === 'expense' && t.date >= from && t.date <= to && spendable(t) && inA(t)) (by[t.date] = by[t.date] || []).push(t); }); return by; }
-// Spending pace: everyday spending this week (Mon-Sun) against your average week, or a weekly target if you set one.
+// Spending pace: everyday spending in the last 7 days against your usual 7 days, or a weekly target if you set one.
 // Everyday = expenses that aren't loans; repeating payments with no end date (subscriptions, bills) are left out unless the
 // user turns that off (S.pace.bills === false). Repeating payments with an end date (e.g. Payflex) always count.
 const paceOpt = () => ({bills:true, target:0, notify:false, ...(S.pace || {})});
 function paceWeek(inA, t0) {
-  const o = paceOpt(), m0 = monOf(t0), from = addDays(m0, -56), O = ouOn() && !ouPrevOff() ? ouScan().out : new Set();
+  // Rolling last 7 days (Vern, 17 Dec; was Monday–Sunday) against the usual 7 days: the 8 seven-day spans before it. m0 stays the
+  // Monday of this week only as the key for the once-a-week alert.
+  const o = paceOpt(), m0 = monOf(t0), s7 = addDays(t0, -6), from = addDays(s7, -56), O = ouOn() && !ouPrevOff() ? ouScan().out : new Set();
   const every = t => t.type === 'expense' && t.paid !== false && !isLoan(t) && spendable(t) && inA(t) && !fromSav(t) && !cat(t.cat).noPace && !(o.bills && REPEAT.has(t.kind) && !t.rep?.until); // noPace: category left out of everyday spending (e.g. housing)
   const tx = all().filter(t => t.date >= from && t.date <= t0 && every(t)), first = tx.reduce((m, t) => t.date < m ? t.date : m, t0);
-  const spent = sumAmt(tx.filter(t => t.date >= m0)), weeks = [];
-  for (let w = 1; w <= 8; w++) { const s2 = addDays(m0, -7 * w), e = addDays(s2, 6); if (e < first || !covered(addDays(s2, -2))) break; weeks.push(sumAmt(tx.filter(t => t.date >= s2 && t.date <= e && !O.has(t.id)))); }
+  const spent = sumAmt(tx.filter(t => t.date >= s7)), weeks = [];
+  for (let w = 1; w <= 8; w++) { const s2 = addDays(s7, -7 * w), e = addDays(s2, 6); if (e < first || !covered(addDays(s2, -2))) break; weeks.push(sumAmt(tx.filter(t => t.date >= s2 && t.date <= e && !O.has(t.id)))); }
   const usual = weeks.length >= 2 ? weeks.reduce((a, b) => a + b, 0) / weeks.length : 0, line = o.target > 0 ? o.target : usual;
-  return {o, m0, spent, usual, line, left:6 - dBetween(m0, t0)};
+  return {o, m0, s7, spent, usual, line};
 }
 // Savings: what went into your savings pockets this money month (interest included; money taken out is shown as used, 15 Dec), as a share of income,
 // against your usual month (average of the last 6 full money months with pocket activity, needs 2).
@@ -1473,21 +1481,20 @@ function savCard(inA) {
     <p class="note" style="margin:4px 0 0">${[rate != null && cur.saved > 0 ? `${rate}% of income` : '', usual != null ? `usual ${usual < 0 ? '−' : ''}${r(usual)}` : 'your usual month shows after 2 months'].filter(Boolean).join(' · ')}</p>${bars}</div>`;
 }
 function paceCard(inA, t0) {
-  const p = paceWeek(inA, t0), r = n => esc(money(Math.round(n))), over = p.line && p.spent > p.line;
-  const days = p.left === 0 ? 'last day' : `${p.left} day${p.left === 1 ? '' : 's'} left`;
+  const p = paceWeek(inA, t0), r = n => esc(money(Math.round(n))), over = p.line && p.spent > p.line, tg = p.o.target > 0;
   setTimeout(() => paceNotify(p), 0);
-  if (!p.line) return `<div class="card"><div class="sec" style="margin-top:0">Spending pace<span class="opth"><span class="note">This week</span>${infoBtn('pace', 'About Spending pace')}${optBtn('paceopt', 'Spending pace options')}</span></div><div class="pcb"><b>${r(p.spent)}</b> so far</div><p class="note" style="margin:6px 0 0">${days}. Your usual week shows here after 2 full weeks, or set a weekly target in Settings › Insights.</p></div>`;
-  return `<div class="card"><div class="sec" style="margin-top:0">Spending pace<span class="opth"><span class="note">This week</span>${infoBtn('pace', 'About Spending pace')}${optBtn('paceopt', 'Spending pace options')}</span></div>
-    <div class="pcb"><b>${r(p.spent)}</b> of ${p.o.target > 0 ? `your ${r(p.line)} target` : `your usual ${r(p.line)}`}</div>
+  const hd = `<div class="sec" style="margin-top:0">Spending pace<span class="opth"><span class="note">Last 7 days</span>${infoBtn('pace', 'About Spending pace')}${optBtn('paceopt', 'Spending pace options')}</span></div>`;
+  if (!p.line) return `<div class="card">${hd}<div class="pcb"><b>${r(p.spent)}</b> in the last 7 days</div><p class="note" style="margin:6px 0 0">Your usual shows here after 2 weeks, or set a target in the options.</p></div>`;
+  const diff = Math.abs(p.spent - p.line), cmp = Math.round(diff) === 0 ? (tg ? 'right on your target' : 'about the same as usual') : `${over ? `<span class="c-exp">${r(diff)} more</span>` : `${r(diff)} less`} than ${tg ? 'your target' : 'usual'}`;
+  return `<div class="card">${hd}
+    <div class="pcb"><b>${r(p.spent)}</b> in the last 7 days</div>
     <div class="pcbar${over ? ' over' : ''}"><i style="width:${Math.min(100, p.spent / p.line * 100).toFixed(1)}%"></i></div>
-    <p class="note" style="margin:6px 0 0">${over ? `<span class="c-exp">${r(p.spent - p.line)} over</span>` : `${r(p.line - p.spent)} to go`} · ${days}${p.o.target > 0 && p.usual ? ` · usual week ${r(p.usual)}` : ''}</p></div>`;
+    <p class="note" style="margin:6px 0 0">${cmp} (${r(p.line)})${tg && p.usual ? ` · usual ${r(p.usual)}` : ''}</p></div>`;
 }
-// Optional nudge, once a week, when this week passes the usual week or target. It fires when the app sees it (usually right after
-// logging something, or on opening or syncing); there's no background check without a native change.
 function paceNotify(p) {
   if (!p.o.notify || !p.line || p.spent <= p.line || DEMO) return; const key = p.m0 + ':' + Math.round(p.line);
   try { if (localStorage.getItem('vf-pace-n') === key) return; localStorage.setItem('vf-pace-n', key); } catch { return; }
-  const body = `You've spent ${money(Math.round(p.spent))} on everyday spending this week, past ${p.o.target > 0 ? 'your ' + money(Math.round(p.line)) + ' target' : 'your usual ' + money(Math.round(p.line))}.`;
+  const body = `You've spent ${money(Math.round(p.spent))} on everyday spending in the last 7 days, past ${p.o.target > 0 ? 'your ' + money(Math.round(p.line)) + ' target' : 'your usual ' + money(Math.round(p.line))}.`;
   notifyNow('Spending pace', body).then(ok => { if (!ok) toast(body); });
 }
 function heatCard(inA, t0) {
@@ -1980,7 +1987,7 @@ const INFO = {
     <p>A <b>savings plan</b> says how much to put away each money month (or week): a set amount, or worked out from the target and date. The goal then shows how much is in this period, and whether you're on track, behind or ahead. With a set amount, missed money shows as behind and extra counts towards later periods. Leave the target empty and the goal is simply to save that amount each money month (or week).</p>
     <p>What a plan still needs this period is held back in <b>Free to spend</b> (switch it off in Free to spend's options). <b>Savings plan reminders</b> live in Settings › Notifications.</p>
     <p>Tap a goal, then <b>Move money</b> to transfer into its pocket. Edit a goal to link a pocket or set a plan.</p>`],
-  pace:['Spending pace', `<p>Your everyday spending this week (Monday to Sunday), compared with your <b>usual week</b>: the average of your last 8 full weeks, with outliers left out. Set a weekly target in the card's options to compare with that instead.</p>
+  pace:['Spending pace', `<p>Your everyday spending in the <b>last 7 days</b>, compared with your <b>usual 7 days</b>: the average of the 8 seven-day spans before that, with outliers left out. Set a weekly target in the card's options to compare with that instead.</p>
     <p><b>What counts:</b> every expense, in every category, except:</p><ul>
     <li>Repeating payments with no end date, like subscriptions, rent or insurance (you can include them in the card's options). Payments with an end date, like Payflex, do count.</li>
     <li>Money you lent or borrowed, and loan repayments.</li>
@@ -2008,7 +2015,7 @@ const optBtn = (act, label) => `<button type="button" class="cardopt" data-act="
 function paceForm() { const o = paceOpt();
   openSheet(`<h2>Spending pace</h2>
     <label class="tog row"><span class="grow"><b>Leave out repeating payments</b><small>Repeating payments with no end date. Ones with an end date, like Payflex, still count.</small></span><input type="checkbox" name="bills"${o.bills ? ' checked' : ''}></label>
-    <label class="note">Weekly target (optional)<input type="number" name="target" inputmode="decimal" min="0" step="50" placeholder="None: compare with your usual week" value="${o.target > 0 ? o.target : ''}"></label>
+    <label class="note">Weekly target (optional)<input type="number" name="target" inputmode="decimal" min="0" step="50" placeholder="None: compare with your usual 7 days" value="${o.target > 0 ? o.target : ''}"></label>
     ${canNotify() ? `<label class="tog row"><span class="grow"><b>Spending pace alerts</b><small>Once a week, when you pass it.</small></span><input type="checkbox" name="notify"${o.notify ? ' checked' : ''}></label>` : ''}
     <div class="two"><button type="button" class="btn t" data-cancel>Cancel</button><button class="btn">Save</button></div>`,
     fd => { S.pace = {...o, bills:fd.has('bills'), target:Math.max(0, Math.round(parseFloat(fd.get('target')) || 0)), ...(canNotify() ? {notify:fd.has('notify')} : {})}; touchS(); render(); toast('Spending pace updated'); });
@@ -2016,9 +2023,9 @@ function paceForm() { const o = paceOpt();
 const paceSettings = () => { const o = paceOpt();
   return `<div class="oupref" style="margin-bottom:6px"><div class="ouhd" style="margin-top:0">Spending pace</div>
   <label class="tog row"><span class="grow"><b>Leave out repeating payments</b><small>Repeating payments with no end date. Ones with an end date, like Payflex, still count.</small></span><input type="checkbox" id="p-pbills"${o.bills ? ' checked' : ''}></label>
-  <label class="note">Weekly target (optional)<input type="number" id="p-ptarget" inputmode="decimal" min="0" step="50" placeholder="None: compare with your usual week" value="${o.target > 0 ? o.target : ''}"></label>
+  <label class="note">Weekly target (optional)<input type="number" id="p-ptarget" inputmode="decimal" min="0" step="50" placeholder="None: compare with your usual 7 days" value="${o.target > 0 ? o.target : ''}"></label>
 </div>`; };
-const paceAlertRow = () => canNotify() ? `<label class="tog row"><span class="grow"><b>Spending pace alerts</b><small>Once a week, when this week passes your usual week or your weekly target.</small></span><input type="checkbox" id="p-pnotify"${paceOpt().notify ? ' checked' : ''}></label>` : '';
+const paceAlertRow = () => canNotify() ? `<label class="tog row"><span class="grow"><b>Spending pace alerts</b><small>At most once a week, when the last 7 days pass your usual or your target.</small></span><input type="checkbox" id="p-pnotify"${paceOpt().notify ? ' checked' : ''}></label>` : '';
 const PREF_GROUPS = () => [
   ['appearance', '🎨', 'Appearance', 'Theme' + (themeKey() === 'classic' ? ', light or dark, accent colour' : '')],
   ['layout', '🧩', 'Layout', 'Start page, home page, bottom bar'],
@@ -3011,7 +3018,7 @@ const TOUR = [
   {id:'acctfilter', v:45, go:'home', t:'Bank/account filtering', b:'Tap a bank or an account to filter Home to just that money: the month summary, insights, Spending pace and the heat map all follow it. A bar at the top shows what you\'re filtering; tap Show all, or the bank or account again, to see everything.', sel:'.acl'},
   {id:'month', go:'home', t:'This month at a glance', b:'Money in vs money out for your money month, next to the payments coming up. Tap either one for the detail.', sel:'.duo:has(.s2)'},
   {id:'insights', go:'home', t:'Smart insights', b:'Highlights about your spending compared with last month. Tap through for the full Stats.', sel:'.ins'},
-  {id:'pace', v:45, go:'home', home:'pace', t:'Spending pace', b:'Your everyday spending this week against your usual week, or a weekly target you set. Bills that repeat with no end date are left out unless you change that. Add it to Home in Settings › Layout › Home page.', sel:'.card:has([data-info="pace"])'},
+  {id:'pace', v:45, go:'home', home:'pace', t:'Spending pace', b:'Your everyday spending in the last 7 days against your usual 7 days, or a weekly target you set. Bills that repeat with no end date are left out unless you change that. Add it to Home in Settings › Layout › Home page.', sel:'.card:has([data-info="pace"])'},
   {id:'info', v:45, go:'home', home:'pace', t:'What a card counts', b:'Tap (i) on a card for a plain explanation of what it counts and where to change it. The sliders open that card\'s options.', sel:'.card [data-info="pace"]'},
   {id:'savings', v:48, go:'home', home:'savings', t:'Savings', b:'What went into your savings pockets this money month, as a share of your income, with your last 6 months. Add it to Home in Settings › Layout › Home page.', sel:'.card:has([data-info="savings"])'},
   {id:'usedsav', v:50, go:'home', home:'savings', t:'Using your savings', b:'Money taken out of a savings pocket shows as used, not as saving less. Spending paid from savings still counts, but stays out of your usual month. Mark spending from another account as Paid from savings when you add it.', sel:'.card:has([data-info="savings"])'},
@@ -3289,10 +3296,10 @@ const GUIDES = [
     <li>When ZARly spots a possible outlier, it asks before leaving it out, unless you switch on <b>Leave out without asking</b>.</li>
     <li>On Stats, the <b>Exclude outliers</b> card has separate switches for previous periods and the current period, and <b>View all</b> lists every outlier so you can change your mind.</li></ol>
     <p><b>Never flagged:</b> scheduled payments, regular income, and spending that repeats at similar amounts.</p>`, [], ['prefs', 'insights']],
-  ['pace', 'Insights', '🏃', 'Spending pace', 'This week against your usual week', `<p>Spending pace shows your everyday spending this week (Monday to Sunday) against your usual week, or a weekly target.</p>
+  ['pace', 'Insights', '🏃', 'Spending pace', 'The last 7 days against your usual', `<p>Spending pace shows your everyday spending in the last 7 days against your usual 7 days, or a weekly target.</p>
     <ol><li>Add the card to Home in Settings › Layout › Home page.</li>
     <li>Tap its sliders to set a weekly target, include repeating payments, or switch on an alert.</li></ol>
-    <p><b>What counts:</b> every expense except repeating payments with no end date (you can include them), loans, categories left out of Spending pace or of spending totals, and upcoming payments until they're paid. Your usual week is the average of your last 8 full weeks, with outliers left out.</p>`, ['pace'], ['edithome']],
+    <p><b>What counts:</b> every expense except repeating payments with no end date (you can include them), loans, categories left out of Spending pace or of spending totals, and upcoming payments until they're paid. Your usual 7 days is the average of the 8 seven-day spans before the last 7 days, with outliers left out.</p>`, ['pace'], ['edithome']],
   ['heatmap', 'Insights', '🟩', 'Spending heat map', 'Your last 4 weeks at a glance', `<p>The heat map shows your last 4 weeks as a calendar, ending with today.</p>
     <ol><li>Add it to Home in Settings › Layout › Home page.</li>
     <li>White means nothing spent; the darker a day, the more you spent, up to your biggest day in these 4 weeks.</li>
@@ -3336,7 +3343,7 @@ const GUIDES = [
     <li><b>Insight messages:</b> how much you spent, what's free to spend, and any budgets over.</li>
     <li><b>Upcoming payment reminders:</b> before each upcoming payment or subscription.</li>
     <li><b>Savings plan reminders:</b> before a period ends, if a goal's plan is still short.</li>
-    <li><b>Spending pace alerts:</b> when this week passes your usual week or target.</li></ul>
+    <li><b>Spending pace alerts:</b> when the last 7 days pass your usual or your target.</li></ul>
     <p><b>Where they work:</b> the ZARly Android app, and the iPhone app once it's on your Home Screen. Tap <b>Send a test notification</b> to check.</p>`, ['notify'], ['prefs', 'notify']],
   ['data', 'Your data and settings', '☁️', 'Sync and backups', 'Keep your data safe', `<p>Your data is saved on your phone and works offline. Protect it in <b>Settings › Sync & backup</b>.</p>
     <ol><li><b>Sync:</b> sign in with any email to back up automatically and use ZARly on more than one device.</li>
