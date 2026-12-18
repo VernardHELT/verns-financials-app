@@ -655,7 +655,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   if (seen == null) { try { localStorage.setItem('vf-seen-v', String(WEB_V - 1)); } catch {} }
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
-const WEB_V = 50; // set by publish-web.sh
+const WEB_V = 51; // set by publish-web.sh
 const WEB_BUILD = 0; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
