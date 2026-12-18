@@ -633,7 +633,7 @@ setTimeout(() => { if (!syMoved || !SY.email && !all().length) return;
     <div style="display:grid;gap:8px"><button type="button" class="btn" data-symv>Sign in</button><button type="button" class="btn t" data-cancel>Later</button></div>`, () => false, e => { if (e.target.closest('[data-symv]')) { closeSheet(); go('prefs', 'data'); } }); }, 4000);
 document.addEventListener('change', e => { if (e.target.id === 'p-otest') { try { localStorage.setItem('vf-otest', e.target.checked ? '1' : '0'); } catch {} otestSync(); if (e.target.checked) { try { VFAndroid.checkUpdate(); } catch {} pollUpd(); } } });
 // Owner only: copy the download link for the released APK (the same file publish-apk.sh puts in the public repo) to paste in chats
-const APK_URL = 'https://raw.githubusercontent.com/VernardHELT/verns-financials-app/main/apk/ZARly.apk';
+const APK_URL = 'https://raw.githubusercontent.com/VernZARly/zarly-app/main/apk/ZARly.apk';
 const apkShareCard = () => isOwner() && window.VFAndroid ? `<div class="card" style="display:grid;gap:8px"><div><b>Share the app</b><div class="note">Owner only. Copies the released app's link. iPhone: open it in Safari, then Share › Add to Home Screen.</div></div><div class="two"><button type="button" class="btn t" data-act="apklink">Copy APK link</button><button type="button" class="btn t" data-act="weblink">Copy iPhone link</button></div></div>` : '';
 function copyLink(url, what) {
   const shown = () => openSheet(`<h2>${esc(what)}</h2><p class="note" style="margin-top:-6px">Copying didn't work here. Press and hold the link to copy it.</p><input readonly value="${esc(url)}" onfocus="this.select()"><button type="button" class="btn w" data-cancel style="margin-top:10px">Done</button>`, () => true);
@@ -654,7 +654,7 @@ function maybeNews() { if (!$('#tour').hidden || !$('#sheet').hidden || !$('#add
   if (seen == null) { try { localStorage.setItem('vf-seen-v', String(WEB_V - 1)); } catch {} }
   whatsNew(false); newsLock(); }
 const START_PAGES = {dashboard:'Dashboard', home:'Home', transactions:'Transactions', budgets:'Budgets'};
-const WEB_V = 52; // set by publish-web.sh
+const WEB_V = 53; // set by publish-web.sh
 const WEB_BUILD = 1; // owner test build number, set by publish-web.sh --test (0 = released version)
 const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 // iPhone (or any phone browser): the same app, hosted on GitHub Pages and added to the Home Screen.
@@ -662,7 +662,7 @@ const IS_PHONE = location.hostname === 'appassets.androidplatform.net';
 const IS_WEB = !IS_PHONE && location.protocol === 'https:' && /\.github\.io$/.test(location.hostname);
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const IS_STANDALONE = (() => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { return false; } })();
-const WEB_URL = 'https://vernardhelt.github.io/verns-financials-app/app/index.html';
+const WEB_URL = 'https://vernzarly.github.io/zarly-app/app/index.html';
 const VAPID_PUB = 'BOc2PbZm2pkv8aBNUCRPQHT3BpwJ7yCIXohcikLrwGljW-JF2WS_OYVQgbUcHjTZKNwM0tq_vcwOWGOf76PTSAc';
 if (IS_WEB && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 const webPushOK = () => IS_WEB && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && (!IS_IOS || IS_STANDALONE);
