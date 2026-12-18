@@ -39,7 +39,7 @@ input:focus-visible,button:focus-visible{outline:3px solid #8fb4ff;outline-offse
 <script>
 {
 const FB_PROJECTS = {'verns-financials':'AIzaSyAKEF2trPRMqbiD4zIpdys8oprM2jNYGKE', 'zarly-8c7b3':'AIzaSyCxmMxY85oS1f2IRooBAzW2prOg-FzkAsM'};
-const FB = (() => { let p = 'verns-financials'; try { const t = localStorage.getItem('vf-fbproj'); if (t && FB_PROJECTS[t]) p = t; } catch {} return {apiKey:FB_PROJECTS[p], project:p}; })(); // the main app records the project it uses
+const FB = (() => { let p = 'zarly-8c7b3'; try { const t = localStorage.getItem('vf-fbproj'); if (t && FB_PROJECTS[t]) p = t; } catch {} return {apiKey:FB_PROJECTS[p], project:p}; })(); // the main app records the project it uses
 const FSP = `projects/${FB.project}/databases/(default)/documents`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
